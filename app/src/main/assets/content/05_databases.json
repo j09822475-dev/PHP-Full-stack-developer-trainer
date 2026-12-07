@@ -154,7 +154,13 @@
         },
         {
           "en": "Four levels and what each prevents",
-          "ru": "Четыре уровня и что каждый предотвращает"
+          "ru": "Четыре уровня и что каждый предотвращает",
+          "match": [
+            "read uncommitted",
+            "read committed",
+            "repeatable read",
+            "serializable"
+          ]
         },
         {
           "en": "MySQL default REPEATABLE READ, PostgreSQL READ COMMITTED",
@@ -525,7 +531,13 @@
       "keyPoints": [
         {
           "en": "DB full-text (FULLTEXT / tsvector) for small cases",
-          "ru": "Полнотекстовый поиск СУБД для простых случаев"
+          "ru": "Полнотекстовый поиск СУБД для простых случаев",
+          "match": [
+            "fulltext",
+            "tsvector",
+            "wherefulltext",
+            "full text"
+          ]
         },
         {
           "en": "Search engine for typos, facets, relevance",

@@ -12,6 +12,15 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
+/** Extra data recorded for open (card) answers. */
+data class AnswerDetails(
+    val inputMode: String,
+    val wordsPerMinute: Int?,
+    val fillerCount: Int?,
+    val keyPointsHit: Int,
+    val keyPointsTotal: Int,
+)
+
 class ProgressRepository(
     private val db: AppDatabase,
     val fsrs: Fsrs = Fsrs(),
@@ -28,6 +37,9 @@ class ProgressRepository(
 
     fun attemptsSince(since: Long): Flow<List<AttemptEntity>> = db.attempts().observeSince(since)
 
+    /** Recent voice answers, newest first, for the speaking-progress chart. */
+    fun voiceAttempts(limit: Int = 30): Flow<List<AttemptEntity>> = db.attempts().observeVoice(limit)
+
     fun newIntroducedSince(since: Long): Flow<Int> = db.attempts().observeNewSince(since)
 
     fun startOfToday(now: Long = System.currentTimeMillis()): Long =
@@ -41,6 +53,7 @@ class ProgressRepository(
         correct: Boolean?,
         answerText: String?,
         now: Long = System.currentTimeMillis(),
+        details: AnswerDetails? = null,
     ): MemoryState {
         val previous = db.reviews().get(questionId)?.toState()
         val next = fsrs.review(previous, rating, now)
@@ -52,6 +65,11 @@ class ProgressRepository(
                 rating = rating.value,
                 correct = correct,
                 answerText = answerText?.takeIf { it.isNotBlank() },
+                inputMode = details?.inputMode,
+                wordsPerMinute = details?.wordsPerMinute,
+                fillerCount = details?.fillerCount,
+                keyPointsHit = details?.keyPointsHit,
+                keyPointsTotal = details?.keyPointsTotal,
             ),
         )
         return next

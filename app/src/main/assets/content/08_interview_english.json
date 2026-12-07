@@ -32,11 +32,25 @@
         },
         {
           "en": "1–2 achievements with numbers",
-          "ru": "1–2 достижения с цифрами"
+          "ru": "1–2 достижения с цифрами",
+          "match": [
+            "percent",
+            "%",
+            "achievement",
+            "cut",
+            "reduced",
+            "increased",
+            "improved"
+          ]
         },
         {
           "en": "Brief past experience",
-          "ru": "Кратко о прошлом опыте"
+          "ru": "Кратко о прошлом опыте",
+          "match": [
+            "before that",
+            "previously",
+            "prior to"
+          ]
         },
         {
           "en": "Why this company / what you look for next",
@@ -44,7 +58,8 @@
         },
         {
           "en": "60–90 seconds, no life story",
-          "ru": "60–90 секунд, без биографии"
+          "ru": "60–90 секунд, без биографии",
+          "manual": true
         }
       ],
       "tags": [
@@ -66,7 +81,15 @@
       "keyPoints": [
         {
           "en": "Context and scale",
-          "ru": "Контекст и масштаб"
+          "ru": "Контекст и масштаб",
+          "match": [
+            "platform",
+            "users",
+            "requests per",
+            "scale",
+            "multi-tenant",
+            "tenants"
+          ]
         },
         {
           "en": "High-level components and why",
@@ -74,15 +97,37 @@
         },
         {
           "en": "One hard problem and the solution",
-          "ru": "Одна сложная проблема и решение"
+          "ru": "Одна сложная проблема и решение",
+          "match": [
+            "trickiest",
+            "hardest",
+            "the challenge",
+            "biggest problem",
+            "difficult part"
+          ]
         },
         {
           "en": "Your own role ('I', not only 'we')",
-          "ru": "Ваша роль («I», а не только «we»)"
+          "ru": "Ваша роль («I», а не только «we»)",
+          "match": [
+            "i designed",
+            "i led",
+            "i built",
+            "i was responsible",
+            "my role",
+            "i'm proud",
+            "i am proud"
+          ]
         },
         {
           "en": "What you would do differently",
-          "ru": "Что бы сделали иначе"
+          "ru": "Что бы сделали иначе",
+          "match": [
+            "if i did it again",
+            "in hindsight",
+            "differently",
+            "next time"
+          ]
         }
       ],
       "tags": [
@@ -116,7 +161,12 @@
         },
         {
           "en": "Connect an unknown term to something you know",
-          "ru": "Связать незнакомый термин с известным"
+          "ru": "Связать незнакомый термин с известным",
+          "match": [
+            "similar to",
+            "haven't worked with",
+            "do you mean"
+          ]
         }
       ],
       "tags": [
@@ -138,7 +188,15 @@
       "keyPoints": [
         {
           "en": "Admit it honestly",
-          "ru": "Честно признать"
+          "ru": "Честно признать",
+          "match": [
+            "i haven't used",
+            "i'm not 100% sure",
+            "i don't know",
+            "not sure",
+            "i haven't worked",
+            "honest"
+          ]
         },
         {
           "en": "Explain how you would approach/find it",
@@ -278,7 +336,13 @@
         },
         {
           "en": "Connect the reason to this role",
-          "ru": "Связать причину с этой ролью"
+          "ru": "Связать причину с этой ролью",
+          "match": [
+            "this role",
+            "this position",
+            "your company",
+            "exactly what"
+          ]
         },
         {
           "en": "Salary: market research, a range, gross per year",
@@ -324,7 +388,14 @@
         },
         {
           "en": "Always ask something",
-          "ru": "Всегда задавать вопросы"
+          "ru": "Всегда задавать вопросы",
+          "match": [
+            "have questions",
+            "questions for",
+            "i'd like to ask",
+            "i would like to ask",
+            "what does success"
+          ]
         }
       ],
       "tags": [

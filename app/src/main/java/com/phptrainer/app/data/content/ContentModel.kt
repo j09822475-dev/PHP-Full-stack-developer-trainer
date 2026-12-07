@@ -20,6 +20,18 @@ data class LocalizedText(
     val hasTranslation: Boolean get() = !ru.isNullOrBlank() && ru != en
 }
 
+/** A point a strong answer must mention. [match] lists optional phrases that prove it was covered. */
+@Serializable
+data class KeyPoint(
+    val en: String,
+    val ru: String? = null,
+    val match: List<String> = emptyList(),
+    /** Not checkable from the text (e.g. delivery time); only the user can tick it. */
+    val manual: Boolean = false,
+) {
+    val text: LocalizedText get() = LocalizedText(en, ru)
+}
+
 @Serializable
 enum class Area {
     @SerialName("tech") TECH,
@@ -63,7 +75,7 @@ data class Question(
     /** Reference answer for [QuestionType.CARD]. */
     val answer: LocalizedText? = null,
     /** Points a strong answer must mention; used for self-assessment (and later auto-check). */
-    val keyPoints: List<LocalizedText> = emptyList(),
+    val keyPoints: List<KeyPoint> = emptyList(),
     val code: String? = null,
     /** Highlighting language: php, ts, tsx, js, sql, bash, yaml. */
     val lang: String = "php",
@@ -94,4 +106,24 @@ data class Tip(
 @Serializable
 data class TipsFile(
     val tips: List<Tip>,
+)
+
+/** A useful interview phrase with its translation and an optional usage note. */
+@Serializable
+data class Phrase(
+    val en: String,
+    val ru: String,
+    val note: LocalizedText? = null,
+)
+
+@Serializable
+data class PhraseCategory(
+    val id: String,
+    val title: LocalizedText,
+    val phrases: List<Phrase>,
+)
+
+@Serializable
+data class PhrasesFile(
+    val categories: List<PhraseCategory>,
 )

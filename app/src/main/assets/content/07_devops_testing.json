@@ -260,7 +260,14 @@
         },
         {
           "en": "Trade-off: confidence vs speed/flakiness",
-          "ru": "Компромисс: уверенность против скорости/нестабильности"
+          "ru": "Компромисс: уверенность против скорости/нестабильности",
+          "match": [
+            "flaky",
+            "flakier",
+            "slower",
+            "more confidence",
+            "confidence"
+          ]
         },
         {
           "en": "Feature tests: validation, auth, side effects",
@@ -382,7 +389,13 @@
         },
         {
           "en": "Reviewer: fast turnaround",
-          "ru": "Ревьюер: быстрый ответ"
+          "ru": "Ревьюер: быстрый ответ",
+          "match": [
+            "promptly",
+            "within hours",
+            "quickly",
+            "fast review"
+          ]
         },
         {
           "en": "Focus on correctness/security/design; automate style",

@@ -1,0 +1,358 @@
+{
+  "categories": [
+    {
+      "id": "opening",
+      "title": {
+        "en": "Opening & small talk",
+        "ru": "Начало и small talk"
+      },
+      "phrases": [
+        {
+          "en": "Thanks for having me — I've been looking forward to this conversation.",
+          "ru": "Спасибо, что пригласили — я ждал этого разговора."
+        },
+        {
+          "en": "Can you hear me well? Let me know if the connection is bad.",
+          "ru": "Вам хорошо меня слышно? Скажите, если связь плохая."
+        },
+        {
+          "en": "Before we start, could you tell me a bit about how the interview is structured?",
+          "ru": "Прежде чем начнём, расскажите, пожалуйста, как устроено интервью?"
+        },
+        {
+          "en": "It's going well, thanks — busy week, but in a good way.",
+          "ru": "Всё хорошо, спасибо — неделя насыщенная, но в хорошем смысле."
+        },
+        {
+          "en": "I read about your recent launch — congratulations, it looks impressive.",
+          "ru": "Я читал о вашем недавнем запуске — поздравляю, выглядит впечатляюще."
+        }
+      ]
+    },
+    {
+      "id": "clarify",
+      "title": {
+        "en": "Clarifying & buying time",
+        "ru": "Уточнение и время на подумать"
+      },
+      "phrases": [
+        {
+          "en": "Just to make sure I understand: you're asking about X, right?",
+          "ru": "Чтобы убедиться, что я правильно понял: вы спрашиваете про X, верно?",
+          "note": {
+            "en": "Paraphrasing shows you listen and gives you time.",
+            "ru": "Перефразирование показывает, что вы слушаете, и даёт время."
+          }
+        },
+        {
+          "en": "Could you repeat the last part, please? The audio cut out.",
+          "ru": "Повторите, пожалуйста, последнюю часть? Звук пропал."
+        },
+        {
+          "en": "That's a good question — let me think about it for a second.",
+          "ru": "Хороший вопрос — дайте мне секунду подумать."
+        },
+        {
+          "en": "Do you mean in the context of a monolith or microservices?",
+          "ru": "Вы имеете в виду в контексте монолита или микросервисов?"
+        },
+        {
+          "en": "What scale are we talking about — thousands or millions of requests per day?",
+          "ru": "О каком масштабе речь — тысячи или миллионы запросов в день?"
+        },
+        {
+          "en": "Let me structure my answer in three parts.",
+          "ru": "Я разделю ответ на три части."
+        },
+        {
+          "en": "Can I assume we're using MySQL here, or should I keep it database-agnostic?",
+          "ru": "Можно считать, что здесь MySQL, или держать решение независимым от БД?"
+        }
+      ]
+    },
+    {
+      "id": "explain",
+      "title": {
+        "en": "Explaining technical decisions",
+        "ru": "Объяснение технических решений"
+      },
+      "phrases": [
+        {
+          "en": "The main reason we chose this approach was…",
+          "ru": "Главная причина, по которой мы выбрали этот подход, — …"
+        },
+        {
+          "en": "The trade-off here is between consistency and performance.",
+          "ru": "Компромисс здесь — между консистентностью и производительностью."
+        },
+        {
+          "en": "On the one hand it's simpler; on the other hand it doesn't scale well.",
+          "ru": "С одной стороны, это проще; с другой — плохо масштабируется."
+        },
+        {
+          "en": "In practice, this means that…",
+          "ru": "На практике это означает, что…"
+        },
+        {
+          "en": "To put it simply, …",
+          "ru": "Если говорить проще, …"
+        },
+        {
+          "en": "It depends on the requirements, but in most cases I would…",
+          "ru": "Зависит от требований, но в большинстве случаев я бы…",
+          "note": {
+            "en": "Always follow 'it depends' with a concrete default.",
+            "ru": "После «зависит» всегда давайте конкретный вариант по умолчанию."
+          }
+        },
+        {
+          "en": "The bottleneck turned out to be the database, not the PHP code.",
+          "ru": "Узким местом оказалась база данных, а не PHP-код."
+        },
+        {
+          "en": "We measured it before and after: the p95 latency dropped from 800 to 200 milliseconds.",
+          "ru": "Мы измерили до и после: p95-задержка упала с 800 до 200 миллисекунд."
+        },
+        {
+          "en": "If I had to do it again, I would introduce a queue from the start.",
+          "ru": "Если бы делал заново, сразу добавил бы очередь."
+        }
+      ]
+    },
+    {
+      "id": "unknown",
+      "title": {
+        "en": "When you don't know",
+        "ru": "Когда не знаете ответа"
+      },
+      "phrases": [
+        {
+          "en": "I haven't worked with that directly, but here's how I would approach it.",
+          "ru": "Напрямую я с этим не работал, но вот как я бы подошёл к задаче."
+        },
+        {
+          "en": "I'm not 100% sure, but my understanding is that…",
+          "ru": "Я не уверен на 100%, но, насколько я понимаю, …"
+        },
+        {
+          "en": "I'd need to check the documentation to be precise, but the general idea is…",
+          "ru": "Чтобы ответить точно, мне нужно заглянуть в документацию, но общая идея такая: …"
+        },
+        {
+          "en": "I've used a similar tool — RabbitMQ — so I'd expect the concepts to transfer.",
+          "ru": "Я работал с похожим инструментом — RabbitMQ, — так что ожидаю, что концепции переносятся."
+        },
+        {
+          "en": "That's an area I'd like to grow in, actually.",
+          "ru": "Кстати, это область, в которой я хотел бы развиваться."
+        }
+      ]
+    },
+    {
+      "id": "live_coding",
+      "title": {
+        "en": "Live coding & thinking aloud",
+        "ru": "Лайв-кодинг и рассуждения вслух"
+      },
+      "phrases": [
+        {
+          "en": "Let me start with a brute-force solution and then optimise it.",
+          "ru": "Начну с решения «в лоб», а потом оптимизирую."
+        },
+        {
+          "en": "I'll write a quick test case first to check my understanding.",
+          "ru": "Сначала напишу быстрый тест, чтобы проверить, что я правильно понял."
+        },
+        {
+          "en": "Here I'm assuming the input is already validated.",
+          "ru": "Здесь я предполагаю, что входные данные уже провалидированы."
+        },
+        {
+          "en": "This loop is O(n²), so for large inputs I'd use a hash map instead.",
+          "ru": "Этот цикл O(n²), поэтому для больших данных я бы использовал хеш-таблицу."
+        },
+        {
+          "en": "Let me walk you through what this function does.",
+          "ru": "Давайте я пройдусь по тому, что делает эта функция."
+        },
+        {
+          "en": "I think there's an edge case here — what if the list is empty?",
+          "ru": "Кажется, здесь есть граничный случай — что если список пустой?"
+        },
+        {
+          "en": "I'd extract this into a separate service class to keep the controller thin.",
+          "ru": "Я бы вынес это в отдельный сервисный класс, чтобы контроллер оставался тонким."
+        }
+      ]
+    },
+    {
+      "id": "teamwork",
+      "title": {
+        "en": "Teamwork & disagreement",
+        "ru": "Командная работа и разногласия"
+      },
+      "phrases": [
+        {
+          "en": "I see your point, but I have a slightly different view.",
+          "ru": "Я понимаю вашу точку зрения, но у меня немного другое мнение."
+        },
+        {
+          "en": "Could we try both options on a small scale and compare the results?",
+          "ru": "Может, попробуем оба варианта в малом масштабе и сравним результаты?"
+        },
+        {
+          "en": "I raised my concerns, and once the team decided, I fully committed to the decision.",
+          "ru": "Я высказал свои опасения, а когда команда решила, полностью поддержал решение.",
+          "note": {
+            "en": "'Disagree and commit' — a phrase many interviewers like.",
+            "ru": "«Disagree and commit» — фраза, которую любят многие интервьюеры."
+          }
+        },
+        {
+          "en": "I paired with a junior developer to unblock them.",
+          "ru": "Я поработал в паре с джуниором, чтобы его разблокировать."
+        },
+        {
+          "en": "I try to give feedback on the code, not on the person.",
+          "ru": "Я стараюсь давать фидбек по коду, а не по человеку."
+        },
+        {
+          "en": "We agreed on a coding standard and enforced it in CI.",
+          "ru": "Мы договорились о стандарте кода и закрепили его проверкой в CI."
+        }
+      ]
+    },
+    {
+      "id": "achievements",
+      "title": {
+        "en": "Talking about achievements",
+        "ru": "Рассказ о достижениях"
+      },
+      "phrases": [
+        {
+          "en": "I was responsible for the migration of our payment module.",
+          "ru": "Я отвечал за миграцию нашего платёжного модуля."
+        },
+        {
+          "en": "I took ownership of the problem and coordinated with three teams.",
+          "ru": "Я взял проблему на себя и координировал работу трёх команд."
+        },
+        {
+          "en": "As a result, we reduced page load time by 40 percent.",
+          "ru": "В результате мы сократили время загрузки страницы на 40 процентов."
+        },
+        {
+          "en": "It wasn't my task originally, but I noticed the issue and proposed a fix.",
+          "ru": "Изначально это была не моя задача, но я заметил проблему и предложил исправление."
+        },
+        {
+          "en": "The biggest lesson I learned from that project was…",
+          "ru": "Главный урок, который я вынес из того проекта, — …"
+        },
+        {
+          "en": "I led a team of four developers during the rewrite.",
+          "ru": "Во время переписывания я руководил командой из четырёх разработчиков."
+        }
+      ]
+    },
+    {
+      "id": "questions",
+      "title": {
+        "en": "Questions to ask the interviewer",
+        "ru": "Вопросы интервьюеру"
+      },
+      "phrases": [
+        {
+          "en": "What does a typical week look like for someone in this role?",
+          "ru": "Как выглядит типичная неделя на этой позиции?"
+        },
+        {
+          "en": "How do you decide what goes into the next sprint?",
+          "ru": "Как вы решаете, что попадёт в следующий спринт?"
+        },
+        {
+          "en": "What are the biggest technical challenges the team is facing right now?",
+          "ru": "С какими самыми большими техническими вызовами команда сталкивается сейчас?"
+        },
+        {
+          "en": "How do you handle technical debt?",
+          "ru": "Как вы работаете с техническим долгом?"
+        },
+        {
+          "en": "What does success look like in the first six months?",
+          "ru": "Как выглядит успех в первые шесть месяцев?"
+        },
+        {
+          "en": "How is the code review process organised?",
+          "ru": "Как организовано код-ревью?"
+        },
+        {
+          "en": "What are the next steps in the process?",
+          "ru": "Какие следующие шаги в процессе?"
+        }
+      ]
+    },
+    {
+      "id": "salary",
+      "title": {
+        "en": "Salary & logistics",
+        "ru": "Зарплата и организационные вопросы"
+      },
+      "phrases": [
+        {
+          "en": "Based on my research and experience, I'm looking for a range of 70 to 80 thousand euros per year.",
+          "ru": "Исходя из моего исследования рынка и опыта, я рассчитываю на 70–80 тысяч евро в год.",
+          "note": {
+            "en": "Give a range whose bottom is still acceptable to you.",
+            "ru": "Называйте вилку, нижняя граница которой вас всё ещё устраивает."
+          }
+        },
+        {
+          "en": "Is that gross or net?",
+          "ru": "Это до вычета налогов или после?"
+        },
+        {
+          "en": "Could you tell me more about the remote work policy?",
+          "ru": "Расскажите подробнее о политике удалённой работы?"
+        },
+        {
+          "en": "My notice period is one month.",
+          "ru": "Мой срок уведомления об увольнении — один месяц."
+        },
+        {
+          "en": "Is the position open to candidates who need visa sponsorship or relocation support?",
+          "ru": "Рассматриваете ли вы кандидатов, которым нужна визовая поддержка или помощь с переездом?"
+        },
+        {
+          "en": "I'd like to take a day to think it over, if that's okay.",
+          "ru": "Я бы хотел взять день на раздумья, если можно."
+        }
+      ]
+    },
+    {
+      "id": "closing",
+      "title": {
+        "en": "Closing the interview",
+        "ru": "Завершение интервью"
+      },
+      "phrases": [
+        {
+          "en": "Thank you for your time — I really enjoyed our conversation.",
+          "ru": "Спасибо за ваше время — мне очень понравился наш разговор."
+        },
+        {
+          "en": "This conversation made me even more interested in the role.",
+          "ru": "Этот разговор только усилил мой интерес к позиции."
+        },
+        {
+          "en": "Is there anything else I can clarify about my experience?",
+          "ru": "Могу ли я ещё что-то прояснить о своём опыте?"
+        },
+        {
+          "en": "I look forward to hearing from you.",
+          "ru": "Буду ждать вашего ответа."
+        }
+      ]
+    }
+  ]
+}

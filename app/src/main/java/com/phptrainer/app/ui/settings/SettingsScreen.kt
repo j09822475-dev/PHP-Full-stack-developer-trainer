@@ -89,6 +89,18 @@ fun SettingsScreen(
             }
         }
 
+        SectionCard(stringResource(R.string.settings_speech_rate)) {
+            val values = listOf(0.75f, 0.9f, 1.0f, 1.15f)
+            Segmented(values.map { "×$it" }, values.indexOf(settings.speechRate).coerceAtLeast(0)) { i ->
+                scope.launch { repository.setSpeechRate(values[i]) }
+            }
+            Text(
+                stringResource(R.string.settings_speech_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
         OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.settings_reset), color = MaterialTheme.colorScheme.error)
         }

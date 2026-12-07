@@ -17,7 +17,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Mic
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.outlined.Cancel
 import androidx.compose.material3.Button
@@ -51,6 +54,10 @@ import com.phptrainer.app.data.content.ContentLang
 import com.phptrainer.app.data.content.QuestionType
 import com.phptrainer.app.data.srs.Rating
 import com.phptrainer.app.ui.components.CodeBlock
+import com.phptrainer.app.ui.components.DictationErrorText
+import com.phptrainer.app.ui.components.FluencyPanel
+import com.phptrainer.app.ui.components.SpeakButton
+import com.phptrainer.app.ui.components.rememberMicPermission
 import com.phptrainer.app.ui.components.LineMark
 import com.phptrainer.app.ui.components.SmallChip
 import com.phptrainer.app.ui.components.intervalLabel
@@ -120,6 +127,7 @@ private fun CardContent(state: SessionUiState, vm: SessionViewModel) {
     val q = card.question
     val lang = state.contentLang
     val scroll = rememberScrollState()
+    val speaking by vm.speakingId.collectAsStateWithLifecycle()
     LaunchedEffect(q.id) { scroll.scrollTo(0) }
 
     Column(Modifier.fillMaxSize().imePadding()) {
@@ -136,7 +144,11 @@ private fun CardContent(state: SessionUiState, vm: SessionViewModel) {
                 SmallChip(stringResource(q.type.labelRes()))
                 SmallChip(stringResource(q.level.labelRes()))
             }
-            Text(q.prompt.get(lang), style = MaterialTheme.typography.titleMedium)
+            Row(verticalAlignment = Alignment.Top) {
+                Text(q.prompt.get(lang), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                // Interviews are in English, so the prompt is always read in English.
+                SpeakButton(speaking == "prompt:${q.id}", onClick = { vm.speak("prompt:${q.id}", q.prompt.en) })
+            }
             if (lang == ContentLang.EN && q.prompt.hasTranslation && card.phase == Phase.REVEALED) {
                 Text(
                     q.prompt.get(ContentLang.RU),
@@ -145,7 +157,7 @@ private fun CardContent(state: SessionUiState, vm: SessionViewModel) {
                 )
             }
             when (q.type) {
-                QuestionType.CARD -> OpenQuestion(card, lang, vm)
+                QuestionType.CARD -> OpenQuestion(card, lang, vm, speaking)
                 QuestionType.QUIZ, QuestionType.CODE_OUTPUT -> Choice(card, lang, vm)
                 QuestionType.FIND_BUG -> FindBug(card, vm)
             }
@@ -158,18 +170,48 @@ private fun CardContent(state: SessionUiState, vm: SessionViewModel) {
 }
 
 @Composable
-private fun OpenQuestion(card: Card, lang: ContentLang, vm: SessionViewModel) {
+private fun OpenQuestion(card: Card, lang: ContentLang, vm: SessionViewModel, speaking: String?) {
     val q = card.question
     q.code?.let { CodeBlock(it, q.lang) }
+    val requestMic = rememberMicPermission(onGranted = vm::toggleDictation, onDenied = vm::onMicDenied)
     OutlinedTextField(
         value = card.typedAnswer,
         onValueChange = vm::onTyped,
         label = { Text(stringResource(R.string.session_your_answer)) },
         modifier = Modifier.fillMaxWidth(),
         minLines = 3,
-        readOnly = card.phase == Phase.REVEALED,
+        readOnly = card.phase == Phase.REVEALED || card.listening,
+        trailingIcon = if (card.phase == Phase.ANSWERING) {
+            {
+                IconButton(onClick = { if (card.listening) vm.toggleDictation() else requestMic() }) {
+                    Icon(
+                        if (card.listening) Icons.Filled.Stop else Icons.Filled.Mic,
+                        stringResource(if (card.listening) R.string.session_stop_dictation else R.string.session_dictate),
+                        tint = if (card.listening) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+        } else {
+            null
+        },
     )
+    if (card.listening) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LinearProgressIndicator(
+                progress = { ((card.rmsDb + 2f) / 12f).coerceIn(0.05f, 1f) },
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                stringResource(R.string.session_listening),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+    card.dictationError?.let { DictationErrorText(it) }
     if (card.phase != Phase.REVEALED) return
+
+    card.fluency?.let { FluencyPanel(it) }
 
     q.answer?.let {
         Surface(
@@ -177,11 +219,17 @@ private fun OpenQuestion(card: Card, lang: ContentLang, vm: SessionViewModel) {
             shape = RoundedCornerShape(12.dp),
         ) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(
-                    stringResource(R.string.session_reference_answer),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.session_reference_answer),
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f),
+                    )
+                    q.answer.let { a ->
+                        SpeakButton(speaking == "answer:${q.id}", onClick = { vm.speak("answer:${q.id}", a.en) })
+                    }
+                }
                 Text(it.get(lang), style = MaterialTheme.typography.bodyMedium)
             }
         }
@@ -194,8 +242,23 @@ private fun OpenQuestion(card: Card, lang: ContentLang, vm: SessionViewModel) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Checkbox(checked = i in card.coveredPoints, onCheckedChange = { vm.togglePoint(i) })
-                Text(point.get(lang), style = MaterialTheme.typography.bodyMedium)
+                Text(point.text.get(lang), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                if (i in card.autoPoints) {
+                    Icon(
+                        Icons.Filled.AutoAwesome,
+                        stringResource(R.string.session_auto_mark),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(start = 4.dp),
+                    )
+                }
             }
+        }
+        if (card.suggested != null) {
+            Text(
+                stringResource(R.string.session_auto_checked),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
         Text(
             stringResource(R.string.session_covered, card.coveredPoints.size, q.keyPoints.size),
@@ -346,14 +409,15 @@ private fun BottomBar(card: Card, vm: SessionViewModel) {
             }
             if (card.correct == null) {
                 Text(
-                    stringResource(R.string.session_rate),
+                    card.suggested?.let { stringResource(R.string.session_suggested, stringResource(it.labelRes())) }
+                        ?: stringResource(R.string.session_rate),
                     style = MaterialTheme.typography.labelMedium,
                     modifier = Modifier.padding(bottom = 6.dp),
                 )
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ratings.forEach { r ->
-                    RatingButton(r, card.intervals[r], Modifier.weight(1f)) { vm.rate(r) }
+                    RatingButton(r, card.intervals[r], Modifier.weight(1f), highlight = r == card.suggested) { vm.rate(r) }
                 }
             }
         }
@@ -361,15 +425,14 @@ private fun BottomBar(card: Card, vm: SessionViewModel) {
 }
 
 @Composable
-private fun RatingButton(rating: Rating, interval: Long?, modifier: Modifier, onClick: () -> Unit) {
-    val label = stringResource(
-        when (rating) {
-            Rating.AGAIN -> R.string.rating_again
-            Rating.HARD -> R.string.rating_hard
-            Rating.GOOD -> R.string.rating_good
-            Rating.EASY -> R.string.rating_easy
-        },
-    )
+private fun RatingButton(
+    rating: Rating,
+    interval: Long?,
+    modifier: Modifier,
+    highlight: Boolean = false,
+    onClick: () -> Unit,
+) {
+    val label = stringResource(rating.labelRes())
     val content: @Composable () -> Unit = {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
             Text(label, maxLines = 1)
@@ -378,12 +441,24 @@ private fun RatingButton(rating: Rating, interval: Long?, modifier: Modifier, on
             }
         }
     }
+    if (highlight) {
+        Button(onClick, modifier.testTag("suggested"), contentPadding = BtnPadding) { content() }
+        return
+    }
     when (rating) {
         Rating.AGAIN -> OutlinedButton(onClick, modifier, contentPadding = BtnPadding) { content() }
-        Rating.GOOD -> Button(onClick, modifier, contentPadding = BtnPadding) { content() }
+        // With a suggestion, only the suggested button is filled.
+        Rating.GOOD -> FilledTonalButton(onClick, modifier, contentPadding = BtnPadding) { content() }
         else -> FilledTonalButton(onClick, modifier, contentPadding = BtnPadding) { content() }
     }
 }
 
 private val BtnPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 8.dp)
 
+
+private fun Rating.labelRes(): Int = when (this) {
+    Rating.AGAIN -> R.string.rating_again
+    Rating.HARD -> R.string.rating_hard
+    Rating.GOOD -> R.string.rating_good
+    Rating.EASY -> R.string.rating_easy
+}

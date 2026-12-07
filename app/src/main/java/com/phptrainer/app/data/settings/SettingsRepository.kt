@@ -3,6 +3,7 @@ package com.phptrainer.app.data.settings
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -14,6 +15,8 @@ data class Settings(
     val contentLang: ContentLang = ContentLang.EN,
     val newPerDay: Int = 10,
     val sessionSize: Int = 20,
+    /** Text-to-speech rate, 1.0 = normal. */
+    val speechRate: Float = 1.0f,
 )
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -23,6 +26,7 @@ class SettingsRepository(private val context: Context) {
         val contentLang = stringPreferencesKey("content_lang")
         val newPerDay = intPreferencesKey("new_per_day")
         val sessionSize = intPreferencesKey("session_size")
+        val speechRate = floatPreferencesKey("speech_rate")
     }
 
     val settings: Flow<Settings> = context.dataStore.data.map { it.toSettings() }
@@ -32,6 +36,7 @@ class SettingsRepository(private val context: Context) {
             ?: ContentLang.EN,
         newPerDay = this[Keys.newPerDay] ?: 10,
         sessionSize = this[Keys.sessionSize] ?: 20,
+        speechRate = this[Keys.speechRate] ?: 1.0f,
     )
 
     suspend fun setContentLang(lang: ContentLang) {
@@ -44,5 +49,9 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSessionSize(value: Int) {
         context.dataStore.edit { it[Keys.sessionSize] = value }
+    }
+
+    suspend fun setSpeechRate(value: Float) {
+        context.dataStore.edit { it[Keys.speechRate] = value }
     }
 }

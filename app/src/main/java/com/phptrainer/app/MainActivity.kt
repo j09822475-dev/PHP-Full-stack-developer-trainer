@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
+import androidx.compose.material.icons.filled.RecordVoiceOver
 import androidx.compose.material.icons.automirrored.filled.MenuBook
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Today
@@ -37,6 +38,10 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.phptrainer.app.data.content.ContentLang
 import com.phptrainer.app.ui.OverviewViewModel
+import com.phptrainer.app.ui.english.EnglishScreen
+import com.phptrainer.app.ui.english.EnglishViewModel
+import com.phptrainer.app.ui.english.StudioScreen
+import com.phptrainer.app.ui.english.StudioViewModel
 import com.phptrainer.app.ui.home.HomeScreen
 import com.phptrainer.app.ui.progress.ProgressScreen
 import com.phptrainer.app.ui.session.SessionScreen
@@ -50,6 +55,8 @@ import kotlinx.serialization.Serializable
 @Serializable object HomeRoute
 @Serializable object TopicsRoute
 @Serializable object ProgressRoute
+@Serializable object EnglishRoute
+@Serializable data class StudioRoute(val questionId: String)
 @Serializable object SettingsRoute
 @Serializable data class SessionRoute(val topicId: String? = null)
 
@@ -58,6 +65,7 @@ private data class Tab(val route: Any, val label: Int, val icon: ImageVector)
 private val tabs = listOf(
     Tab(HomeRoute, R.string.nav_home, Icons.Filled.Today),
     Tab(TopicsRoute, R.string.nav_topics, Icons.AutoMirrored.Filled.MenuBook),
+    Tab(EnglishRoute, R.string.nav_english, Icons.Filled.RecordVoiceOver),
     Tab(ProgressRoute, R.string.nav_progress, Icons.Filled.BarChart),
     Tab(SettingsRoute, R.string.nav_settings, Icons.Filled.Settings),
 )
@@ -83,7 +91,7 @@ private fun TrainerNavHost(container: AppContainer) {
     val scope = rememberCoroutineScope()
     val backStack by nav.currentBackStackEntryAsState()
     val destination = backStack?.destination
-    val inSession = destination?.hasRoute(SessionRoute::class) == true
+    val inSession = destination?.hasRoute(SessionRoute::class) == true || destination?.hasRoute(StudioRoute::class) == true
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -120,6 +128,17 @@ private fun TrainerNavHost(container: AppContainer) {
                 TopicsScreen(overview, lang, onPractice = { nav.navigate(SessionRoute(it)) })
             }
             composable<ProgressRoute> { ProgressScreen(overview, lang) }
+            composable<EnglishRoute> {
+                val vm: EnglishViewModel = viewModel(factory = viewModelFactory { initializer { EnglishViewModel(container) } })
+                EnglishScreen(vm, lang, onOpenStudio = { nav.navigate(StudioRoute(it)) })
+            }
+            composable<StudioRoute> { entry ->
+                val route = entry.toRoute<StudioRoute>()
+                val vm: StudioViewModel = viewModel(
+                    factory = viewModelFactory { initializer { StudioViewModel(container, route.questionId) } },
+                )
+                StudioScreen(vm, lang, onClose = { nav.popBackStack() })
+            }
             composable<SettingsRoute> {
                 SettingsScreen(
                     overview = overview,

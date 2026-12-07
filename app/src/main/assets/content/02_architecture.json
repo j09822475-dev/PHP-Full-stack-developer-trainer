@@ -40,11 +40,24 @@
         },
         {
           "en": "ISP: small focused interfaces",
-          "ru": "ISP: маленькие узкие интерфейсы"
+          "ru": "ISP: маленькие узкие интерфейсы",
+          "match": [
+            "interface segregation",
+            "split a fat",
+            "small interfaces",
+            "focused interfaces"
+          ]
         },
         {
           "en": "DIP: depend on abstractions bound in the container",
-          "ru": "DIP: зависимость от абстракций, привязанных в контейнере"
+          "ru": "DIP: зависимость от абстракций, привязанных в контейнере",
+          "match": [
+            "dependency inversion",
+            "depend on interfaces",
+            "depend on abstractions",
+            "serviceprovider",
+            "service provider"
+          ]
         }
       ]
     },
@@ -482,7 +495,15 @@
       "keyPoints": [
         {
           "en": "Formatters and linters in CI",
-          "ru": "Форматтеры и линтеры в CI"
+          "ru": "Форматтеры и линтеры в CI",
+          "match": [
+            "pint",
+            "php cs fixer",
+            "eslint",
+            "prettier",
+            "linter",
+            "formatter"
+          ]
         },
         {
           "en": "PHPStan/Larastan with baseline, TS strict",

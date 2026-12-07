@@ -6,6 +6,26 @@
     <string name="nav_home">Today</string>
     <string name="nav_topics">Topics</string>
     <string name="nav_progress">Progress</string>
+    <string name="nav_english">English</string>
+    <string name="english_tab_phrases">Phrases</string>
+    <string name="english_tab_speaking">Speaking</string>
+    <string name="english_hide_translation">Hide translations (self-test)</string>
+    <string name="english_tap_translation">Tap to show the translation</string>
+    <string name="english_speaking_hint">Answer out loud and record yourself, listen back, then compare with the model answer.</string>
+    <string name="english_recordings">Recordings: %1$d</string>
+    <string name="studio_title">Speaking studio</string>
+    <string name="studio_record">Record answer</string>
+    <string name="studio_stop">Stop · %1$s</string>
+    <string name="studio_tips">Aim for 60–120 seconds. Use STAR for behavioural questions: Situation, Task, Action, Result.</string>
+    <string name="studio_model_show">Show model answer</string>
+    <string name="studio_model_hide">Hide model answer</string>
+    <string name="studio_shadowing">Shadowing: play the model answer and repeat after it, matching its rhythm and stress.</string>
+    <string name="studio_key_points">Key points</string>
+    <string name="studio_my_recordings">My recordings</string>
+    <string name="studio_no_recordings">No recordings yet — record your first answer.</string>
+    <string name="studio_play">Play</string>
+    <string name="studio_delete">Delete</string>
+    <string name="studio_mic_error">Can\'t access the microphone. Check the permission in system settings.</string>
     <string name="nav_settings">Settings</string>
 
     <!-- Home -->
@@ -57,6 +77,27 @@
     <string name="session_empty">No questions to practise right now.</string>
     <string name="session_close">Close session</string>
     <string name="session_bug_lines">Bug on line(s): %1$s</string>
+    <string name="session_listen">Listen</string>
+    <string name="session_dictate">Answer by voice</string>
+    <string name="session_stop_dictation">Stop dictation</string>
+    <string name="session_listening">Listening… speak in English</string>
+    <string name="session_mic_denied">Microphone permission is needed to answer by voice.</string>
+    <string name="session_dictation_unavailable">Speech recognition is not available. Install Google speech services and download the offline English (US) model in system settings.</string>
+    <string name="session_dictation_network">Recognition needs a network for English here. Download the offline English (US) speech model in system settings to use it offline.</string>
+    <string name="session_dictation_error">Speech recognition stopped. Tap the microphone to continue.</string>
+    <string name="session_auto_checked">Ticked automatically from your answer — correct it if needed.</string>
+    <string name="session_auto_mark">found in your answer</string>
+    <string name="session_suggested">Suggested: %1$s</string>
+    <string name="fluency_title">Speaking metrics</string>
+    <string name="fluency_words">%1$d words</string>
+    <string name="fluency_wpm">%1$d words/min</string>
+    <string name="fluency_pace_slow">a bit slow — aim for 110–160</string>
+    <string name="fluency_pace_good">good pace</string>
+    <string name="fluency_pace_fast">too fast — slow down</string>
+    <string name="fluency_pace_unknown">answer too short to measure pace</string>
+    <string name="fluency_fillers">Fillers: %1$s</string>
+    <string name="fluency_no_fillers">No filler words — great.</string>
+    <string name="fluency_pauses">Long pauses (over 3 s): %1$d</string>
 
     <!-- Levels and types -->
     <string name="level_middle">Middle</string>
@@ -83,6 +124,8 @@
     <string name="settings_content_language_hint">Interviews are in English — keep EN and use “Translate” when stuck.</string>
     <string name="settings_new_per_day">New questions per day</string>
     <string name="settings_session_size">Questions per session</string>
+    <string name="settings_speech_rate">Speech rate (listening)</string>
+    <string name="settings_speech_hint">Voice answers use the system speech recogniser. For offline use, download the English (US) speech model and TTS voice in system settings.</string>
     <string name="settings_reset">Reset all progress</string>
     <string name="settings_reset_confirm">Delete all review history and scheduling? This cannot be undone.</string>
     <string name="settings_reset_done">Progress reset</string>

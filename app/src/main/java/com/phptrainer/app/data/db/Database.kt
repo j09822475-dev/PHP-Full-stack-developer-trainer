@@ -2,6 +2,7 @@ package com.phptrainer.app.data.db
 
 import android.content.Context
 import androidx.room.Dao
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.Entity
 import androidx.room.Index
@@ -43,6 +44,23 @@ data class AttemptEntity(
     val correct: Boolean?,
     /** Typed answer for open questions, kept for later review. */
     val answerText: String? = null,
+    /** "text" or "voice" for open questions. Added in v2. */
+    val inputMode: String? = null,
+    val wordsPerMinute: Int? = null,
+    val fillerCount: Int? = null,
+    /** Key points covered (as confirmed by the user) out of the total. */
+    val keyPointsHit: Int? = null,
+    val keyPointsTotal: Int? = null,
+)
+
+/** An audio recording made in the speaking studio. Added in v2. */
+@Entity(tableName = "recordings", indices = [Index("promptId")])
+data class RecordingEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val promptId: String,
+    val path: String,
+    val createdAt: Long,
+    val durationMs: Long,
 )
 
 @Dao
@@ -78,14 +96,35 @@ interface AttemptDao {
     @Query("SELECT answeredAt FROM attempts ORDER BY answeredAt DESC")
     fun observeTimestamps(): Flow<List<Long>>
 
+    @Query("SELECT * FROM attempts WHERE wordsPerMinute IS NOT NULL ORDER BY answeredAt DESC LIMIT :limit")
+    fun observeVoice(limit: Int): Flow<List<AttemptEntity>>
+
     @Query("DELETE FROM attempts")
     suspend fun clear()
 }
 
-@Database(entities = [ReviewEntity::class, AttemptEntity::class], version = 1, exportSchema = true)
+@Dao
+interface RecordingDao {
+    @Query("SELECT * FROM recordings ORDER BY createdAt DESC")
+    fun observeAll(): Flow<List<RecordingEntity>>
+
+    @Insert
+    suspend fun insert(entity: RecordingEntity): Long
+
+    @Query("DELETE FROM recordings WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+@Database(
+    entities = [ReviewEntity::class, AttemptEntity::class, RecordingEntity::class],
+    version = 2,
+    exportSchema = true,
+    autoMigrations = [AutoMigration(from = 1, to = 2)],
+)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun reviews(): ReviewDao
     abstract fun attempts(): AttemptDao
+    abstract fun recordings(): RecordingDao
 
     companion object {
         fun create(context: Context): AppDatabase =

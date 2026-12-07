@@ -3,13 +3,19 @@ package com.phptrainer.app.ui.session
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phptrainer.app.AppContainer
+import com.phptrainer.app.data.AnswerDetails
 import com.phptrainer.app.data.SessionPlanner
+import com.phptrainer.app.data.answer.FluencyAnalyzer
+import com.phptrainer.app.data.answer.FluencyReport
+import com.phptrainer.app.data.answer.KeyPointMatcher
 import com.phptrainer.app.data.content.ContentLang
 import com.phptrainer.app.data.content.Question
 import com.phptrainer.app.data.content.QuestionType
 import com.phptrainer.app.data.content.Topic
 import com.phptrainer.app.data.srs.MemoryState
 import com.phptrainer.app.data.srs.Rating
+import com.phptrainer.app.speech.DictationError
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -28,6 +34,16 @@ data class Card(
     val selectedLines: Set<Int> = emptySet(),
     val typedAnswer: String = "",
     val coveredPoints: Set<Int> = emptySet(),
+    /** Key points the automatic check found in the answer. */
+    val autoPoints: Set<Int> = emptySet(),
+    /** Rating suggested from key point coverage; null when no answer was given. */
+    val suggested: Rating? = null,
+    /** True if (part of) the answer was dictated. */
+    val usedVoice: Boolean = false,
+    val listening: Boolean = false,
+    val rmsDb: Float = 0f,
+    val fluency: FluencyReport? = null,
+    val dictationError: DictationError? = null,
     /** Result of the automatic check; null for self-assessed cards. */
     val correct: Boolean? = null,
     val intervals: Map<Rating, Long> = emptyMap(),
@@ -56,6 +72,11 @@ class SessionViewModel(
     private var reviews: Map<String, MemoryState> = emptyMap()
     private val requeued = mutableMapOf<String, Int>()
     private var topics: Map<String, Topic> = emptyMap()
+    private var dictationJob: Job? = null
+    private var speakingMs = 0L
+    private var longPauses = 0
+
+    val speakingId = container.tts.speakingId
 
     init {
         viewModelScope.launch {
@@ -88,6 +109,10 @@ class SessionViewModel(
     }
 
     private fun advance() {
+        stopDictation()
+        container.tts.stop()
+        speakingMs = 0
+        longPauses = 0
         val next = queue.removeFirstOrNull()
         if (next == null) {
             _state.update { it.copy(card = null, finished = true) }
@@ -139,17 +164,87 @@ class SessionViewModel(
         card.copy(coveredPoints = if (index in s) s - index else s + index)
     }
 
+    fun speak(id: String, text: String) = container.tts.toggle(id, text)
+
+    fun toggleDictation() {
+        if (_state.value.card?.listening == true) stopDictation() else startDictation()
+    }
+
+    /** Called when RECORD_AUDIO was denied. */
+    fun onMicDenied() = updateCard { it.copy(dictationError = DictationError.NO_PERMISSION) }
+
+    private fun startDictation() {
+        val card = _state.value.card ?: return
+        if (card.phase != Phase.ANSWERING) return
+        container.tts.stop()
+        val dictation = container.dictation
+        val base = card.typedAnswer
+        dictation.start(base)
+        dictationJob?.cancel()
+        dictationJob = viewModelScope.launch {
+            dictation.state.collect { d ->
+                updateCard {
+                    it.copy(
+                        typedAnswer = listOf(d.text, d.partial).filter(String::isNotBlank).joinToString(" "),
+                        listening = d.listening,
+                        rmsDb = d.rmsDb,
+                        usedVoice = it.usedVoice || d.text.isNotBlank() || d.partial.isNotBlank(),
+                        dictationError = d.error,
+                    )
+                }
+                speakingMs = d.speakingMs
+                longPauses = d.longPauses
+            }
+        }
+    }
+
+    private fun stopDictation() {
+        if (dictationJob == null) return
+        container.dictation.stop()
+        val d = container.dictation.state.value
+        speakingMs = d.speakingMs
+        longPauses = d.longPauses
+        dictationJob?.cancel()
+        dictationJob = null
+        updateCard {
+            it.copy(
+                typedAnswer = listOf(d.text, d.partial).filter(String::isNotBlank).joinToString(" "),
+                listening = false,
+                rmsDb = 0f,
+            )
+        }
+    }
+
     /** Reveal the answer (cards) or check the answer (auto-checked types). */
-    fun reveal() = updateCard { card ->
+    fun reveal() {
+        stopDictation()
+        doReveal()
+    }
+
+    private fun doReveal() = updateCard { card ->
         val q = card.question
         val correct = when (q.type) {
             QuestionType.CARD -> null
             QuestionType.QUIZ, QuestionType.CODE_OUTPUT -> card.selectedOptions == q.correct.toSet()
             QuestionType.FIND_BUG -> card.selectedLines == q.bugLines.toSet()
         }
+        val answer = card.typedAnswer.trim()
+        val auto = if (q.type == QuestionType.CARD && answer.isNotEmpty() && q.keyPoints.isNotEmpty()) {
+            KeyPointMatcher.match(answer, q.keyPoints)
+        } else {
+            null
+        }
         card.copy(
             phase = Phase.REVEALED,
             correct = correct,
+            coveredPoints = auto?.covered ?: card.coveredPoints,
+            autoPoints = auto?.covered.orEmpty(),
+            suggested = auto?.let { suggest(it.ratio) },
+            fluency = if (card.usedVoice && answer.isNotEmpty()) {
+                FluencyAnalyzer.analyze(answer, speakingMs, longPauses)
+            } else {
+                null
+            },
             intervals = container.progress.fsrs.preview(reviews[q.id], System.currentTimeMillis()),
         )
     }
@@ -158,7 +253,18 @@ class SessionViewModel(
         val card = _state.value.card ?: return
         val q = card.question
         viewModelScope.launch {
-            val newState = container.progress.record(q.id, rating, card.correct, card.typedAnswer)
+            val details = if (q.type == QuestionType.CARD) {
+                AnswerDetails(
+                    inputMode = if (card.usedVoice) "voice" else "text",
+                    wordsPerMinute = card.fluency?.wordsPerMinute?.takeIf { it > 0 },
+                    fillerCount = card.fluency?.fillerCount,
+                    keyPointsHit = card.coveredPoints.size,
+                    keyPointsTotal = q.keyPoints.size,
+                )
+            } else {
+                null
+            }
+            val newState = container.progress.record(q.id, rating, card.correct, card.typedAnswer, details = details)
             reviews = reviews + (q.id to newState)
             if (rating == Rating.AGAIN && (requeued[q.id] ?: 0) < MAX_REQUEUE) {
                 // Failed items come back at the end of this session, like a relearning step.
@@ -176,7 +282,20 @@ class SessionViewModel(
         }
     }
 
+    override fun onCleared() {
+        stopDictation()
+        container.tts.stop()
+    }
+
     companion object {
         private const val MAX_REQUEUE = 2
+
+        /** Maps key point coverage to a suggested self-rating. */
+        fun suggest(ratio: Double): Rating = when {
+            ratio < 0.34 -> Rating.AGAIN
+            ratio < 0.67 -> Rating.HARD
+            ratio < 1.0 -> Rating.GOOD
+            else -> Rating.EASY
+        }
     }
 }

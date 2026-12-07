@@ -15,7 +15,7 @@ import java.io.File
  */
 class ContentValidationTest {
     private val dir = listOf(File("src/main/assets/content"), File("app/src/main/assets/content")).first { it.isDirectory }
-    private val files = dir.listFiles { f -> f.name.endsWith(".json") && f.name != "tips.json" }!!.sortedBy { it.name }
+    private val files = dir.listFiles { f -> f.name.endsWith(".json") && f.name != "tips.json" && f.name != "phrases.json" }!!.sortedBy { it.name }
     private val topicFiles: List<Pair<String, TopicFile>> = files.map { f ->
         f.name to try {
             ContentParser.parseTopicFile(f.readText())
@@ -31,6 +31,22 @@ class ContentValidationTest {
         val tips = ContentParser.parseTips(File(dir, "tips.json").readText()).tips
         assertTrue(tips.isNotEmpty())
         tips.forEach { assertTrue("tip without ru: ${it.text.en}", it.text.complete()) }
+    }
+
+    @Test
+    fun phrasesParse() {
+        val categories = ContentParser.parsePhrases(File(dir, "phrases.json").readText()).categories
+        val phrases = categories.flatMap { it.phrases }
+        assertTrue("expected at least 50 phrases, got ${phrases.size}", phrases.size >= 50)
+        categories.forEach { assertTrue("category ${it.id} needs en+ru title", it.title.complete()) }
+        phrases.forEach {
+            assertTrue("phrase needs en+ru: ${it.en}", it.en.isNotBlank() && it.ru.isNotBlank())
+            it.note?.let { n -> assertTrue("note needs en+ru: ${it.en}", n.complete()) }
+        }
+        val dupes = phrases.groupBy { it.en }.filterValues { it.size > 1 }.keys
+        assertTrue("duplicate phrases: $dupes", dupes.isEmpty())
+        val ids = categories.map { it.id }
+        assertTrue("duplicate category ids", ids.size == ids.toSet().size)
     }
 
     @Test
@@ -52,7 +68,7 @@ class ContentValidationTest {
                 fun check(ok: Boolean, msg: String) { if (!ok) problems += "$where: $msg" }
 
                 check(q.prompt.complete(), "prompt needs en+ru")
-                check(q.keyPoints.all { it.complete() }, "key points need en+ru")
+                check(q.keyPoints.all { it.text.complete() }, "key points need en+ru")
                 q.explanation?.let { check(it.complete(), "explanation needs en+ru") }
                 when (q.type) {
                     QuestionType.CARD -> {

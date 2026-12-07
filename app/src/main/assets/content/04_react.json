@@ -288,11 +288,24 @@
         },
         {
           "en": "Worth it: expensive work, stable identities for memoized children/deps",
-          "ru": "Оправдано: дорогие вычисления, стабильные ссылки для memo/зависимостей"
+          "ru": "Оправдано: дорогие вычисления, стабильные ссылки для memo/зависимостей",
+          "match": [
+            "expensive",
+            "identity",
+            "dependency array",
+            "memoized child"
+          ]
         },
         {
           "en": "Has a cost; measure first",
-          "ru": "Имеет цену; сначала измерить"
+          "ru": "Имеет цену; сначала измерить",
+          "match": [
+            "have a cost",
+            "has a cost",
+            "profile",
+            "measure",
+            "profiler"
+          ]
         },
         {
           "en": "React Compiler memoizes automatically",

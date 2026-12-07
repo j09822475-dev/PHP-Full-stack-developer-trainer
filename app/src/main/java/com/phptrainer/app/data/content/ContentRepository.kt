@@ -12,6 +12,7 @@ class ContentBank(
     val topics: List<Topic>,
     val questions: List<Question>,
     val tips: List<Tip>,
+    val phrases: List<PhraseCategory> = emptyList(),
 ) {
     private val byId = questions.associateBy { it.id }
     private val byTopic = questions.groupBy { it.topicId }
@@ -36,10 +37,12 @@ object ContentParser {
 
     fun parseTips(text: String): TipsFile = json.decodeFromString<TipsFile>(text)
 
-    fun build(topicFiles: List<TopicFile>, tips: List<Tip>): ContentBank {
+    fun parsePhrases(text: String): PhrasesFile = json.decodeFromString<PhrasesFile>(text)
+
+    fun build(topicFiles: List<TopicFile>, tips: List<Tip>, phrases: List<PhraseCategory> = emptyList()): ContentBank {
         val topics = topicFiles.map { it.topic }.sortedBy { it.order }
         val questions = topicFiles.sortedBy { it.topic.order }.flatMap { it.questions }
-        return ContentBank(topics, questions, tips)
+        return ContentBank(topics, questions, tips, phrases)
     }
 }
 
@@ -53,11 +56,12 @@ class ContentRepository(private val assets: AssetManager) {
 
     private fun load(): ContentBank {
         val names = assets.list(DIR).orEmpty().filter { it.endsWith(".json") }.sorted()
-        val topicFiles = names.filter { it != TIPS }.map { name ->
+        val topicFiles = names.filter { it != TIPS && it != PHRASES }.map { name ->
             ContentParser.parseTopicFile(read("$DIR/$name"))
         }
         val tips = if (TIPS in names) ContentParser.parseTips(read("$DIR/$TIPS")).tips else emptyList()
-        return ContentParser.build(topicFiles, tips)
+        val phrases = if (PHRASES in names) ContentParser.parsePhrases(read("$DIR/$PHRASES")).categories else emptyList()
+        return ContentParser.build(topicFiles, tips, phrases)
     }
 
     private fun read(path: String): String =
@@ -66,5 +70,6 @@ class ContentRepository(private val assets: AssetManager) {
     companion object {
         const val DIR = "content"
         const val TIPS = "tips.json"
+        const val PHRASES = "phrases.json"
     }
 }

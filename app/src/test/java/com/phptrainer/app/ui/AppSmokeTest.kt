@@ -11,6 +11,8 @@ import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import org.junit.Assert.assertTrue
 import com.phptrainer.app.MainActivity
 import org.junit.Rule
 import org.junit.Test
@@ -53,10 +55,21 @@ class AppSmokeTest {
         shot("02_session_question")
 
         // Answer up to 12 questions whatever their type, exercising every renderer.
+        var typed = false
         repeat(12) { i ->
             when {
                 rule.onAllNodesExists("Show answer") -> {
+                    if (!typed) {
+                        // Type an answer once: the reveal must auto-tick key points and suggest a rating.
+                        rule.onAllNodes(hasText("Your answer", substring = true)).onFirst()
+                            .performTextInput("I would use eager loading, a queue with retries, an index and caching in Redis.")
+                    }
                     rule.onNodeWithText("Show answer").performClick()
+                    if (!typed) {
+                        waitFor("Suggested:")
+                        shot("07_auto_checked")
+                        typed = true
+                    }
                     waitFor("Reference answer")
                     if (i < 4) shot("03_card_revealed_$i")
                     rule.onNodeWithText("Good").performClick()
@@ -144,6 +157,24 @@ class AppSmokeTest {
         rule.onNodeWithText("Settings").performClick()
         waitFor("Question language")
         shot("12_settings")
+    }
+
+    @Test
+    fun englishTabAndStudio() {
+        waitFor("Start daily session")
+        rule.onAllNodes(hasText("English")).onFirst().performClick()
+        waitFor("Thanks for having me")
+        shot("40_english_phrases")
+        rule.onNodeWithText("Hide translations (self-test)").performClick()
+        rule.onNodeWithText("Speaking").performClick()
+        waitFor("Tell me about yourself")
+        shot("41_english_speaking")
+        rule.onAllNodesWithTag("prompt").onFirst().performClick()
+        waitFor("Record answer")
+        rule.onNodeWithText("Show model answer").performClick()
+        waitFor("Shadowing")
+        shot("42_studio")
+        assertTrue(rule.onAllNodesExists("No recordings yet"))
     }
 }
 

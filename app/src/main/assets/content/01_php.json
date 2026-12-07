@@ -28,7 +28,14 @@
       "keyPoints": [
         {
           "en": "Per-file directive, must be the first statement",
-          "ru": "Действует на файл, должна быть первой инструкцией"
+          "ru": "Действует на файл, должна быть первой инструкцией",
+          "match": [
+            "per file",
+            "first statement",
+            "top of the file",
+            "per-file",
+            "the current file"
+          ]
         },
         {
           "en": "Applies to the calling side",

@@ -106,7 +106,11 @@
         },
         {
           "en": "preventLazyLoading in non-production",
-          "ru": "preventLazyLoading вне продакшена"
+          "ru": "preventLazyLoading вне продакшена",
+          "match": [
+            "preventlazyloading",
+            "prevent lazy loading"
+          ]
         },
         {
           "en": "Debugbar/Telescope, query-count tests",
@@ -497,7 +501,14 @@
         },
         {
           "en": "Consistent error format, correct status codes",
-          "ru": "Единый формат ошибок, правильные коды"
+          "ru": "Единый формат ошибок, правильные коды",
+          "match": [
+            "422",
+            "status code",
+            "error format",
+            "problem details",
+            "error shape"
+          ]
         },
         {
           "en": "cursorPaginate vs paginate",
@@ -873,7 +884,13 @@
         },
         {
           "en": "Tests + static analysis first",
-          "ru": "Сначала тесты и статический анализ"
+          "ru": "Сначала тесты и статический анализ",
+          "match": [
+            "phpstan",
+            "larastan",
+            "test coverage",
+            "static analysis"
+          ]
         },
         {
           "en": "Upgrade guide, Rector/Shift",

@@ -5,11 +5,18 @@ import com.phptrainer.app.data.ProgressRepository
 import com.phptrainer.app.data.content.ContentRepository
 import com.phptrainer.app.data.db.AppDatabase
 import com.phptrainer.app.data.settings.SettingsRepository
+import com.phptrainer.app.speech.Dictation
+import com.phptrainer.app.speech.Recorder
+import com.phptrainer.app.speech.Tts
 
 /** Manual dependency container: the app is small enough not to need a DI framework. */
 class AppContainer(context: Context) {
-    private val database = AppDatabase.create(context)
-    val content = ContentRepository(context.assets)
+    private val app = context.applicationContext
+    val database = AppDatabase.create(app)
+    val content = ContentRepository(app.assets)
     val progress = ProgressRepository(database)
-    val settings = SettingsRepository(context)
+    val settings = SettingsRepository(app)
+    val tts = Tts(app)
+    val dictation = Dictation(app)
+    val recorder = Recorder(app)
 }
