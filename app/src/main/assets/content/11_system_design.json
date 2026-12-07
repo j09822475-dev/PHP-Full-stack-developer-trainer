@@ -1,0 +1,1247 @@
+{
+  "topic": {
+    "id": "system_design",
+    "title": {
+      "en": "System Design Trainer",
+      "ru": "Тренажёр System Design"
+    },
+    "description": {
+      "en": "Step-by-step design interviews: requirements, estimates, components, data, scaling, trade-offs",
+      "ru": "Пошаговые задачи на проектирование: требования, нагрузка, компоненты, данные, масштабирование, компромиссы"
+    },
+    "area": "tech",
+    "order": 11
+  },
+  "questions": [
+    {
+      "id": "sd-001",
+      "type": "system_design",
+      "level": "senior",
+      "prompt": {
+        "en": "Design a multi-tenant SaaS platform (Laravel + React) where each company has its own users, projects and billing.",
+        "ru": "Спроектируйте multi-tenant SaaS-платформу (Laravel + React), где у каждой компании свои пользователи, проекты и биллинг."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Requirements",
+            "ru": "Требования"
+          },
+          "hint": {
+            "en": "Functional requirements, non-functional (latency, availability, consistency), what is out of scope. Ask questions first.",
+            "ru": "Функциональные требования, нефункциональные (задержка, доступность, консистентность), что вне рамок. Сначала задайте вопросы."
+          },
+          "reference": {
+            "en": "Tenants sign up, invite users with roles, manage projects; billing per tenant by seats. Non-functional: strict tenant isolation (no data leaks), 99.9% availability, GDPR (data export and deletion per tenant). Out of scope: on-premise installs.",
+            "ru": "Тенанты регистрируются, приглашают пользователей с ролями, ведут проекты; биллинг по числу мест. Нефункциональные: строгая изоляция тенантов (никаких утечек), доступность 99,9%, GDPR (экспорт и удаление данных тенанта). Вне рамок: on-premise."
+          },
+          "keyPoints": [
+            {
+              "en": "Strict tenant isolation",
+              "ru": "Строгая изоляция тенантов",
+              "match": [
+                "isolation",
+                "data leak"
+              ]
+            },
+            {
+              "en": "GDPR export and deletion",
+              "ru": "GDPR: экспорт и удаление",
+              "match": [
+                "gdpr"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Estimates",
+            "ru": "Оценка нагрузки"
+          },
+          "hint": {
+            "en": "Users, requests per second (average and peak), data volume per day/year.",
+            "ru": "Пользователи, запросы в секунду (в среднем и в пике), объём данных в день/год."
+          },
+          "reference": {
+            "en": "About 2,000 tenants, 50,000 users, 10% active at peak: roughly 300 requests per second at peak. Data grows a few GB per month; the largest tenant can be 100× the median — plan for noisy neighbours.",
+            "ru": "Около 2000 тенантов, 50 000 пользователей, 10% активны в пике: примерно 300 запросов в секунду. Данные растут на несколько ГБ в месяц; крупнейший тенант может быть в 100 раз больше медианного — учитываем «шумных соседей»."
+          },
+          "keyPoints": [
+            {
+              "en": "Peak requests per second",
+              "ru": "Пиковые запросы в секунду",
+              "match": [
+                "requests per second",
+                "rps"
+              ]
+            },
+            {
+              "en": "Uneven tenant size, noisy neighbours",
+              "ru": "Неравные тенанты, шумные соседи",
+              "match": [
+                "noisy neighbour",
+                "noisy neighbours",
+                "largest tenant"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "API and components",
+            "ru": "API и компоненты"
+          },
+          "hint": {
+            "en": "Main endpoints or events, services, queues, caches, external providers.",
+            "ru": "Основные эндпоинты или события, сервисы, очереди, кеши, внешние провайдеры."
+          },
+          "reference": {
+            "en": "Tenant resolved from subdomain or token by middleware; REST API under /api with Sanctum; React SPA. Components: app servers, MySQL, Redis (cache, queues, sessions), S3 for files, Horizon workers, Stripe for billing via webhooks.",
+            "ru": "Тенант определяется по поддомену или токену в middleware; REST API под /api с Sanctum; SPA на React. Компоненты: серверы приложения, MySQL, Redis (кеш, очереди, сессии), S3 для файлов, воркеры Horizon, Stripe для биллинга через вебхуки."
+          },
+          "keyPoints": [
+            {
+              "en": "Tenant resolution middleware",
+              "ru": "Определение тенанта в middleware",
+              "match": [
+                "middleware",
+                "subdomain"
+              ]
+            },
+            {
+              "en": "Billing via Stripe webhooks",
+              "ru": "Биллинг через вебхуки Stripe",
+              "match": [
+                "stripe",
+                "webhook"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Data model",
+            "ru": "Модель данных"
+          },
+          "hint": {
+            "en": "Main tables/entities, keys and indexes, which storage and why.",
+            "ru": "Основные таблицы/сущности, ключи и индексы, какое хранилище и почему."
+          },
+          "reference": {
+            "en": "Shared database with tenant_id on every tenant table, enforced by an Eloquent global scope and composite indexes starting with tenant_id. Option to move a very large tenant to its own database later. Files stored under a tenant prefix in S3.",
+            "ru": "Общая база с tenant_id в каждой таблице тенанта, обеспечивается глобальным scope Eloquent и составными индексами, начинающимися с tenant_id. Очень крупного тенанта можно позже вынести в отдельную базу. Файлы в S3 под префиксом тенанта."
+          },
+          "keyPoints": [
+            {
+              "en": "tenant_id column with a global scope",
+              "ru": "Колонка tenant_id и глобальный scope",
+              "match": [
+                "global scope",
+                "tenant id"
+              ]
+            },
+            {
+              "en": "Composite indexes starting with tenant_id",
+              "ru": "Составные индексы с tenant_id в начале",
+              "match": [
+                "composite index",
+                "composite indexes"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Bottlenecks and scaling",
+            "ru": "Узкие места и масштабирование"
+          },
+          "hint": {
+            "en": "What breaks first under load, how to scale it, failure handling.",
+            "ru": "Что сломается первым под нагрузкой, как это масштабировать, обработка сбоев."
+          },
+          "reference": {
+            "en": "A forgotten scope is the biggest risk: add tests and a policy layer. Heavy tenants overload shared resources: per-tenant rate limits and separate queues. Scale stateless app servers horizontally; add read replicas for reports.",
+            "ru": "Главный риск — забытый scope: нужны тесты и слой политик. Тяжёлые тенанты перегружают общие ресурсы: ограничения скорости на тенанта и отдельные очереди. Stateless-серверы масштабируются горизонтально; для отчётов — реплики на чтение."
+          },
+          "keyPoints": [
+            {
+              "en": "Per-tenant rate limits and queues",
+              "ru": "Лимиты и очереди на тенанта",
+              "match": [
+                "rate limit",
+                "rate limits"
+              ]
+            },
+            {
+              "en": "Read replicas for reports",
+              "ru": "Реплики на чтение для отчётов",
+              "match": [
+                "read replica",
+                "read replicas"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Trade-offs",
+            "ru": "Компромиссы"
+          },
+          "hint": {
+            "en": "Alternatives you rejected and why; what you would change at 10× scale.",
+            "ru": "Какие альтернативы отвергли и почему; что изменили бы при росте в 10 раз."
+          },
+          "reference": {
+            "en": "Shared database is cheap and simple but isolation depends on code; database per tenant isolates better but makes migrations and reporting harder. At 10× I would shard big tenants to dedicated databases and keep the rest shared.",
+            "ru": "Общая база дешёвая и простая, но изоляция держится на коде; база на тенанта изолирует лучше, но усложняет миграции и отчёты. При росте в 10 раз я бы вынес крупных тенантов в отдельные базы, остальных оставил в общей."
+          },
+          "keyPoints": [
+            {
+              "en": "Shared database vs database per tenant",
+              "ru": "Общая база vs база на тенанта",
+              "match": [
+                "database per tenant",
+                "shared database"
+              ]
+            },
+            {
+              "en": "Move big tenants to dedicated databases",
+              "ru": "Крупных тенантов — в отдельные базы",
+              "match": [
+                "dedicated database",
+                "dedicated databases",
+                "shard"
+              ]
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "architecture",
+        "saas"
+      ]
+    },
+    {
+      "id": "sd-002",
+      "type": "system_design",
+      "level": "senior",
+      "prompt": {
+        "en": "Design the payment integration for an online shop: checkout with a payment provider (Stripe/Adyen), webhooks, refunds.",
+        "ru": "Спроектируйте интеграцию оплаты для интернет-магазина: оформление с платёжным провайдером (Stripe/Adyen), вебхуки, возвраты."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Requirements",
+            "ru": "Требования"
+          },
+          "hint": {
+            "en": "Functional requirements, non-functional (latency, availability, consistency), what is out of scope. Ask questions first.",
+            "ru": "Функциональные требования, нефункциональные (задержка, доступность, консистентность), что вне рамок. Сначала задайте вопросы."
+          },
+          "reference": {
+            "en": "Pay for an order by card and wallets, 3-D Secure, full and partial refunds, payment status visible to the customer and support. Non-functional: never charge twice, never lose a payment, PCI scope as small as possible.",
+            "ru": "Оплата заказа картой и кошельками, 3-D Secure, полный и частичный возврат, статус оплаты виден клиенту и поддержке. Нефункциональные: никогда не списывать дважды, не терять платежи, минимальная зона PCI."
+          },
+          "keyPoints": [
+            {
+              "en": "Never charge twice",
+              "ru": "Не списывать дважды",
+              "match": [
+                "charge twice",
+                "double charge"
+              ]
+            },
+            {
+              "en": "Minimal PCI scope",
+              "ru": "Минимальная зона PCI",
+              "match": [
+                "pci"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Estimates",
+            "ru": "Оценка нагрузки"
+          },
+          "hint": {
+            "en": "Users, requests per second (average and peak), data volume per day/year.",
+            "ru": "Пользователи, запросы в секунду (в среднем и в пике), объём данных в день/год."
+          },
+          "reference": {
+            "en": "10,000 orders per day, peaks of 50 payments per minute during sales. Webhooks arrive with a similar rate plus retries from the provider.",
+            "ru": "10 000 заказов в день, в распродажи до 50 платежей в минуту. Вебхуки приходят с похожей частотой плюс повторы от провайдера."
+          },
+          "keyPoints": [
+            {
+              "en": "Orders per day and sale peaks",
+              "ru": "Заказы в день и пики распродаж",
+              "match": [
+                "per day",
+                "peak",
+                "peaks"
+              ]
+            },
+            {
+              "en": "Webhook retries",
+              "ru": "Повторы вебхуков",
+              "match": [
+                "retries",
+                "retry"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "API and components",
+            "ru": "API и компоненты"
+          },
+          "hint": {
+            "en": "Main endpoints or events, services, queues, caches, external providers.",
+            "ru": "Основные эндпоинты или события, сервисы, очереди, кеши, внешние провайдеры."
+          },
+          "reference": {
+            "en": "Frontend uses the provider's hosted fields or Payment Element, so card data never touches our servers. Backend creates a PaymentIntent with an idempotency key, a webhook endpoint verifies signatures and puts events on a queue; workers update the order.",
+            "ru": "Фронтенд использует hosted fields или Payment Element провайдера, данные карты не попадают на наши серверы. Бэкенд создаёт PaymentIntent с idempotency key, эндпоинт вебхуков проверяет подпись и ставит события в очередь; воркеры обновляют заказ."
+          },
+          "keyPoints": [
+            {
+              "en": "Idempotency key when creating the payment",
+              "ru": "Idempotency key при создании платежа",
+              "match": [
+                "idempotency"
+              ]
+            },
+            {
+              "en": "Verify webhook signatures, process in a queue",
+              "ru": "Проверка подписи вебхука, обработка в очереди",
+              "match": [
+                "signature",
+                "signatures"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Data model",
+            "ru": "Модель данных"
+          },
+          "hint": {
+            "en": "Main tables/entities, keys and indexes, which storage and why.",
+            "ru": "Основные таблицы/сущности, ключи и индексы, какое хранилище и почему."
+          },
+          "reference": {
+            "en": "payments table: id, order_id, provider, provider_payment_id (unique), amount in cents, currency, status, timestamps. A processed_webhooks table with a unique event id to deduplicate. Payment status changes recorded as an append-only history.",
+            "ru": "Таблица payments: id, order_id, provider, provider_payment_id (уникальный), сумма в центах, валюта, статус, даты. Таблица processed_webhooks с уникальным id события для дедупликации. Изменения статуса — в append-only историю."
+          },
+          "keyPoints": [
+            {
+              "en": "Amounts in cents with currency",
+              "ru": "Суммы в центах и валюта",
+              "match": [
+                "cents"
+              ]
+            },
+            {
+              "en": "Deduplicate webhooks by event id",
+              "ru": "Дедупликация вебхуков по id события",
+              "match": [
+                "event id",
+                "deduplicate"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Bottlenecks and scaling",
+            "ru": "Узкие места и масштабирование"
+          },
+          "hint": {
+            "en": "What breaks first under load, how to scale it, failure handling.",
+            "ru": "Что сломается первым под нагрузкой, как это масштабировать, обработка сбоев."
+          },
+          "reference": {
+            "en": "The provider can be slow or down: timeouts, circuit breaker, show a 'payment pending' state. Webhooks may arrive late, twice or out of order — handlers must be idempotent and check the current status. A daily reconciliation job compares our records with the provider's reports.",
+            "ru": "Провайдер может тормозить или лежать: таймауты, circuit breaker, состояние «оплата в обработке». Вебхуки приходят с опозданием, дважды или не по порядку — обработчики идемпотентны и проверяют текущий статус. Ежедневная сверка сравнивает наши записи с отчётами провайдера."
+          },
+          "keyPoints": [
+            {
+              "en": "Idempotent, order-independent webhook handlers",
+              "ru": "Идемпотентные обработчики, порядок не важен",
+              "match": [
+                "idempotent",
+                "out of order"
+              ]
+            },
+            {
+              "en": "Daily reconciliation",
+              "ru": "Ежедневная сверка",
+              "match": [
+                "reconciliation"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Trade-offs",
+            "ru": "Компромиссы"
+          },
+          "hint": {
+            "en": "Alternatives you rejected and why; what you would change at 10× scale.",
+            "ru": "Какие альтернативы отвергли и почему; что изменили бы при росте в 10 раз."
+          },
+          "reference": {
+            "en": "Hosted payment page is simplest and minimises PCI, but gives less UI control; embedded elements are a good middle ground. One provider is simpler; a second provider adds resilience but doubles integration and reconciliation work.",
+            "ru": "Платёжная страница провайдера проще всего и минимизирует PCI, но даёт меньше контроля над UI; встроенные элементы — хороший компромисс. Один провайдер проще; второй даёт отказоустойчивость, но удваивает интеграцию и сверку."
+          },
+          "keyPoints": [
+            {
+              "en": "Hosted page vs embedded elements",
+              "ru": "Страница провайдера vs встроенные элементы",
+              "match": [
+                "hosted",
+                "embedded"
+              ]
+            },
+            {
+              "en": "Second provider for resilience",
+              "ru": "Второй провайдер для отказоустойчивости",
+              "match": [
+                "second provider"
+              ]
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "payments",
+        "architecture"
+      ]
+    },
+    {
+      "id": "sd-003",
+      "type": "system_design",
+      "level": "senior",
+      "prompt": {
+        "en": "Design an activity feed for a project management app: users see events from projects they follow (comments, status changes, uploads).",
+        "ru": "Спроектируйте ленту активности для приложения управления проектами: пользователь видит события проектов, на которые подписан (комментарии, смены статусов, загрузки)."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Requirements",
+            "ru": "Требования"
+          },
+          "hint": {
+            "en": "Functional requirements, non-functional (latency, availability, consistency), what is out of scope. Ask questions first.",
+            "ru": "Функциональные требования, нефункциональные (задержка, доступность, консистентность), что вне рамок. Сначала задайте вопросы."
+          },
+          "reference": {
+            "en": "Show events from followed projects, newest first, with infinite scroll, unread counter and real-time updates. Feed may lag a few seconds (eventual consistency is fine); permissions must be respected.",
+            "ru": "Показывать события подписанных проектов, новые сверху, с бесконечной прокруткой, счётчиком непрочитанного и обновлением в реальном времени. Лента может отставать на секунды (eventual consistency подходит); права доступа соблюдаются."
+          },
+          "keyPoints": [
+            {
+              "en": "Infinite scroll and real-time updates",
+              "ru": "Бесконечная прокрутка и реальное время",
+              "match": [
+                "infinite scroll",
+                "real time"
+              ]
+            },
+            {
+              "en": "Eventual consistency is acceptable",
+              "ru": "Eventual consistency допустима",
+              "match": [
+                "eventual consistency"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Estimates",
+            "ru": "Оценка нагрузки"
+          },
+          "hint": {
+            "en": "Users, requests per second (average and peak), data volume per day/year.",
+            "ru": "Пользователи, запросы в секунду (в среднем и в пике), объём данных в день/год."
+          },
+          "reference": {
+            "en": "100,000 users, each follows about 20 projects; 2 million events per day (about 25 per second, peaks 200). Feed reads are 10× writes.",
+            "ru": "100 000 пользователей, каждый подписан примерно на 20 проектов; 2 млн событий в день (около 25 в секунду, пики до 200). Чтений ленты в 10 раз больше, чем записей."
+          },
+          "keyPoints": [
+            {
+              "en": "Events per second",
+              "ru": "События в секунду",
+              "match": [
+                "per second"
+              ]
+            },
+            {
+              "en": "Reads dominate writes",
+              "ru": "Чтений больше, чем записей",
+              "match": [
+                "reads"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "API and components",
+            "ru": "API и компоненты"
+          },
+          "hint": {
+            "en": "Main endpoints or events, services, queues, caches, external providers.",
+            "ru": "Основные эндпоинты или события, сервисы, очереди, кеши, внешние провайдеры."
+          },
+          "reference": {
+            "en": "Domain events (CommentCreated…) are written to an activities table and dispatched to a queue. GET /api/feed?cursor=… returns a page; Laravel Reverb or Pusher broadcasts new items to the React client; Redis keeps unread counters.",
+            "ru": "Доменные события (CommentCreated…) пишутся в таблицу activities и отправляются в очередь. GET /api/feed?cursor=… отдаёт страницу; Laravel Reverb или Pusher транслирует новые элементы клиенту на React; счётчики непрочитанного — в Redis."
+          },
+          "keyPoints": [
+            {
+              "en": "Broadcast via websockets (Reverb/Pusher)",
+              "ru": "Трансляция через вебсокеты (Reverb/Pusher)",
+              "match": [
+                "reverb",
+                "pusher",
+                "websocket",
+                "websockets",
+                "broadcast"
+              ]
+            },
+            {
+              "en": "Cursor pagination",
+              "ru": "Курсорная пагинация",
+              "match": [
+                "cursor"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Data model",
+            "ru": "Модель данных"
+          },
+          "hint": {
+            "en": "Main tables/entities, keys and indexes, which storage and why.",
+            "ru": "Основные таблицы/сущности, ключи и индексы, какое хранилище и почему."
+          },
+          "reference": {
+            "en": "activities(id, project_id, actor_id, type, payload JSON, created_at) with an index on (project_id, id). Fan-out on read: query activities where project_id in the user's followed projects, ordered by id, using cursor pagination.",
+            "ru": "activities(id, project_id, actor_id, type, payload JSON, created_at) с индексом (project_id, id). Fan-out on read: выбираем события, где project_id в подписках пользователя, сортировка по id, курсорная пагинация."
+          },
+          "keyPoints": [
+            {
+              "en": "Index on (project_id, id)",
+              "ru": "Индекс (project_id, id)",
+              "match": [
+                "project id id",
+                "index"
+              ]
+            },
+            {
+              "en": "Fan-out on read",
+              "ru": "Fan-out on read",
+              "match": [
+                "fan out on read"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Bottlenecks and scaling",
+            "ru": "Узкие места и масштабирование"
+          },
+          "hint": {
+            "en": "What breaks first under load, how to scale it, failure handling.",
+            "ru": "Что сломается первым под нагрузкой, как это масштабировать, обработка сбоев."
+          },
+          "reference": {
+            "en": "The IN query over many projects gets slow for heavy users: cache the first page per user in Redis and invalidate on new events. Archive old activities to a cold table. Broadcast workers scale independently from the web.",
+            "ru": "Запрос IN по многим проектам тормозит у активных пользователей: кешируем первую страницу пользователя в Redis и сбрасываем при новых событиях. Старые события архивируем в холодную таблицу. Воркеры трансляции масштабируются отдельно от веба."
+          },
+          "keyPoints": [
+            {
+              "en": "Cache the first page in Redis",
+              "ru": "Кеш первой страницы в Redis",
+              "match": [
+                "cache",
+                "redis"
+              ]
+            },
+            {
+              "en": "Archive old activities",
+              "ru": "Архив старых событий",
+              "match": [
+                "archive"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Trade-offs",
+            "ru": "Компромиссы"
+          },
+          "hint": {
+            "en": "Alternatives you rejected and why; what you would change at 10× scale.",
+            "ru": "Какие альтернативы отвергли и почему; что изменили бы при росте в 10 раз."
+          },
+          "reference": {
+            "en": "Fan-out on write (precomputed timeline per user) gives fast reads but huge writes for popular projects; fan-out on read is simpler at this scale. At 10× I would use a hybrid: precompute for normal projects, merge popular ones at read time.",
+            "ru": "Fan-out on write (готовая лента на пользователя) даёт быстрые чтения, но огромные записи для популярных проектов; fan-out on read проще на таком масштабе. При росте в 10 раз — гибрид: готовые ленты для обычных проектов, популярные подмешиваются при чтении."
+          },
+          "keyPoints": [
+            {
+              "en": "Fan-out on write vs on read",
+              "ru": "Fan-out on write vs on read",
+              "match": [
+                "fan out on write"
+              ]
+            },
+            {
+              "en": "Hybrid approach at scale",
+              "ru": "Гибрид при росте",
+              "match": [
+                "hybrid"
+              ]
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "architecture",
+        "realtime"
+      ]
+    },
+    {
+      "id": "sd-004",
+      "type": "system_design",
+      "level": "senior",
+      "prompt": {
+        "en": "Design rate limiting and an API gateway for a public REST API used by partners (API keys, quotas, usage billing).",
+        "ru": "Спроектируйте ограничение запросов и API-шлюз для публичного REST API партнёров (API-ключи, квоты, биллинг по использованию)."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Requirements",
+            "ru": "Требования"
+          },
+          "hint": {
+            "en": "Functional requirements, non-functional (latency, availability, consistency), what is out of scope. Ask questions first.",
+            "ru": "Функциональные требования, нефункциональные (задержка, доступность, консистентность), что вне рамок. Сначала задайте вопросы."
+          },
+          "reference": {
+            "en": "Partners authenticate with API keys, have per-minute rate limits and monthly quotas by plan, get clear 429 responses with Retry-After, and see usage in a dashboard. Low added latency (under 5 ms) and the limiter must not become a single point of failure.",
+            "ru": "Партнёры аутентифицируются по API-ключам, имеют лимиты в минуту и месячные квоты по тарифу, получают понятный ответ 429 с Retry-After и видят использование в кабинете. Минимальная добавленная задержка (до 5 мс), лимитер не должен стать единой точкой отказа."
+          },
+          "keyPoints": [
+            {
+              "en": "429 with Retry-After",
+              "ru": "429 и Retry-After",
+              "match": [
+                "429",
+                "retry after"
+              ]
+            },
+            {
+              "en": "Monthly quotas per plan",
+              "ru": "Месячные квоты по тарифу",
+              "match": [
+                "quota",
+                "quotas"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Estimates",
+            "ru": "Оценка нагрузки"
+          },
+          "hint": {
+            "en": "Users, requests per second (average and peak), data volume per day/year.",
+            "ru": "Пользователи, запросы в секунду (в среднем и в пике), объём данных в день/год."
+          },
+          "reference": {
+            "en": "500 partners, average 1,000 requests per second, peaks of 5,000. Usage events: about 100 million per month.",
+            "ru": "500 партнёров, в среднем 1000 запросов в секунду, пики до 5000. События использования: около 100 млн в месяц."
+          },
+          "keyPoints": [
+            {
+              "en": "Average and peak requests per second",
+              "ru": "Средние и пиковые запросы в секунду",
+              "match": [
+                "requests per second",
+                "peak",
+                "peaks"
+              ]
+            },
+            {
+              "en": "Usage event volume",
+              "ru": "Объём событий использования",
+              "match": [
+                "per month",
+                "million"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "API and components",
+            "ru": "API и компоненты"
+          },
+          "hint": {
+            "en": "Main endpoints or events, services, queues, caches, external providers.",
+            "ru": "Основные эндпоинты или события, сервисы, очереди, кеши, внешние провайдеры."
+          },
+          "reference": {
+            "en": "A gateway layer (Nginx/Kong or Laravel middleware) checks the hashed API key, applies the limit in Redis and forwards the request. Usage events go to a queue and are aggregated asynchronously for billing and the dashboard.",
+            "ru": "Слой шлюза (Nginx/Kong или middleware Laravel) проверяет хеш API-ключа, применяет лимит в Redis и передаёт запрос дальше. События использования идут в очередь и агрегируются асинхронно для биллинга и кабинета."
+          },
+          "keyPoints": [
+            {
+              "en": "Rate limit counters in Redis",
+              "ru": "Счётчики лимитов в Redis",
+              "match": [
+                "redis"
+              ]
+            },
+            {
+              "en": "Usage aggregated asynchronously",
+              "ru": "Асинхронная агрегация использования",
+              "match": [
+                "asynchronous",
+                "asynchronously",
+                "queue"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Data model",
+            "ru": "Модель данных"
+          },
+          "hint": {
+            "en": "Main tables/entities, keys and indexes, which storage and why.",
+            "ru": "Основные таблицы/сущности, ключи и индексы, какое хранилище и почему."
+          },
+          "reference": {
+            "en": "api_keys(id, partner_id, key_hash, plan, revoked_at); limits per plan in config. Redis keys like rl:{key}:{minute} with TTL (or a sliding window / token bucket). usage_daily(partner_id, date, endpoint, count) aggregated from events.",
+            "ru": "api_keys(id, partner_id, key_hash, plan, revoked_at); лимиты тарифов в конфиге. Ключи Redis вида rl:{key}:{minute} с TTL (или скользящее окно / token bucket). usage_daily(partner_id, date, endpoint, count) агрегируется из событий."
+          },
+          "keyPoints": [
+            {
+              "en": "Store only a hash of the API key",
+              "ru": "Хранить только хеш ключа",
+              "match": [
+                "hash",
+                "key hash"
+              ]
+            },
+            {
+              "en": "Token bucket or sliding window",
+              "ru": "Token bucket или скользящее окно",
+              "match": [
+                "token bucket",
+                "sliding window"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Bottlenecks and scaling",
+            "ru": "Узкие места и масштабирование"
+          },
+          "hint": {
+            "en": "What breaks first under load, how to scale it, failure handling.",
+            "ru": "Что сломается первым под нагрузкой, как это масштабировать, обработка сбоев."
+          },
+          "reference": {
+            "en": "Redis is the hot path: use a cluster or replica, and decide fail-open vs fail-closed if it is down. Fixed windows allow bursts at the boundary — a sliding window smooths it. Cache API key lookups in memory for a short time.",
+            "ru": "Redis — горячий путь: кластер или реплика, и решение fail-open или fail-closed при его падении. Фиксированные окна допускают всплески на границе — скользящее окно сглаживает. Проверку ключей кешируем в памяти на короткое время."
+          },
+          "keyPoints": [
+            {
+              "en": "Fail-open vs fail-closed",
+              "ru": "Fail-open или fail-closed",
+              "match": [
+                "fail open",
+                "fail closed"
+              ]
+            },
+            {
+              "en": "Burst at fixed window boundary",
+              "ru": "Всплеск на границе фиксированного окна",
+              "match": [
+                "burst",
+                "bursts",
+                "boundary"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Trade-offs",
+            "ru": "Компромиссы"
+          },
+          "hint": {
+            "en": "Alternatives you rejected and why; what you would change at 10× scale.",
+            "ru": "Какие альтернативы отвергли и почему; что изменили бы при росте в 10 раз."
+          },
+          "reference": {
+            "en": "A managed gateway (AWS API Gateway, Kong) saves time but costs money and limits customisation; in-app middleware is flexible but runs inside PHP. At 10× I would move limiting to the edge gateway and keep billing aggregation in our app.",
+            "ru": "Управляемый шлюз (AWS API Gateway, Kong) экономит время, но стоит денег и ограничивает настройку; middleware в приложении гибкий, но работает внутри PHP. При росте в 10 раз вынес бы лимиты на edge-шлюз, а агрегацию для биллинга оставил в приложении."
+          },
+          "keyPoints": [
+            {
+              "en": "Managed gateway vs in-app middleware",
+              "ru": "Управляемый шлюз vs middleware",
+              "match": [
+                "managed",
+                "middleware"
+              ]
+            },
+            {
+              "en": "Move limiting to the edge",
+              "ru": "Лимиты на edge",
+              "match": [
+                "edge"
+              ]
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "api",
+        "architecture"
+      ]
+    },
+    {
+      "id": "sd-005",
+      "type": "system_design",
+      "level": "senior",
+      "prompt": {
+        "en": "Design product search for an e-commerce catalogue of 2 million products: full-text, filters (facets), typo tolerance.",
+        "ru": "Спроектируйте поиск товаров для каталога из 2 млн позиций: полнотекстовый поиск, фильтры (фасеты), устойчивость к опечаткам."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Requirements",
+            "ru": "Требования"
+          },
+          "hint": {
+            "en": "Functional requirements, non-functional (latency, availability, consistency), what is out of scope. Ask questions first.",
+            "ru": "Функциональные требования, нефункциональные (задержка, доступность, консистентность), что вне рамок. Сначала задайте вопросы."
+          },
+          "reference": {
+            "en": "Full-text search by name and description, faceted filters (brand, price, size), sorting, typo tolerance, autocomplete. Search results within 200 ms; price and stock changes visible within a minute.",
+            "ru": "Полнотекстовый поиск по названию и описанию, фасетные фильтры (бренд, цена, размер), сортировка, устойчивость к опечаткам, автодополнение. Ответ за 200 мс; изменения цены и наличия видны в течение минуты."
+          },
+          "keyPoints": [
+            {
+              "en": "Faceted filters and typo tolerance",
+              "ru": "Фасеты и опечатки",
+              "match": [
+                "facet",
+                "faceted",
+                "typo"
+              ]
+            },
+            {
+              "en": "Latency target 200 ms",
+              "ru": "Цель задержки 200 мс",
+              "match": [
+                "200 ms",
+                "200"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Estimates",
+            "ru": "Оценка нагрузки"
+          },
+          "hint": {
+            "en": "Users, requests per second (average and peak), data volume per day/year.",
+            "ru": "Пользователи, запросы в секунду (в среднем и в пике), объём данных в день/год."
+          },
+          "reference": {
+            "en": "2 million products, 300 searches per second at peak, autocomplete 3× that. About 50,000 price/stock updates per hour.",
+            "ru": "2 млн товаров, 300 поисков в секунду в пике, автодополнение — в 3 раза больше. Около 50 000 обновлений цен и наличия в час."
+          },
+          "keyPoints": [
+            {
+              "en": "Searches per second",
+              "ru": "Поиски в секунду",
+              "match": [
+                "per second"
+              ]
+            },
+            {
+              "en": "Update rate per hour",
+              "ru": "Обновления в час",
+              "match": [
+                "per hour",
+                "updates"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "API and components",
+            "ru": "API и компоненты"
+          },
+          "hint": {
+            "en": "Main endpoints or events, services, queues, caches, external providers.",
+            "ru": "Основные эндпоинты или события, сервисы, очереди, кеши, внешние провайдеры."
+          },
+          "reference": {
+            "en": "MySQL stays the source of truth; a search engine (Elasticsearch/OpenSearch or Meilisearch) serves queries. Laravel Scout syncs models through queued jobs; GET /api/search?q=&filters= returns hits and facet counts to the React UI.",
+            "ru": "MySQL остаётся источником истины; запросы обслуживает поисковый движок (Elasticsearch/OpenSearch или Meilisearch). Laravel Scout синхронизирует модели через очереди; GET /api/search?q=&filters= отдаёт результаты и счётчики фасетов в UI на React."
+          },
+          "keyPoints": [
+            {
+              "en": "Dedicated search engine (Elasticsearch/Meilisearch)",
+              "ru": "Отдельный поисковый движок",
+              "match": [
+                "elasticsearch",
+                "opensearch",
+                "meilisearch"
+              ]
+            },
+            {
+              "en": "Sync via queued jobs (Scout)",
+              "ru": "Синхронизация через очереди (Scout)",
+              "match": [
+                "scout",
+                "queued",
+                "queue"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Data model",
+            "ru": "Модель данных"
+          },
+          "hint": {
+            "en": "Main tables/entities, keys and indexes, which storage and why.",
+            "ru": "Основные таблицы/сущности, ключи и индексы, какое хранилище и почему."
+          },
+          "reference": {
+            "en": "A denormalized search document per product: name, description, brand, category path, price, stock flag, attributes as keyword fields for facets. Analyzers with stemming and synonyms per language.",
+            "ru": "Денормализованный документ на товар: название, описание, бренд, путь категории, цена, наличие, атрибуты как keyword-поля для фасетов. Анализаторы со стеммингом и синонимами для каждого языка."
+          },
+          "keyPoints": [
+            {
+              "en": "Denormalized search document",
+              "ru": "Денормализованный документ",
+              "match": [
+                "denormalized",
+                "denormalised"
+              ]
+            },
+            {
+              "en": "Analyzers with stemming and synonyms",
+              "ru": "Анализаторы со стеммингом и синонимами",
+              "match": [
+                "stemming",
+                "synonyms"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Bottlenecks and scaling",
+            "ru": "Узкие места и масштабирование"
+          },
+          "hint": {
+            "en": "What breaks first under load, how to scale it, failure handling.",
+            "ru": "Что сломается первым под нагрузкой, как это масштабировать, обработка сбоев."
+          },
+          "reference": {
+            "en": "Reindexing 2 million documents must not cause downtime: build a new index and switch an alias. Bulk updates are batched; if the engine is down, fall back to a simple MySQL query. Scale with replicas for read throughput.",
+            "ru": "Переиндексация 2 млн документов не должна вызывать простой: строим новый индекс и переключаем alias. Массовые обновления — пачками; если движок недоступен — простой запрос в MySQL как запасной вариант. Пропускную способность чтения масштабируем репликами."
+          },
+          "keyPoints": [
+            {
+              "en": "Zero-downtime reindex with an alias",
+              "ru": "Переиндексация без простоя через alias",
+              "match": [
+                "alias"
+              ]
+            },
+            {
+              "en": "Fallback when the engine is down",
+              "ru": "Запасной вариант при падении движка",
+              "match": [
+                "fall back",
+                "fallback"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Trade-offs",
+            "ru": "Компромиссы"
+          },
+          "hint": {
+            "en": "Alternatives you rejected and why; what you would change at 10× scale.",
+            "ru": "Какие альтернативы отвергли и почему; что изменили бы при росте в 10 раз."
+          },
+          "reference": {
+            "en": "MySQL FULLTEXT is simpler but weak at facets and typos; Meilisearch is easy to run, Elasticsearch is more powerful but heavier to operate. Data in two places means eventual consistency — acceptable for search.",
+            "ru": "MySQL FULLTEXT проще, но слаб в фасетах и опечатках; Meilisearch легко эксплуатировать, Elasticsearch мощнее, но тяжелее в поддержке. Данные в двух местах — значит eventual consistency, для поиска это допустимо."
+          },
+          "keyPoints": [
+            {
+              "en": "MySQL FULLTEXT vs a search engine",
+              "ru": "MySQL FULLTEXT vs поисковый движок",
+              "match": [
+                "fulltext"
+              ]
+            },
+            {
+              "en": "Eventual consistency between DB and index",
+              "ru": "Eventual consistency между БД и индексом",
+              "match": [
+                "eventual consistency"
+              ]
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "search",
+        "architecture"
+      ]
+    },
+    {
+      "id": "sd-006",
+      "type": "system_design",
+      "level": "senior",
+      "prompt": {
+        "en": "Design a scheduled reports feature: users configure reports (filters, format) and get them by email daily or weekly as CSV/PDF.",
+        "ru": "Спроектируйте функцию отчётов по расписанию: пользователь настраивает отчёт (фильтры, формат) и получает его на почту ежедневно или еженедельно в CSV/PDF."
+      },
+      "steps": [
+        {
+          "title": {
+            "en": "Requirements",
+            "ru": "Требования"
+          },
+          "hint": {
+            "en": "Functional requirements, non-functional (latency, availability, consistency), what is out of scope. Ask questions first.",
+            "ru": "Функциональные требования, нефункциональные (задержка, доступность, консистентность), что вне рамок. Сначала задайте вопросы."
+          },
+          "reference": {
+            "en": "Users create report definitions, choose schedule and time zone, receive a download link by email, can re-download for 30 days. Reports must not slow down the main application; a failed report is retried and the user is told.",
+            "ru": "Пользователь создаёт описание отчёта, выбирает расписание и часовой пояс, получает ссылку на скачивание по почте, может скачать повторно в течение 30 дней. Отчёты не должны тормозить основное приложение; упавший отчёт повторяется, пользователь узнаёт об ошибке."
+          },
+          "keyPoints": [
+            {
+              "en": "Time zone aware schedules",
+              "ru": "Расписание с учётом часового пояса",
+              "match": [
+                "time zone",
+                "timezone"
+              ]
+            },
+            {
+              "en": "Must not slow down the main app",
+              "ru": "Не тормозить основное приложение",
+              "match": [
+                "slow down",
+                "main application"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Estimates",
+            "ru": "Оценка нагрузки"
+          },
+          "hint": {
+            "en": "Users, requests per second (average and peak), data volume per day/year.",
+            "ru": "Пользователи, запросы в секунду (в среднем и в пике), объём данных в день/год."
+          },
+          "reference": {
+            "en": "20,000 scheduled reports, most at 8:00 local time — a burst of several thousand per hour. Report size from 1 KB to 200 MB.",
+            "ru": "20 000 отчётов по расписанию, большинство на 8:00 по местному времени — всплеск в несколько тысяч в час. Размер отчёта от 1 КБ до 200 МБ."
+          },
+          "keyPoints": [
+            {
+              "en": "Morning burst",
+              "ru": "Утренний всплеск",
+              "match": [
+                "burst"
+              ]
+            },
+            {
+              "en": "Report size range",
+              "ru": "Диапазон размера отчётов",
+              "match": [
+                "200 mb",
+                "size"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "API and components",
+            "ru": "API и компоненты"
+          },
+          "hint": {
+            "en": "Main endpoints or events, services, queues, caches, external providers.",
+            "ru": "Основные эндпоинты или события, сервисы, очереди, кеши, внешние провайдеры."
+          },
+          "reference": {
+            "en": "The Laravel scheduler runs every minute and dispatches due reports to a dedicated reports queue. Workers stream rows with a cursor into a file on S3, then send an email with a temporary signed URL.",
+            "ru": "Планировщик Laravel запускается каждую минуту и ставит наступившие отчёты в отдельную очередь reports. Воркеры потоково пишут строки через курсор в файл на S3, затем отправляют письмо с временной подписанной ссылкой."
+          },
+          "keyPoints": [
+            {
+              "en": "Dedicated queue for reports",
+              "ru": "Отдельная очередь для отчётов",
+              "match": [
+                "dedicated",
+                "reports queue"
+              ]
+            },
+            {
+              "en": "Signed temporary URL on S3",
+              "ru": "Временная подписанная ссылка на S3",
+              "match": [
+                "signed url",
+                "signed"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Data model",
+            "ru": "Модель данных"
+          },
+          "hint": {
+            "en": "Main tables/entities, keys and indexes, which storage and why.",
+            "ru": "Основные таблицы/сущности, ключи и индексы, какое хранилище и почему."
+          },
+          "reference": {
+            "en": "report_definitions(id, user_id, filters JSON, format, cron, timezone, next_run_at) with an index on next_run_at; report_runs(id, definition_id, status, file_path, error, started_at, finished_at).",
+            "ru": "report_definitions(id, user_id, filters JSON, format, cron, timezone, next_run_at) с индексом по next_run_at; report_runs(id, definition_id, status, file_path, error, started_at, finished_at)."
+          },
+          "keyPoints": [
+            {
+              "en": "next_run_at with an index",
+              "ru": "next_run_at с индексом",
+              "match": [
+                "next run at"
+              ]
+            },
+            {
+              "en": "report_runs history table",
+              "ru": "Таблица истории report_runs",
+              "match": [
+                "report runs"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Bottlenecks and scaling",
+            "ru": "Узкие места и масштабирование"
+          },
+          "hint": {
+            "en": "What breaks first under load, how to scale it, failure handling.",
+            "ru": "Что сломается первым под нагрузкой, как это масштабировать, обработка сбоев."
+          },
+          "reference": {
+            "en": "Heavy queries hit the primary: run them on a read replica. Big exports use too much memory: stream with lazy() / cursor and write in chunks. Spread the morning burst with jitter and autoscale workers by queue length; make runs idempotent so retries do not send two emails.",
+            "ru": "Тяжёлые запросы бьют по основной базе: выполняем их на реплике. Большие выгрузки съедают память: потоково через lazy()/cursor и запись чанками. Утренний всплеск размазываем случайной задержкой (jitter) и автомасштабируем воркеры по длине очереди; запуски идемпотентны, чтобы повтор не отправил два письма."
+          },
+          "keyPoints": [
+            {
+              "en": "Run on a read replica",
+              "ru": "Выполнять на реплике",
+              "match": [
+                "replica"
+              ]
+            },
+            {
+              "en": "Stream instead of loading into memory",
+              "ru": "Потоковая обработка вместо загрузки в память",
+              "match": [
+                "stream",
+                "cursor",
+                "lazy"
+              ]
+            }
+          ]
+        },
+        {
+          "title": {
+            "en": "Trade-offs",
+            "ru": "Компромиссы"
+          },
+          "hint": {
+            "en": "Alternatives you rejected and why; what you would change at 10× scale.",
+            "ru": "Какие альтернативы отвергли и почему; что изменили бы при росте в 10 раз."
+          },
+          "reference": {
+            "en": "Generating on schedule wastes work if nobody opens the report; on-demand generation is fresher but slower for the user. PDF rendering is expensive — offer CSV by default. At 10× I would move reporting to a separate analytics database or warehouse.",
+            "ru": "Генерация по расписанию тратит ресурсы, если отчёт никто не открывает; генерация по запросу свежее, но медленнее для пользователя. Рендер PDF дорогой — по умолчанию CSV. При росте в 10 раз вынес бы отчёты в отдельную аналитическую базу или хранилище."
+          },
+          "keyPoints": [
+            {
+              "en": "Scheduled vs on-demand generation",
+              "ru": "По расписанию vs по запросу",
+              "match": [
+                "on demand"
+              ]
+            },
+            {
+              "en": "Separate analytics database at scale",
+              "ru": "Отдельная аналитическая база при росте",
+              "match": [
+                "analytics",
+                "warehouse"
+              ]
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "architecture",
+        "queues"
+      ]
+    }
+  ]
+}

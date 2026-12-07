@@ -103,6 +103,34 @@ interface AttemptDao {
     suspend fun clear()
 }
 
+/** A personal STAR story (stage 3). Competencies are stored as comma-separated ids. */
+@Entity(tableName = "star_stories")
+data class StarStoryEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val title: String,
+    val situation: String,
+    val task: String,
+    val action: String,
+    val result: String,
+    val competencies: String,
+    val updatedAt: Long,
+)
+
+@Dao
+interface StarStoryDao {
+    @Query("SELECT * FROM star_stories ORDER BY updatedAt DESC")
+    fun observeAll(): Flow<List<StarStoryEntity>>
+
+    @Query("SELECT * FROM star_stories WHERE id = :id")
+    suspend fun get(id: Long): StarStoryEntity?
+
+    @Upsert
+    suspend fun upsert(entity: StarStoryEntity): Long
+
+    @Query("DELETE FROM star_stories WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
 @Dao
 interface RecordingDao {
     @Query("SELECT * FROM recordings ORDER BY createdAt DESC")
@@ -116,15 +144,16 @@ interface RecordingDao {
 }
 
 @Database(
-    entities = [ReviewEntity::class, AttemptEntity::class, RecordingEntity::class],
-    version = 2,
+    entities = [ReviewEntity::class, AttemptEntity::class, RecordingEntity::class, StarStoryEntity::class],
+    version = 3,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun reviews(): ReviewDao
     abstract fun attempts(): AttemptDao
     abstract fun recordings(): RecordingDao
+    abstract fun stories(): StarStoryDao
 
     companion object {
         fun create(context: Context): AppDatabase =

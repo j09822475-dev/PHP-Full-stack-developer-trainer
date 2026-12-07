@@ -46,13 +46,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.phptrainer.app.R
 import com.phptrainer.app.data.content.ContentLang
+import com.phptrainer.app.data.content.KeyPoint
 import com.phptrainer.app.data.content.QuestionType
+import com.phptrainer.app.data.content.Severity
 import com.phptrainer.app.data.srs.Rating
+import com.phptrainer.app.data.star.StarAnalyzer
+import com.phptrainer.app.data.star.StarStory
+import com.phptrainer.app.data.star.competencies
+import com.phptrainer.app.ui.stories.labelRes
 import com.phptrainer.app.ui.components.CodeBlock
 import com.phptrainer.app.ui.components.DictationErrorText
 import com.phptrainer.app.ui.components.FluencyPanel
@@ -157,9 +164,14 @@ private fun CardContent(state: SessionUiState, vm: SessionViewModel) {
                 )
             }
             when (q.type) {
-                QuestionType.CARD -> OpenQuestion(card, lang, vm, speaking)
+                QuestionType.CARD -> {
+                    OpenQuestion(card, lang, vm, speaking)
+                    if (card.phase == Phase.REVEALED && q.competencies.isNotEmpty()) StoriesForQuestion(card, state.stories)
+                }
                 QuestionType.QUIZ, QuestionType.CODE_OUTPUT -> Choice(card, lang, vm)
                 QuestionType.FIND_BUG -> FindBug(card, vm)
+                QuestionType.CODE_REVIEW -> CodeReview(card, lang, vm)
+                QuestionType.SYSTEM_DESIGN -> SystemDesign(card, lang, vm, speaking)
             }
             if (card.phase == Phase.REVEALED) {
                 q.explanation?.let { Explanation(it.get(lang)) }
@@ -173,41 +185,7 @@ private fun CardContent(state: SessionUiState, vm: SessionViewModel) {
 private fun OpenQuestion(card: Card, lang: ContentLang, vm: SessionViewModel, speaking: String?) {
     val q = card.question
     q.code?.let { CodeBlock(it, q.lang) }
-    val requestMic = rememberMicPermission(onGranted = vm::toggleDictation, onDenied = vm::onMicDenied)
-    OutlinedTextField(
-        value = card.typedAnswer,
-        onValueChange = vm::onTyped,
-        label = { Text(stringResource(R.string.session_your_answer)) },
-        modifier = Modifier.fillMaxWidth(),
-        minLines = 3,
-        readOnly = card.phase == Phase.REVEALED || card.listening,
-        trailingIcon = if (card.phase == Phase.ANSWERING) {
-            {
-                IconButton(onClick = { if (card.listening) vm.toggleDictation() else requestMic() }) {
-                    Icon(
-                        if (card.listening) Icons.Filled.Stop else Icons.Filled.Mic,
-                        stringResource(if (card.listening) R.string.session_stop_dictation else R.string.session_dictate),
-                        tint = if (card.listening) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-        } else {
-            null
-        },
-    )
-    if (card.listening) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LinearProgressIndicator(
-                progress = { ((card.rmsDb + 2f) / 12f).coerceIn(0.05f, 1f) },
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                stringResource(R.string.session_listening),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-    }
+    AnswerField(card, Card.MAIN_ANSWER, stringResource(R.string.session_your_answer), vm, minLines = 3)
     card.dictationError?.let { DictationErrorText(it) }
     if (card.phase != Phase.REVEALED) return
 
@@ -236,32 +214,260 @@ private fun OpenQuestion(card: Card, lang: ContentLang, vm: SessionViewModel, sp
     }
     if (q.keyPoints.isNotEmpty()) {
         Text(stringResource(R.string.session_key_points), style = MaterialTheme.typography.labelLarge)
-        q.keyPoints.forEachIndexed { i, point ->
-            Row(
-                Modifier.fillMaxWidth().clickable { vm.togglePoint(i) },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Checkbox(checked = i in card.coveredPoints, onCheckedChange = { vm.togglePoint(i) })
-                Text(point.text.get(lang), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-                if (i in card.autoPoints) {
+        KeyPoints(q.keyPoints, 0, card, lang, vm)
+        if (card.suggested != null) AutoCheckedNote()
+        Text(
+            stringResource(R.string.session_covered, card.coveredPoints.size, q.keyPoints.size),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** Text answer with a microphone button; dictation writes into [target]. */
+@Composable
+private fun AnswerField(card: Card, target: Int, label: String, vm: SessionViewModel, minLines: Int) {
+    val listeningHere = card.listening && card.dictationTarget == target
+    val requestMic = rememberMicPermission(onGranted = { vm.toggleDictation(target) }, onDenied = vm::onMicDenied)
+    OutlinedTextField(
+        value = card.answerFor(target),
+        onValueChange = { if (target == Card.MAIN_ANSWER) vm.onTyped(it) else vm.onStepTyped(target, it) },
+        label = { Text(label) },
+        modifier = Modifier.fillMaxWidth().testTag("answer_field"),
+        minLines = minLines,
+        readOnly = card.phase == Phase.REVEALED || listeningHere,
+        trailingIcon = if (card.phase == Phase.ANSWERING) {
+            {
+                IconButton(onClick = { if (listeningHere) vm.toggleDictation(target) else requestMic() }) {
                     Icon(
-                        Icons.Filled.AutoAwesome,
-                        stringResource(R.string.session_auto_mark),
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(start = 4.dp),
+                        if (listeningHere) Icons.Filled.Stop else Icons.Filled.Mic,
+                        stringResource(if (listeningHere) R.string.session_stop_dictation else R.string.session_dictate),
+                        tint = if (listeningHere) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                     )
                 }
             }
-        }
-        if (card.suggested != null) {
+        } else {
+            null
+        },
+    )
+    if (listeningHere) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LinearProgressIndicator(
+                progress = { ((card.rmsDb + 2f) / 12f).coerceIn(0.05f, 1f) },
+                modifier = Modifier.weight(1f),
+            )
             Text(
-                stringResource(R.string.session_auto_checked),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                stringResource(R.string.session_listening),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
             )
         }
+    }
+}
+
+/** Checkable key points; [offset] maps them into [Card.coveredPoints] for multi-step questions. */
+@Composable
+private fun KeyPoints(points: List<KeyPoint>, offset: Int, card: Card, lang: ContentLang, vm: SessionViewModel) {
+    points.forEachIndexed { local, point ->
+        val i = offset + local
+        Row(
+            Modifier.fillMaxWidth().clickable { vm.togglePoint(i) },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Checkbox(checked = i in card.coveredPoints, onCheckedChange = { vm.togglePoint(i) })
+            Text(point.text.get(lang), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            if (i in card.autoPoints) {
+                Icon(
+                    Icons.Filled.AutoAwesome,
+                    stringResource(R.string.session_auto_mark),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(start = 4.dp),
+                )
+            }
+        }
+    }
+}
+
+/** Points to the user's own STAR stories that fit a behavioural question, or to the gap. */
+@Composable
+private fun StoriesForQuestion(card: Card, stories: List<StarStory>) {
+    val fitting = StarAnalyzer.storiesFor(card.question, stories)
+    Surface(
+        color = MaterialTheme.colorScheme.tertiaryContainer,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                stringResource(R.string.session_your_stories),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (fitting.isEmpty()) {
+                val names = card.question.competencies.sortedBy { it.ordinal }.map { stringResource(it.labelRes()) }
+                Text(stringResource(R.string.session_no_story, names.joinToString()), style = MaterialTheme.typography.bodyMedium)
+            }
+            fitting.take(3).forEach { Text("• " + it.title, style = MaterialTheme.typography.bodyMedium) }
+        }
+    }
+}
+
+@Composable
+private fun AutoCheckedNote() {
+    Text(
+        stringResource(R.string.session_auto_checked),
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun CodeReview(card: Card, lang: ContentLang, vm: SessionViewModel) {
+    val q = card.question
+    val revealed = card.phase == Phase.REVEALED
+    val review = card.review
+    val marks = buildMap {
+        if (!revealed || review == null) {
+            card.selectedLines.forEach { put(it, LineMark.SELECTED) }
+        } else {
+            q.issues.forEachIndexed { i, issue ->
+                issue.lines.forEach { line ->
+                    when {
+                        line in card.selectedLines -> put(line, LineMark.CORRECT)
+                        i !in review.found -> put(line, LineMark.MISSED)
+                    }
+                }
+            }
+            review.falsePositives.forEach { put(it, LineMark.WRONG) }
+        }
+    }
+    Text(
+        stringResource(R.string.review_hint),
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    q.code?.let { CodeBlock(it, q.lang, lineMarks = marks, onLineClick = if (revealed) null else vm::toggleLine) }
+    if (!revealed || review == null) return
+
+    val extra = LocalExtraColors.current
+    Surface(
+        color = if (review.ratio >= 0.67) extra.correctContainer else extra.wrongContainer,
+        shape = RoundedCornerShape(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                stringResource(R.string.review_summary, review.found.size, q.issues.size),
+                color = if (review.ratio >= 0.67) extra.correct else extra.wrong,
+                fontWeight = FontWeight.SemiBold,
+            )
+            if (review.falsePositives.isNotEmpty()) {
+                Text(
+                    stringResource(R.string.review_extra, review.falsePositives.sorted().joinToString()),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+    }
+    q.issues.forEachIndexed { i, issue ->
+        val found = i in review.found
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(
+                if (found) Icons.Filled.CheckCircle else Icons.Outlined.Cancel,
+                null,
+                tint = if (found) extra.correct else extra.wrong,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    SeverityChip(issue.severity)
+                    Text(
+                        stringResource(R.string.review_lines, issue.lines.joinToString()),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Text(issue.text.get(lang), style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SeverityChip(severity: Severity) {
+    val (label, color) = when (severity) {
+        Severity.CRITICAL -> R.string.severity_critical to MaterialTheme.colorScheme.error
+        Severity.MAJOR -> R.string.severity_major to MaterialTheme.colorScheme.tertiary
+        Severity.MINOR -> R.string.severity_minor to MaterialTheme.colorScheme.outline
+    }
+    Surface(shape = RoundedCornerShape(6.dp), color = color.copy(alpha = 0.15f)) {
         Text(
-            stringResource(R.string.session_covered, card.coveredPoints.size, q.keyPoints.size),
+            stringResource(label),
+            color = color,
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+        )
+    }
+}
+
+@Composable
+private fun SystemDesign(card: Card, lang: ContentLang, vm: SessionViewModel, speaking: String?) {
+    val q = card.question
+    val revealed = card.phase == Phase.REVEALED
+    if (!revealed) {
+        Text(
+            stringResource(R.string.design_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    card.dictationError?.let { DictationErrorText(it) }
+    if (revealed) card.fluency?.let { FluencyPanel(it) }
+    var offset = 0
+    q.steps.forEachIndexed { i, step ->
+        val stepOffset = offset
+        offset += step.keyPoints.size
+        Surface(
+            shape = RoundedCornerShape(12.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    "${i + 1}. " + step.title.get(lang),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                if (!revealed) {
+                    Text(step.hint.get(lang), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    AnswerField(card, i, stringResource(R.string.design_your_notes), vm, minLines = 2)
+                } else {
+                    Text(
+                        card.stepAnswers.getOrElse(i) { "" }.ifBlank { stringResource(R.string.design_no_notes) },
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontStyle = FontStyle.Italic,
+                    )
+                    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(8.dp)) {
+                        Row(Modifier.padding(start = 10.dp), verticalAlignment = Alignment.Top) {
+                            Text(
+                                step.reference.get(lang),
+                                style = MaterialTheme.typography.bodyMedium,
+                                modifier = Modifier.weight(1f).padding(vertical = 10.dp),
+                            )
+                            val id = "step:${q.id}:$i"
+                            SpeakButton(speaking == id, onClick = { vm.speak(id, step.reference.en) })
+                        }
+                    }
+                    KeyPoints(step.keyPoints, stepOffset, card, lang, vm)
+                }
+            }
+        }
+    }
+    if (revealed) {
+        if (card.suggested != null) AutoCheckedNote()
+        Text(
+            stringResource(R.string.session_covered, card.coveredPoints.size, q.allKeyPoints.size),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -383,14 +589,19 @@ private fun BottomBar(card: Card, vm: SessionViewModel) {
             if (card.phase == Phase.ANSWERING) {
                 val q = card.question
                 val canCheck = when (q.type) {
-                    QuestionType.CARD -> true
+                    QuestionType.CARD, QuestionType.SYSTEM_DESIGN -> true
+                    QuestionType.CODE_REVIEW -> card.selectedLines.isNotEmpty()
                     QuestionType.QUIZ, QuestionType.CODE_OUTPUT -> card.selectedOptions.isNotEmpty()
                     QuestionType.FIND_BUG -> card.selectedLines.isNotEmpty()
                 }
                 Button(onClick = vm::reveal, enabled = canCheck, modifier = Modifier.fillMaxWidth()) {
                     Text(
                         stringResource(
-                            if (q.type == QuestionType.CARD) R.string.session_show_answer else R.string.session_check,
+                            if (q.type == QuestionType.CARD || q.type == QuestionType.SYSTEM_DESIGN) {
+                                R.string.session_show_answer
+                            } else {
+                                R.string.session_check
+                            },
                         ),
                     )
                 }

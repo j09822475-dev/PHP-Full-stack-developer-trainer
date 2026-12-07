@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.phptrainer.app.data.db.AppDatabase
 import com.phptrainer.app.data.db.RecordingEntity
+import com.phptrainer.app.data.db.StarStoryEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -28,7 +29,7 @@ import java.io.File
 class MigrationTest {
 
     @Test
-    fun migrates1To2KeepingProgress() = runBlocking {
+    fun migratesFromV1KeepingProgress() = runBlocking {
         val context = ApplicationProvider.getApplicationContext<android.content.Context>()
         val name = "migration-test.db"
         context.deleteDatabase(name)
@@ -69,6 +70,12 @@ class MigrationTest {
 
             room.recordings().insert(RecordingEntity(promptId = "eng-001", path = "/x.m4a", createdAt = 1, durationMs = 5000))
             assertEquals(1, room.recordings().observeAll().first().size)
+
+            // v3: STAR stories
+            room.stories().upsert(
+                StarStoryEntity(title = "t", situation = "s", task = "k", action = "a", result = "r", competencies = "conflict", updatedAt = 1),
+            )
+            assertEquals("conflict", room.stories().observeAll().first().single().competencies)
         } finally {
             room.close()
             context.deleteDatabase(name)

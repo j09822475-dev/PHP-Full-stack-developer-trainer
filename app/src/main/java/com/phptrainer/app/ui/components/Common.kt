@@ -43,6 +43,8 @@ fun QuestionType.labelRes(): Int = when (this) {
     QuestionType.QUIZ -> R.string.type_quiz
     QuestionType.CODE_OUTPUT -> R.string.type_code_output
     QuestionType.FIND_BUG -> R.string.type_find_bug
+    QuestionType.CODE_REVIEW -> R.string.type_code_review
+    QuestionType.SYSTEM_DESIGN -> R.string.type_system_design
 }
 
 @StringRes

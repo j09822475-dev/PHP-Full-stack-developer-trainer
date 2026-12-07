@@ -40,9 +40,23 @@ import com.phptrainer.app.data.content.ContentLang
 import com.phptrainer.app.data.content.Phrase
 import com.phptrainer.app.ui.components.SmallChip
 import com.phptrainer.app.ui.components.SpeakButton
+import com.phptrainer.app.ui.stories.coverage
+import com.phptrainer.app.ui.stories.labelRes
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material3.AssistChip
+import androidx.compose.material3.AssistChipDefaults
+import androidx.compose.material3.Button
 
 @Composable
-fun EnglishScreen(vm: EnglishViewModel, lang: ContentLang, onOpenStudio: (String) -> Unit) {
+fun EnglishScreen(
+    vm: EnglishViewModel,
+    lang: ContentLang,
+    onOpenStudio: (String) -> Unit,
+    onOpenStory: (Long) -> Unit,
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     val speaking by vm.speakingId.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(0) }
@@ -51,6 +65,7 @@ fun EnglishScreen(vm: EnglishViewModel, lang: ContentLang, onOpenStudio: (String
         PrimaryTabRow(selectedTabIndex = tab) {
             Tab(tab == 0, onClick = { tab = 0 }, text = { Text(stringResource(R.string.english_tab_phrases)) })
             Tab(tab == 1, onClick = { tab = 1 }, text = { Text(stringResource(R.string.english_tab_speaking)) })
+            Tab(tab == 2, onClick = { tab = 2 }, text = { Text(stringResource(R.string.english_tab_stories)) })
         }
         if (state.loading) {
             Box(Modifier.fillMaxSize()) { CircularProgressIndicator(Modifier.align(Alignment.Center)) }
@@ -58,7 +73,8 @@ fun EnglishScreen(vm: EnglishViewModel, lang: ContentLang, onOpenStudio: (String
         }
         when (tab) {
             0 -> Phrases(state, speaking, vm::speak)
-            else -> Speaking(state, lang, onOpenStudio)
+            1 -> Speaking(state, lang, onOpenStudio)
+            else -> Stories(state, onOpenStory)
         }
     }
 }
@@ -146,6 +162,81 @@ private fun Speaking(state: EnglishUiState, lang: ContentLang, onOpenStudio: (St
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             SmallChip(p.topic.title.get(lang))
                             if (p.recordings > 0) SmallChip(stringResource(R.string.english_recordings, p.recordings))
+                        }
+                    }
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Stories(state: EnglishUiState, onOpenStory: (Long) -> Unit) {
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item {
+            Text(
+                stringResource(R.string.stories_intro),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        item {
+            Text(
+                stringResource(R.string.stories_coverage),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                coverage(state.stories.map { it.first }).forEach { (c, n) ->
+                    AssistChip(
+                        onClick = {},
+                        label = { Text(stringResource(c.labelRes()) + " · $n") },
+                        colors = if (n == 0) {
+                            AssistChipDefaults.assistChipColors(labelColor = MaterialTheme.colorScheme.error)
+                        } else {
+                            AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+                        },
+                    )
+                }
+            }
+        }
+        item {
+            Button(onClick = { onOpenStory(0) }, modifier = Modifier.fillMaxWidth()) {
+                Icon(Icons.Filled.Add, null)
+                Text(stringResource(R.string.stories_new), modifier = Modifier.padding(start = 6.dp))
+            }
+        }
+        if (state.stories.isEmpty()) {
+            item {
+                Text(
+                    stringResource(R.string.stories_empty),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        items(state.stories, key = { it.first.id }) { (story, report) ->
+            ElevatedCard(Modifier.fillMaxWidth().clickable { onOpenStory(story.id) }.testTag("story")) {
+                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Text(story.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+                        if (story.competencies.isNotEmpty()) {
+                            Text(
+                                story.competencies.sortedBy { it.ordinal }.map { stringResource(it.labelRes()) }.joinToString(" · "),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (report.ready) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(Icons.Filled.CheckCircle, null, tint = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(R.string.stories_ready), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(start = 4.dp))
+                            }
+                        } else {
+                            SmallChip(stringResource(R.string.stories_tips, report.hints.size))
                         }
                     }
                     Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)

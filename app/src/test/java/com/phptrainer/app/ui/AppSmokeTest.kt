@@ -12,6 +12,10 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithContentDescription
 import org.junit.Assert.assertTrue
 import com.phptrainer.app.MainActivity
 import org.junit.Rule
@@ -61,7 +65,7 @@ class AppSmokeTest {
                 rule.onAllNodesExists("Show answer") -> {
                     if (!typed) {
                         // Type an answer once: the reveal must auto-tick key points and suggest a rating.
-                        rule.onAllNodes(hasText("Your answer", substring = true)).onFirst()
+                        rule.onAllNodesWithTag("answer_field").onFirst()
                             .performTextInput("I would use eager loading, a queue with retries, an index and caching in Redis.")
                     }
                     rule.onNodeWithText("Show answer").performClick()
@@ -70,7 +74,9 @@ class AppSmokeTest {
                         shot("07_auto_checked")
                         typed = true
                     }
-                    waitFor("Reference answer")
+                    rule.waitUntil(10_000) {
+                        rule.onAllNodesExists("How well did you answer") || rule.onAllNodesExists("Suggested:")
+                    }
                     if (i < 4) shot("03_card_revealed_$i")
                     rule.onNodeWithText("Good").performClick()
                 }
@@ -159,10 +165,70 @@ class AppSmokeTest {
         shot("12_settings")
     }
 
+    private fun practiceTopic(id: String) {
+        waitFor("Start daily session")
+        rule.onNodeWithText("Topics").performClick()
+        rule.waitUntilAtLeastOneExists(hasTestTag("topics_list"), 10_000)
+        rule.onNodeWithTag("topics_list").performScrollToNode(hasTestTag("practice_$id"))
+        rule.onNodeWithTag("practice_$id").performClick()
+        waitFor("1 / ")
+    }
+
+    @Test
+    fun codeReviewFlow() {
+        practiceTopic("code_review")
+        shot("50_code_review")
+        val lines = rule.onAllNodesWithTag("code_line")
+        listOf(2, 4, 5, 7).forEach { idx ->
+            if (idx < lines.fetchSemanticsNodes().size) lines[idx].performClick()
+        }
+        rule.onNodeWithText("Check").performClick()
+        waitFor("issues")
+        shot("51_code_review_checked")
+        rule.onNodeWithTag("suggested").performClick()
+        rule.waitUntil(10_000) { rule.onAllNodesExists("2 / ") || rule.onAllNodesExists("Session complete") }
+    }
+
+    @Test
+    fun systemDesignFlow() {
+        practiceTopic("system_design")
+        shot("52_system_design")
+        rule.onAllNodesWithTag("answer_field").onFirst()
+            .performTextInput("Strict isolation, GDPR, peak requests per second, idempotency, time zone, facets and typo tolerance.")
+        rule.onNodeWithText("Show answer").performClick()
+        waitFor("Suggested:")
+        shot("53_system_design_revealed")
+    }
+
+    @Test
+    fun starStoryBuilder() {
+        waitFor("Start daily session")
+        rule.onAllNodes(hasText("Speak")).onFirst().performClick()
+        rule.onNodeWithText("Stories").performClick()
+        waitFor("Competency coverage")
+        shot("60_stories_empty")
+        rule.onNodeWithText("New story").performClick()
+        rule.waitUntilAtLeastOneExists(hasTestTag("story_title"), 10_000)
+        rule.onNodeWithTag("story_title").performTextInput("Checkout incident")
+        rule.onNodeWithTag("story_situation").performTextInput("After my deploy, checkout failed for 15% of users.")
+        rule.onNodeWithTag("story_task").performTextInput("I was on call and owned the fix.")
+        rule.onNodeWithTag("story_action").performTextInput(
+            "I rolled back in ten minutes, posted updates in the incident channel, found that a migration added a NOT NULL column " +
+                "and old queued jobs created orders without it. I fixed the data, wrote a blameless post-mortem and proposed " +
+                "a migration checklist with expand and contract and a CI test for queued jobs from the previous release.",
+        )
+        rule.onNodeWithText("Ownership").performClick()
+        shot("61_story_editor")
+        rule.onNodeWithTag("save_story").performClick()
+        waitFor("Checkout incident")
+        shot("62_stories_list")
+        assertTrue(rule.onAllNodesExists("Ownership · 1"))
+    }
+
     @Test
     fun englishTabAndStudio() {
         waitFor("Start daily session")
-        rule.onAllNodes(hasText("English")).onFirst().performClick()
+        rule.onAllNodes(hasText("Speak")).onFirst().performClick()
         waitFor("Thanks for having me")
         shot("40_english_phrases")
         rule.onNodeWithText("Hide translations (self-test)").performClick()

@@ -91,6 +91,22 @@ class ContentValidationTest {
                         check(q.bugLines.all { it in 1..lines }, "bugLines out of range (1..$lines)")
                         check(q.explanation != null, "needs explanation")
                     }
+                    QuestionType.CODE_REVIEW -> {
+                        val lines = q.code?.trimEnd('\n')?.split('\n')?.size ?: 0
+                        check(lines > 0, "code_review needs code")
+                        check(q.issues.size >= 2, "code_review needs 2+ issues")
+                        check(q.issues.all { i -> i.lines.isNotEmpty() && i.lines.all { it in 1..lines } }, "issue lines out of range (1..$lines)")
+                        check(q.issues.all { it.text.complete() }, "issues need en+ru")
+                        check(q.explanation != null, "needs explanation")
+                    }
+                    QuestionType.SYSTEM_DESIGN -> {
+                        check(q.steps.size >= 4, "system_design needs 4+ steps")
+                        q.steps.forEachIndexed { i, st ->
+                            check(st.title.complete() && st.hint.complete() && st.reference.complete(), "step ${i + 1} needs en+ru")
+                            check(st.keyPoints.isNotEmpty(), "step ${i + 1} needs key points")
+                            check(st.keyPoints.all { it.text.complete() }, "step ${i + 1} key points need en+ru")
+                        }
+                    }
                 }
             }
         }

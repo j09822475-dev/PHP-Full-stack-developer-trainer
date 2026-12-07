@@ -8,12 +8,14 @@ import com.phptrainer.app.data.SessionPlanner
 import com.phptrainer.app.data.answer.FluencyAnalyzer
 import com.phptrainer.app.data.answer.FluencyReport
 import com.phptrainer.app.data.answer.KeyPointMatcher
+import com.phptrainer.app.data.answer.ReviewScorer
 import com.phptrainer.app.data.content.ContentLang
 import com.phptrainer.app.data.content.Question
 import com.phptrainer.app.data.content.QuestionType
 import com.phptrainer.app.data.content.Topic
 import com.phptrainer.app.data.srs.MemoryState
 import com.phptrainer.app.data.srs.Rating
+import com.phptrainer.app.data.star.StarStory
 import com.phptrainer.app.speech.DictationError
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,6 +35,11 @@ data class Card(
     val selectedOptions: Set<Int> = emptySet(),
     val selectedLines: Set<Int> = emptySet(),
     val typedAnswer: String = "",
+    /** Notes per step for system design questions. */
+    val stepAnswers: List<String> = emptyList(),
+    /** Where dictation writes: [MAIN_ANSWER] or a step index. */
+    val dictationTarget: Int = MAIN_ANSWER,
+    /** Indexes into [Question.allKeyPoints]. */
     val coveredPoints: Set<Int> = emptySet(),
     /** Key points the automatic check found in the answer. */
     val autoPoints: Set<Int> = emptySet(),
@@ -44,10 +51,31 @@ data class Card(
     val rmsDb: Float = 0f,
     val fluency: FluencyReport? = null,
     val dictationError: DictationError? = null,
+    val review: ReviewScorer.Result? = null,
     /** Result of the automatic check; null for self-assessed cards. */
     val correct: Boolean? = null,
     val intervals: Map<Rating, Long> = emptyMap(),
-)
+) {
+    fun answerFor(target: Int): String = if (target == MAIN_ANSWER) typedAnswer else stepAnswers.getOrElse(target) { "" }
+
+    fun withAnswer(target: Int, text: String): Card =
+        if (target == MAIN_ANSWER) copy(typedAnswer = text)
+        else copy(stepAnswers = stepAnswers.toMutableList().also { it[target] = text })
+
+    /** Everything the user wrote, for storing with the attempt. */
+    val fullAnswer: String
+        get() = if (question.type == QuestionType.SYSTEM_DESIGN) {
+            stepAnswers.mapIndexedNotNull { i, a ->
+                a.takeIf { it.isNotBlank() }?.let { "${question.steps[i].title.en}: $it" }
+            }.joinToString("\n")
+        } else {
+            typedAnswer
+        }
+
+    companion object {
+        const val MAIN_ANSWER = -1
+    }
+}
 
 data class SessionUiState(
     val loading: Boolean = true,
@@ -58,6 +86,8 @@ data class SessionUiState(
     val finished: Boolean = false,
     val answered: Int = 0,
     val successful: Int = 0,
+    /** The user's STAR stories, suggested on behavioural questions. */
+    val stories: List<StarStory> = emptyList(),
 )
 
 class SessionViewModel(
@@ -105,6 +135,7 @@ class SessionViewModel(
                 total = planned.size,
             )
             advance()
+            launch { container.stories.stories.collect { list -> _state.update { it.copy(stories = list) } } }
         }
     }
 
@@ -125,7 +156,12 @@ class SessionViewModel(
         _state.update {
             it.copy(
                 position = it.position + 1,
-                card = Card(question = next, topic = topics[next.topicId], optionOrder = order),
+                card = Card(
+                    question = next,
+                    topic = topics[next.topicId],
+                    optionOrder = order,
+                    stepAnswers = List(next.steps.size) { "" },
+                ),
             )
         }
     }
@@ -141,6 +177,8 @@ class SessionViewModel(
     }
 
     fun onTyped(text: String) = updateCard { it.copy(typedAnswer = text) }
+
+    fun onStepTyped(step: Int, text: String) = updateCard { it.withAnswer(step, text) }
 
     fun toggleOption(index: Int) = updateCard { card ->
         if (card.phase != Phase.ANSWERING) return@updateCard card
@@ -166,26 +204,35 @@ class SessionViewModel(
 
     fun speak(id: String, text: String) = container.tts.toggle(id, text)
 
-    fun toggleDictation() {
-        if (_state.value.card?.listening == true) stopDictation() else startDictation()
+    /** Starts dictation into [target] (main answer or a design step), or stops it. */
+    fun toggleDictation(target: Int = Card.MAIN_ANSWER) {
+        val card = _state.value.card ?: return
+        when {
+            !card.listening -> startDictation(target)
+            card.dictationTarget == target -> stopDictation()
+            else -> {
+                stopDictation()
+                startDictation(target)
+            }
+        }
     }
 
     /** Called when RECORD_AUDIO was denied. */
     fun onMicDenied() = updateCard { it.copy(dictationError = DictationError.NO_PERMISSION) }
 
-    private fun startDictation() {
+    private fun startDictation(target: Int) {
         val card = _state.value.card ?: return
         if (card.phase != Phase.ANSWERING) return
         container.tts.stop()
         val dictation = container.dictation
-        val base = card.typedAnswer
+        val base = card.answerFor(target)
+        updateCard { it.copy(dictationTarget = target) }
         dictation.start(base)
         dictationJob?.cancel()
         dictationJob = viewModelScope.launch {
             dictation.state.collect { d ->
                 updateCard {
-                    it.copy(
-                        typedAnswer = listOf(d.text, d.partial).filter(String::isNotBlank).joinToString(" "),
+                    it.withAnswer(it.dictationTarget, listOf(d.text, d.partial).filter(String::isNotBlank).joinToString(" ")).copy(
                         listening = d.listening,
                         rmsDb = d.rmsDb,
                         usedVoice = it.usedVoice || d.text.isNotBlank() || d.partial.isNotBlank(),
@@ -207,8 +254,7 @@ class SessionViewModel(
         dictationJob?.cancel()
         dictationJob = null
         updateCard {
-            it.copy(
-                typedAnswer = listOf(d.text, d.partial).filter(String::isNotBlank).joinToString(" "),
+            it.withAnswer(it.dictationTarget, listOf(d.text, d.partial).filter(String::isNotBlank).joinToString(" ")).copy(
                 listening = false,
                 rmsDb = 0f,
             )
@@ -224,24 +270,28 @@ class SessionViewModel(
     private fun doReveal() = updateCard { card ->
         val q = card.question
         val correct = when (q.type) {
-            QuestionType.CARD -> null
+            QuestionType.CARD, QuestionType.CODE_REVIEW, QuestionType.SYSTEM_DESIGN -> null
             QuestionType.QUIZ, QuestionType.CODE_OUTPUT -> card.selectedOptions == q.correct.toSet()
             QuestionType.FIND_BUG -> card.selectedLines == q.bugLines.toSet()
         }
-        val answer = card.typedAnswer.trim()
-        val auto = if (q.type == QuestionType.CARD && answer.isNotEmpty() && q.keyPoints.isNotEmpty()) {
-            KeyPointMatcher.match(answer, q.keyPoints)
-        } else {
-            null
+        val answer = card.fullAnswer.trim()
+        val auto: Pair<Set<Int>, Double>? = when {
+            q.type == QuestionType.CARD && answer.isNotEmpty() && q.keyPoints.isNotEmpty() ->
+                KeyPointMatcher.match(answer, q.keyPoints).let { it.covered to it.ratio }
+            q.type == QuestionType.SYSTEM_DESIGN && answer.isNotEmpty() -> matchSteps(card)
+            else -> null
         }
+        val review = if (q.type == QuestionType.CODE_REVIEW) ReviewScorer.score(q.issues, card.selectedLines) else null
         card.copy(
             phase = Phase.REVEALED,
             correct = correct,
-            coveredPoints = auto?.covered ?: card.coveredPoints,
-            autoPoints = auto?.covered.orEmpty(),
-            suggested = auto?.let { suggest(it.ratio) },
+            coveredPoints = auto?.first ?: card.coveredPoints,
+            autoPoints = auto?.first.orEmpty(),
+            review = review,
+            suggested = review?.let { suggest(it.ratio) } ?: auto?.let { suggest(it.second) },
             fluency = if (card.usedVoice && answer.isNotEmpty()) {
-                FluencyAnalyzer.analyze(answer, speakingMs, longPauses)
+                val spoken = if (q.type == QuestionType.SYSTEM_DESIGN) card.stepAnswers.joinToString(" ") else answer
+                FluencyAnalyzer.analyze(spoken, speakingMs, longPauses)
             } else {
                 null
             },
@@ -249,22 +299,42 @@ class SessionViewModel(
         )
     }
 
+    /** Matches each design step's notes against that step's key points; indexes are global. */
+    private fun matchSteps(card: Card): Pair<Set<Int>, Double> {
+        val covered = mutableSetOf<Int>()
+        var checkable = 0
+        var offset = 0
+        card.question.steps.forEachIndexed { i, step ->
+            val r = KeyPointMatcher.match(card.stepAnswers.getOrElse(i) { "" }, step.keyPoints)
+            covered += r.covered.map { it + offset }
+            checkable += r.checkable.size
+            offset += step.keyPoints.size
+        }
+        return covered to if (checkable == 0) 0.0 else covered.size.toDouble() / checkable
+    }
+
     fun rate(rating: Rating) {
         val card = _state.value.card ?: return
         val q = card.question
         viewModelScope.launch {
-            val details = if (q.type == QuestionType.CARD) {
-                AnswerDetails(
+            val details = when (q.type) {
+                QuestionType.CARD, QuestionType.SYSTEM_DESIGN -> AnswerDetails(
                     inputMode = if (card.usedVoice) "voice" else "text",
                     wordsPerMinute = card.fluency?.wordsPerMinute?.takeIf { it > 0 },
                     fillerCount = card.fluency?.fillerCount,
                     keyPointsHit = card.coveredPoints.size,
-                    keyPointsTotal = q.keyPoints.size,
+                    keyPointsTotal = q.allKeyPoints.size,
                 )
-            } else {
-                null
+                QuestionType.CODE_REVIEW -> AnswerDetails(
+                    inputMode = "lines",
+                    wordsPerMinute = null,
+                    fillerCount = null,
+                    keyPointsHit = card.review?.found?.size ?: 0,
+                    keyPointsTotal = q.issues.size,
+                )
+                else -> null
             }
-            val newState = container.progress.record(q.id, rating, card.correct, card.typedAnswer, details = details)
+            val newState = container.progress.record(q.id, rating, card.correct, card.fullAnswer, details = details)
             reviews = reviews + (q.id to newState)
             if (rating == Rating.AGAIN && (requeued[q.id] ?: 0) < MAX_REQUEUE) {
                 // Failed items come back at the end of this session, like a relearning step.

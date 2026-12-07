@@ -55,7 +55,35 @@ enum class QuestionType {
     @SerialName("code_output") CODE_OUTPUT,
     /** Tap the line(s) that contain the bug. */
     @SerialName("find_bug") FIND_BUG,
+    /** Review a pull request: mark every line with a problem, then compare with the reference review. */
+    @SerialName("code_review") CODE_REVIEW,
+    /** Answer a system design question step by step following the interview template. */
+    @SerialName("system_design") SYSTEM_DESIGN,
 }
+
+@Serializable
+enum class Severity(val weight: Int) {
+    @SerialName("critical") CRITICAL(3),
+    @SerialName("major") MAJOR(2),
+    @SerialName("minor") MINOR(1),
+}
+
+/** One finding of the reference code review; found when any of its [lines] is marked. */
+@Serializable
+data class ReviewIssue(
+    val lines: List<Int>,
+    val severity: Severity,
+    val text: LocalizedText,
+)
+
+/** One step of a system design answer (requirements, estimates, components…). */
+@Serializable
+data class DesignStep(
+    val title: LocalizedText,
+    val hint: LocalizedText,
+    val reference: LocalizedText,
+    val keyPoints: List<KeyPoint> = emptyList(),
+)
 
 @Serializable
 data class Topic(
@@ -85,8 +113,16 @@ data class Question(
     /** 1-based line numbers for find_bug. */
     val bugLines: List<Int> = emptyList(),
     val explanation: LocalizedText? = null,
+    /** Reference findings for [QuestionType.CODE_REVIEW]. */
+    val issues: List<ReviewIssue> = emptyList(),
+    /** Steps for [QuestionType.SYSTEM_DESIGN]. */
+    val steps: List<DesignStep> = emptyList(),
     val tags: List<String> = emptyList(),
 ) {
+    /** Key points of the whole answer; for system design, all steps' points in order. */
+    val allKeyPoints: List<KeyPoint>
+        get() = if (type == QuestionType.SYSTEM_DESIGN) steps.flatMap { it.keyPoints } else keyPoints
+
     /** Set when the question is loaded; not part of the JSON. */
     @kotlinx.serialization.Transient
     var topicId: String = ""

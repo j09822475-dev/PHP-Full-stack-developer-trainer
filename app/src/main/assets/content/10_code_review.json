@@ -1,0 +1,617 @@
+{
+  "topic": {
+    "id": "code_review",
+    "title": {
+      "en": "Code Review",
+      "ru": "Код-ревью"
+    },
+    "description": {
+      "en": "Review real-looking pull requests: security, performance, correctness, tests",
+      "ru": "Ревью реалистичных pull request: безопасность, производительность, корректность, тесты"
+    },
+    "area": "tech",
+    "order": 10
+  },
+  "questions": [
+    {
+      "id": "cr-001",
+      "type": "code_review",
+      "level": "senior",
+      "prompt": {
+        "en": "PR: \"Add endpoint to update a project and list its tasks\". Review it.",
+        "ru": "PR: «Эндпоинт для обновления проекта и списка его задач». Сделайте ревью."
+      },
+      "code": "class ProjectController extends Controller\n{\n    public function update(Request $request, Project $project)\n    {\n        $project->update($request->all());\n\n        return response()->json($project);\n    }\n\n    public function tasks(Project $project)\n    {\n        $tasks = $project->tasks()->get();\n\n        return $tasks->map(fn ($task) => [\n            'id' => $task->id,\n            'title' => $task->title,\n            'assignee' => $task->assignee->name,\n        ]);\n    }\n}\n",
+      "lang": "php",
+      "issues": [
+        {
+          "lines": [
+            5
+          ],
+          "severity": "critical",
+          "text": {
+            "en": "No authorization: any logged-in user can update any project. Use a policy ($this->authorize('update', $project)) or a FormRequest authorize().",
+            "ru": "Нет авторизации: любой залогиненный пользователь может изменить чужой проект. Нужна политика ($this->authorize('update', $project)) или authorize() в FormRequest."
+          }
+        },
+        {
+          "lines": [
+            5
+          ],
+          "severity": "critical",
+          "text": {
+            "en": "Mass assignment of $request->all(): a user can change owner_id, tenant_id or other protected fields. Validate and pass only $request->validated().",
+            "ru": "Массовое присвоение $request->all(): пользователь может поменять owner_id, tenant_id и другие поля. Валидируйте и передавайте только $request->validated()."
+          }
+        },
+        {
+          "lines": [
+            17
+          ],
+          "severity": "major",
+          "text": {
+            "en": "N+1 query: assignee is lazy-loaded for every task. Eager load with ->with('assignee'); also null-safe access if a task can be unassigned.",
+            "ru": "N+1: assignee подгружается отдельно для каждой задачи. Нужен eager loading ->with('assignee'); и null-safe доступ, если у задачи может не быть исполнителя."
+          }
+        },
+        {
+          "lines": [
+            12
+          ],
+          "severity": "major",
+          "text": {
+            "en": "No pagination: ->get() loads every task of a big project into memory. Use ->paginate() or cursorPaginate() and an API Resource.",
+            "ru": "Нет пагинации: ->get() грузит все задачи большого проекта в память. Используйте ->paginate()/cursorPaginate() и API Resource."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Typical senior review order: security first (authorization, mass assignment), then correctness and performance (N+1, unbounded queries), then style. Returning raw models also couples the API to the DB schema — an API Resource fixes that.",
+        "ru": "Типичный порядок senior-ревью: сначала безопасность (авторизация, массовое присвоение), затем корректность и производительность (N+1, запросы без лимита), потом стиль. Возврат «сырых» моделей ещё и привязывает API к схеме БД — это решает API Resource."
+      },
+      "tags": [
+        "laravel",
+        "security",
+        "eloquent"
+      ]
+    },
+    {
+      "id": "cr-002",
+      "type": "code_review",
+      "level": "senior",
+      "prompt": {
+        "en": "PR: \"Charge the customer in a queued job\". Review it.",
+        "ru": "PR: «Списание оплаты в фоновой задаче». Сделайте ревью."
+      },
+      "code": "class ChargeOrder implements ShouldQueue\n{\n    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;\n\n    public function __construct(public Order $order) {}\n\n    public function handle(PaymentGateway $gateway): void\n    {\n        DB::transaction(function () use ($gateway) {\n            $charge = $gateway->charge($this->order->total, $this->order->card_token);\n            $this->order->update(['status' => 'paid', 'charge_id' => $charge->id]);\n        });\n    }\n\n    public function failed(Throwable $e): void\n    {\n    }\n}\n",
+      "lang": "php",
+      "issues": [
+        {
+          "lines": [
+            10
+          ],
+          "severity": "critical",
+          "text": {
+            "en": "Not idempotent: if the job is retried after a timeout, the customer is charged twice. Pass an idempotency key (e.g. order id) to the gateway and skip orders that are already paid.",
+            "ru": "Нет идемпотентности: при повторе задачи после таймаута клиент будет списан дважды. Передайте платёжному шлюзу idempotency key (например, id заказа) и пропускайте уже оплаченные заказы."
+          }
+        },
+        {
+          "lines": [
+            10
+          ],
+          "severity": "major",
+          "text": {
+            "en": "External HTTP call inside a DB transaction: the transaction stays open for seconds, holds locks, and a rollback cannot undo the charge. Call the gateway outside, then update in a short transaction.",
+            "ru": "Внешний HTTP-вызов внутри транзакции БД: транзакция открыта секундами, держит блокировки, а откат не отменит списание. Вызывайте шлюз снаружи, затем обновляйте заказ в короткой транзакции."
+          }
+        },
+        {
+          "lines": [
+            15
+          ],
+          "severity": "major",
+          "text": {
+            "en": "failed() swallows the error silently: nobody learns that a payment failed. Log with context, mark the order as payment_failed and notify the customer or support.",
+            "ru": "failed() молча проглатывает ошибку: никто не узнает, что оплата не прошла. Логируйте с контекстом, ставьте заказу статус payment_failed и уведомляйте клиента или поддержку."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Also consider $tries / backoff and ShouldBeUnique for this job. Money operations need idempotency, short transactions and visible failures.",
+        "ru": "Ещё стоит задать $tries / backoff и ShouldBeUnique. Операции с деньгами требуют идемпотентности, коротких транзакций и заметных ошибок."
+      },
+      "tags": [
+        "laravel",
+        "queues",
+        "payments"
+      ]
+    },
+    {
+      "id": "cr-003",
+      "type": "code_review",
+      "level": "senior",
+      "prompt": {
+        "en": "PR: \"User search with results list\". Review this React component.",
+        "ru": "PR: «Поиск пользователей со списком результатов». Сделайте ревью компонента React."
+      },
+      "code": "export function UserSearch() {\n  const [query, setQuery] = useState('');\n  const [users, setUsers] = useState<User[]>([]);\n\n  useEffect(() => {\n    fetch(`/api/users?q=${query}`)\n      .then((r) => r.json())\n      .then((data) => setUsers(data));\n  }, [query]);\n\n  return (\n    <div>\n      <input value={query} onChange={(e) => setQuery(e.target.value)} />\n      <ul>\n        {users.map((u, i) => (\n          <li key={i}>\n            <span dangerouslySetInnerHTML={{ __html: u.bio }} />\n          </li>\n        ))}\n      </ul>\n    </div>\n  );\n}\n",
+      "lang": "tsx",
+      "issues": [
+        {
+          "lines": [
+            6
+          ],
+          "severity": "major",
+          "text": {
+            "en": "Race condition: responses can arrive out of order, so results for an old query overwrite newer ones. Use an AbortController in the effect cleanup (or TanStack Query), and debounce typing.",
+            "ru": "Гонка: ответы приходят не по порядку, и результаты старого запроса затирают новые. Используйте AbortController в cleanup эффекта (или TanStack Query) и debounce ввода."
+          }
+        },
+        {
+          "lines": [
+            6
+          ],
+          "severity": "minor",
+          "text": {
+            "en": "The query is not URL-encoded: characters like & or # break the request. Use encodeURIComponent or URLSearchParams.",
+            "ru": "Запрос не закодирован: символы & или # ломают URL. Используйте encodeURIComponent или URLSearchParams."
+          }
+        },
+        {
+          "lines": [
+            16
+          ],
+          "severity": "minor",
+          "text": {
+            "en": "Array index as key: when the list changes, React reuses the wrong DOM nodes. Use the stable u.id.",
+            "ru": "Индекс массива как key: при изменении списка React переиспользует не те DOM-узлы. Используйте стабильный u.id."
+          }
+        },
+        {
+          "lines": [
+            17
+          ],
+          "severity": "critical",
+          "text": {
+            "en": "XSS: user-provided bio is rendered as raw HTML. Render it as text, or sanitize with DOMPurify if HTML is really required.",
+            "ru": "XSS: пользовательский bio выводится как сырой HTML. Выводите как текст или чистите DOMPurify, если HTML действительно нужен."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "There is also no loading or error state, and r.ok is not checked. In a senior review, explain the risk (XSS, race) and suggest the concrete fix.",
+        "ru": "Также нет состояния загрузки и ошибки, не проверяется r.ok. На senior-ревью объясняйте риск (XSS, гонка) и предлагайте конкретное исправление."
+      },
+      "tags": [
+        "react",
+        "security",
+        "typescript"
+      ]
+    },
+    {
+      "id": "cr-004",
+      "type": "code_review",
+      "level": "senior",
+      "prompt": {
+        "en": "PR: \"Add country to orders\" — a migration for a table with 40 million rows, deployed with zero downtime. Review it.",
+        "ru": "PR: «Добавить страну в заказы» — миграция для таблицы на 40 млн строк, деплой без простоя. Сделайте ревью."
+      },
+      "code": "return new class extends Migration\n{\n    public function up(): void\n    {\n        Schema::table('orders', function (Blueprint $table) {\n            $table->string('country', 2);\n            $table->foreignId('shipping_zone_id')->constrained();\n            $table->dropColumn('legacy_country');\n        });\n\n        DB::table('orders')->update(['country' => 'DE']);\n    }\n};\n",
+      "lang": "php",
+      "issues": [
+        {
+          "lines": [
+            6
+          ],
+          "severity": "critical",
+          "text": {
+            "en": "NOT NULL column without a default on a 40M-row table: fails on existing rows or rewrites/locks the table. Add it nullable (or with a default), backfill, then add the constraint later.",
+            "ru": "NOT NULL-колонка без значения по умолчанию на 40 млн строк: упадёт на существующих строках или перепишет и заблокирует таблицу. Добавьте nullable (или с default), заполните, ограничение — потом."
+          }
+        },
+        {
+          "lines": [
+            7
+          ],
+          "severity": "major",
+          "text": {
+            "en": "New required foreign key on a huge table: same problem as above, plus validating the constraint locks the table. Make it nullable and add the FK in a separate step.",
+            "ru": "Новый обязательный внешний ключ на огромной таблице: та же проблема, плюс проверка ограничения блокирует таблицу. Сделайте nullable и добавьте FK отдельным шагом."
+          }
+        },
+        {
+          "lines": [
+            8
+          ],
+          "severity": "critical",
+          "text": {
+            "en": "Dropping legacy_country while the old release still reads it breaks zero-downtime deploys. Use expand/contract: stop using the column first, drop it in a later release.",
+            "ru": "Удаление legacy_country, пока старый релиз его читает, ломает деплой без простоя. Expand/contract: сначала перестаньте использовать колонку, удаляйте в следующем релизе."
+          }
+        },
+        {
+          "lines": [
+            11
+          ],
+          "severity": "major",
+          "text": {
+            "en": "One UPDATE of 40M rows in a migration: a huge transaction, replication lag and locks — and the value is wrong (copy from legacy_country). Backfill in chunks from a queued command.",
+            "ru": "Один UPDATE на 40 млн строк в миграции: огромная транзакция, лаг репликации, блокировки — и значение неверное (копировать нужно из legacy_country). Заполняйте чанками через фоновую команду."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Zero-downtime schema changes follow expand → migrate → contract, each in its own release, with backfills done in batches outside the migration.",
+        "ru": "Изменения схемы без простоя делаются по схеме expand → migrate → contract, каждый шаг в своём релизе, а заполнение данных — пачками вне миграции."
+      },
+      "tags": [
+        "databases",
+        "migrations",
+        "devops"
+      ]
+    },
+    {
+      "id": "cr-005",
+      "type": "code_review",
+      "level": "senior",
+      "prompt": {
+        "en": "PR: \"Report: revenue per customer for a date range\". Review it.",
+        "ru": "PR: «Отчёт: выручка по клиентам за период». Сделайте ревью."
+      },
+      "code": "class RevenueReport\n{\n    public function forPeriod(string $from, string $to, string $sort): array\n    {\n        $rows = DB::select(\"\n            SELECT customer_id, SUM(total) AS revenue\n            FROM orders\n            WHERE created_at BETWEEN '$from' AND '$to'\n            GROUP BY customer_id\n            ORDER BY $sort\n        \");\n\n        return array_map(fn ($r) => [\n            'customer' => $r->customer_id,\n            'revenue' => round((float) $r->revenue * 1.19, 2),\n        ], $rows);\n    }\n}\n",
+      "lang": "php",
+      "issues": [
+        {
+          "lines": [
+            8
+          ],
+          "severity": "critical",
+          "text": {
+            "en": "SQL injection: dates are interpolated into SQL. Use bindings (? placeholders) or the query builder's whereBetween.",
+            "ru": "SQL-инъекция: даты подставляются прямо в SQL. Используйте биндинги (плейсхолдеры ?) или whereBetween в query builder."
+          }
+        },
+        {
+          "lines": [
+            10
+          ],
+          "severity": "critical",
+          "text": {
+            "en": "ORDER BY from user input cannot be bound — it must be checked against an allow-list of columns and directions.",
+            "ru": "ORDER BY из пользовательского ввода нельзя забиндить — его нужно сверять с белым списком колонок и направлений."
+          }
+        },
+        {
+          "lines": [
+            15
+          ],
+          "severity": "major",
+          "text": {
+            "en": "Money as float with a hard-coded 19% VAT: rounding errors and wrong for other countries. Store amounts in cents (integers or a Money object) and take the tax rate from configuration or the order.",
+            "ru": "Деньги во float и зашитый НДС 19%: ошибки округления и неверно для других стран. Храните суммы в центах (int или Money-объект), ставку налога берите из конфигурации или заказа."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "BETWEEN on a datetime with a date string also silently drops the last day after midnight — prefer created_at >= :from AND created_at < :to_plus_one_day.",
+        "ru": "BETWEEN по datetime со строкой-датой ещё и молча теряет последний день после полуночи — лучше created_at >= :from AND created_at < :to_plus_one_day."
+      },
+      "tags": [
+        "security",
+        "databases",
+        "php"
+      ]
+    },
+    {
+      "id": "cr-006",
+      "type": "code_review",
+      "level": "senior",
+      "prompt": {
+        "en": "PR: \"Public API: get user profile\". Review it.",
+        "ru": "PR: «Публичное API: профиль пользователя». Сделайте ревью."
+      },
+      "code": "Route::get('/api/users/{id}', function (int $id) {\n    try {\n        $user = User::findOrFail($id);\n        $client = new GeoClient(apiKey: 'sk_live_8f2a91c');\n\n        return response()->json([\n            'user' => $user,\n            'location' => $client->lookup($user->last_ip),\n        ]);\n    } catch (Exception $e) {\n        return response()->json(['error' => $e->getMessage()], 500);\n    }\n});\n",
+      "lang": "php",
+      "issues": [
+        {
+          "lines": [
+            7
+          ],
+          "severity": "critical",
+          "text": {
+            "en": "The whole model is serialized: password hash, remember token, emails and last_ip can leak. Return an API Resource with an explicit field list.",
+            "ru": "Сериализуется вся модель: могут утечь хеш пароля, remember token, email и last_ip. Возвращайте API Resource с явным списком полей."
+          }
+        },
+        {
+          "lines": [
+            4
+          ],
+          "severity": "critical",
+          "text": {
+            "en": "Secret API key hard-coded in source: it ends up in git history. Move it to env/config (config('services.geo.key')) and rotate the leaked key.",
+            "ru": "Секретный ключ зашит в код и попадёт в историю git. Вынесите в env/config (config('services.geo.key')) и перевыпустите утёкший ключ."
+          }
+        },
+        {
+          "lines": [
+            11
+          ],
+          "severity": "major",
+          "text": {
+            "en": "Exception messages are returned to the client: they can reveal SQL, paths and internals. Let the exception handler log it and return a generic error (and 404 for ModelNotFound).",
+            "ru": "Текст исключения отдаётся клиенту: может раскрыть SQL, пути и внутренности. Пусть обработчик исключений залогирует, а клиент получит общую ошибку (и 404 для ModelNotFound)."
+          }
+        },
+        {
+          "lines": [
+            1
+          ],
+          "severity": "major",
+          "text": {
+            "en": "Public endpoint without auth or throttling: anyone can enumerate users by id. Add auth:sanctum or at least throttle middleware and a policy.",
+            "ru": "Публичный эндпоинт без аутентификации и ограничений: любой может перебрать пользователей по id. Добавьте auth:sanctum или хотя бы throttle и политику."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Also: logic in a route closure is hard to test and breaks route caching; the external geo lookup should be cached and have a timeout.",
+        "ru": "Ещё: логика в замыкании маршрута плохо тестируется и мешает кешированию маршрутов; внешний гео-запрос стоит кешировать и ограничить таймаутом."
+      },
+      "tags": [
+        "security",
+        "api",
+        "laravel"
+      ]
+    },
+    {
+      "id": "cr-007",
+      "type": "code_review",
+      "level": "senior",
+      "prompt": {
+        "en": "PR: \"Cache the dashboard to make it faster\". Review it.",
+        "ru": "PR: «Кешируем дашборд, чтобы ускорить». Сделайте ревью."
+      },
+      "code": "class DashboardController extends Controller\n{\n    public function show(Request $request)\n    {\n        $stats = Cache::rememberForever('dashboard', function () use ($request) {\n            return [\n                'invoices' => $request->user()->invoices()->sum('total'),\n                'clients' => $request->user()->clients()->count(),\n                'recent' => Invoice::latest()->take(10)->get(),\n            ];\n        });\n\n        return view('dashboard', compact('stats'));\n    }\n}\n",
+      "lang": "php",
+      "issues": [
+        {
+          "lines": [
+            5
+          ],
+          "severity": "critical",
+          "text": {
+            "en": "The cache key does not include the user (or tenant): the first user's numbers are shown to everyone — a data leak. Use a key like \"dashboard:{$user->id}\".",
+            "ru": "Ключ кеша не содержит пользователя (или тенанта): цифры первого пользователя увидят все — утечка данных. Ключ вида \"dashboard:{$user->id}\"."
+          }
+        },
+        {
+          "lines": [
+            5
+          ],
+          "severity": "major",
+          "text": {
+            "en": "rememberForever with no invalidation: the dashboard never updates. Use a TTL and/or forget the key when invoices change (model events, cache tags).",
+            "ru": "rememberForever без инвалидации: дашборд никогда не обновится. Задайте TTL и/или сбрасывайте ключ при изменении счетов (события модели, теги кеша)."
+          }
+        },
+        {
+          "lines": [
+            9
+          ],
+          "severity": "critical",
+          "text": {
+            "en": "Invoice::latest() is not scoped to the user: it returns other customers' invoices. Use $request->user()->invoices()->latest().",
+            "ru": "Invoice::latest() не ограничен пользователем: вернёт счета других клиентов. Используйте $request->user()->invoices()->latest()."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Caching hides bugs: before caching, make the query correct and measure. Caching Eloquent collections also serializes whole models — cache plain arrays or ids.",
+        "ru": "Кеш маскирует ошибки: сначала сделайте запрос правильным и измерьте. Кеширование коллекций Eloquent сериализует модели целиком — кешируйте простые массивы или id."
+      },
+      "tags": [
+        "caching",
+        "security",
+        "laravel"
+      ]
+    },
+    {
+      "id": "cr-008",
+      "type": "code_review",
+      "level": "senior",
+      "prompt": {
+        "en": "PR: \"Generic hook for loading data\". Review it.",
+        "ru": "PR: «Универсальный хук для загрузки данных». Сделайте ревью."
+      },
+      "code": "export function useApi(url: string): any {\n  const [data, setData] = useState(null);\n  const [error, setError] = useState(null);\n\n  useEffect(() => {\n    const token = localStorage.getItem('token');\n    fetch(url, { headers: { Authorization: `Bearer ${token}` } })\n      .then((res) => res.json())\n      .then(setData)\n      .catch(setError);\n  });\n\n  return { data, error };\n}\n",
+      "lang": "ts",
+      "issues": [
+        {
+          "lines": [
+            1
+          ],
+          "severity": "minor",
+          "text": {
+            "en": "Returning any loses type safety for every caller. Make it generic: useApi<T>(url): { data: T | undefined; error: Error | undefined; isLoading: boolean }.",
+            "ru": "Возврат any убивает типизацию у всех вызывающих. Сделайте дженерик: useApi<T>(url): { data: T | undefined; error: Error | undefined; isLoading: boolean }."
+          }
+        },
+        {
+          "lines": [
+            8
+          ],
+          "severity": "major",
+          "text": {
+            "en": "HTTP errors are not handled: fetch resolves on 404/500, so error JSON is stored as data. Check res.ok and throw.",
+            "ru": "HTTP-ошибки не обрабатываются: fetch успешно завершается на 404/500, и JSON ошибки попадает в data. Проверяйте res.ok и бросайте ошибку."
+          }
+        },
+        {
+          "lines": [
+            11
+          ],
+          "severity": "critical",
+          "text": {
+            "en": "useEffect without a dependency array runs after every render, and setData triggers a render — an infinite request loop. Use [url] and abort in cleanup.",
+            "ru": "useEffect без массива зависимостей срабатывает после каждого рендера, а setData вызывает рендер — бесконечный цикл запросов. Нужен [url] и отмена в cleanup."
+          }
+        },
+        {
+          "lines": [
+            6
+          ],
+          "severity": "major",
+          "text": {
+            "en": "Token in localStorage is readable by any XSS. Prefer an httpOnly cookie session (Sanctum SPA auth) for a first-party SPA.",
+            "ru": "Токен в localStorage доступен любому XSS. Для собственного SPA лучше сессия на httpOnly cookie (Sanctum SPA auth)."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "In real projects, a data-fetching library (TanStack Query) solves caching, deduplication, cancellation and retries — suggesting it is a valid review comment.",
+        "ru": "В реальных проектах библиотека загрузки данных (TanStack Query) решает кеширование, дедупликацию, отмену и повторы — предложить её — нормальный комментарий на ревью."
+      },
+      "tags": [
+        "react",
+        "typescript",
+        "security"
+      ]
+    },
+    {
+      "id": "cr-009",
+      "type": "code_review",
+      "level": "senior",
+      "prompt": {
+        "en": "PR: \"Tests for the subscription renewal\". Review the test.",
+        "ru": "PR: «Тесты продления подписки». Сделайте ревью теста."
+      },
+      "code": "class RenewSubscriptionTest extends TestCase\n{\n    public function test_renewal(): void\n    {\n        $user = User::where('email', 'anna@example.com')->first();\n        $service = new RenewalService(new StripeClient(env('STRIPE_SECRET')));\n\n        $service->renew($user->subscription);\n        sleep(2);\n\n        $this->assertTrue(true);\n        $this->assertEquals(date('Y-m-d', strtotime('+1 month')), $user->subscription->fresh()->ends_at->format('Y-m-d'));\n    }\n}\n",
+      "lang": "php",
+      "issues": [
+        {
+          "lines": [
+            5
+          ],
+          "severity": "major",
+          "text": {
+            "en": "Depends on a specific row in a shared database: the test is not isolated or repeatable. Create data with a factory and RefreshDatabase.",
+            "ru": "Зависит от конкретной строки в общей базе: тест не изолирован и не повторяем. Создавайте данные фабрикой и используйте RefreshDatabase."
+          }
+        },
+        {
+          "lines": [
+            6
+          ],
+          "severity": "critical",
+          "text": {
+            "en": "Calls the real Stripe API from tests: slow, flaky and may charge money. Inject a fake/mock of the gateway interface (or Http::fake()).",
+            "ru": "Тест ходит в настоящий Stripe: медленно, нестабильно и может списать деньги. Подставляйте фейк/мок интерфейса шлюза (или Http::fake())."
+          }
+        },
+        {
+          "lines": [
+            9
+          ],
+          "severity": "minor",
+          "text": {
+            "en": "sleep() makes the suite slow and still flaky. If the code is asynchronous, use Queue::fake() / Bus::fake() or run the job synchronously.",
+            "ru": "sleep() замедляет тесты и всё равно не гарантирует стабильность. Если код асинхронный — Queue::fake()/Bus::fake() или синхронный запуск задачи."
+          }
+        },
+        {
+          "lines": [
+            11
+          ],
+          "severity": "minor",
+          "text": {
+            "en": "assertTrue(true) tests nothing — remove it.",
+            "ru": "assertTrue(true) ничего не проверяет — удалите."
+          }
+        },
+        {
+          "lines": [
+            12
+          ],
+          "severity": "major",
+          "text": {
+            "en": "Depends on the real clock: fails around month ends and midnight. Freeze time with $this->travelTo() / Carbon::setTestNow() and assert an exact date.",
+            "ru": "Зависит от реального времени: падает в конце месяца и около полуночи. Замораживайте время ($this->travelTo() / Carbon::setTestNow()) и проверяйте точную дату."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Good tests are isolated, deterministic and fast. A senior reviewer also asks what is NOT tested: the failure path (declined card) is missing here.",
+        "ru": "Хорошие тесты изолированы, детерминированы и быстры. Senior-ревьюер также спрашивает, что НЕ протестировано: здесь нет сценария отказа (карта отклонена)."
+      },
+      "tags": [
+        "testing",
+        "laravel"
+      ]
+    },
+    {
+      "id": "cr-010",
+      "type": "code_review",
+      "level": "senior",
+      "prompt": {
+        "en": "PR: \"Notify all users when a new product is published\". Review it.",
+        "ru": "PR: «Уведомлять всех пользователей о новом товаре». Сделайте ревью."
+      },
+      "code": "class SendNewProductEmails\n{\n    public function handle(ProductPublished $event): void\n    {\n        $users = User::all();\n\n        foreach ($users as $user) {\n            if ($user->settings['newsletter'] ?? false) {\n                Mail::to($user)->send(new NewProductMail($event->product));\n            }\n        }\n\n        Http::post(env('SLACK_WEBHOOK'), ['text' => 'Mails sent']);\n    }\n}\n",
+      "lang": "php",
+      "issues": [
+        {
+          "lines": [
+            5
+          ],
+          "severity": "critical",
+          "text": {
+            "en": "User::all() loads every user into memory — with 500k users the worker runs out of memory. Use chunkById() / lazyById() or a cursor.",
+            "ru": "User::all() грузит всех пользователей в память — при 500 тыс. воркер упадёт по памяти. Используйте chunkById()/lazyById() или курсор."
+          }
+        },
+        {
+          "lines": [
+            3,
+            9
+          ],
+          "severity": "major",
+          "text": {
+            "en": "The listener is synchronous and sends mails one by one inside the publishing request. Implement ShouldQueue and queue each mail (Mail::queue or a notification), so one SMTP error does not stop the rest.",
+            "ru": "Слушатель синхронный и отправляет письма по одному прямо в запросе публикации. Реализуйте ShouldQueue и ставьте каждое письмо в очередь (Mail::queue или уведомления), чтобы одна ошибка SMTP не останавливала остальные."
+          }
+        },
+        {
+          "lines": [
+            13
+          ],
+          "severity": "minor",
+          "text": {
+            "en": "env() outside config files returns null when the config is cached in production. Read it via config('services.slack.webhook').",
+            "ru": "env() вне конфигов возвращает null при закешированной конфигурации в production. Читайте через config('services.slack.webhook')."
+          }
+        },
+        {
+          "lines": [
+            8
+          ],
+          "severity": "major",
+          "text": {
+            "en": "Filtering in PHP instead of SQL: still loads users who opted out. Filter in the query (where('settings->newsletter', true)) and respect unsubscribe/consent rules (GDPR).",
+            "ru": "Фильтрация в PHP, а не в SQL: всё равно грузятся отписавшиеся. Фильтруйте в запросе (where('settings->newsletter', true)) и соблюдайте правила отписки/согласия (GDPR)."
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Bulk notifications belong in queues with batching and rate limits; the mail provider usually has sending limits too.",
+        "ru": "Массовые уведомления — это очереди с пакетами и ограничением скорости; у почтового провайдера тоже есть лимиты на отправку."
+      },
+      "tags": [
+        "laravel",
+        "queues",
+        "performance"
+      ]
+    }
+  ]
+}

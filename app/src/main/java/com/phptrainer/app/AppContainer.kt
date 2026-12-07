@@ -5,6 +5,7 @@ import com.phptrainer.app.data.ProgressRepository
 import com.phptrainer.app.data.content.ContentRepository
 import com.phptrainer.app.data.db.AppDatabase
 import com.phptrainer.app.data.settings.SettingsRepository
+import com.phptrainer.app.data.star.StoryRepository
 import com.phptrainer.app.speech.Dictation
 import com.phptrainer.app.speech.Recorder
 import com.phptrainer.app.speech.Tts
@@ -16,6 +17,7 @@ class AppContainer(context: Context) {
     val content = ContentRepository(app.assets)
     val progress = ProgressRepository(database)
     val settings = SettingsRepository(app)
+    val stories = StoryRepository(database.stories())
     val tts = Tts(app)
     val dictation = Dictation(app)
     val recorder = Recorder(app)

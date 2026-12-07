@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -28,7 +29,7 @@ import com.phptrainer.app.ui.components.labelRes
 @Composable
 fun TopicsScreen(overview: Overview, lang: ContentLang, onPractice: (String) -> Unit) {
     LazyColumn(
-        Modifier.fillMaxSize(),
+        Modifier.fillMaxSize().testTag("topics_list"),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
@@ -47,7 +48,10 @@ fun TopicsScreen(overview: Overview, lang: ContentLang, onPractice: (String) -> 
                                 color = MaterialTheme.colorScheme.primary,
                             )
                         }
-                        FilledTonalButton(onClick = { onPractice(stats.topic.id) }) {
+                        FilledTonalButton(
+                            onClick = { onPractice(stats.topic.id) },
+                            modifier = Modifier.testTag("practice_" + stats.topic.id),
+                        ) {
                             Text(stringResource(R.string.topic_practice))
                         }
                     }

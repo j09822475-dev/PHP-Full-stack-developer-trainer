@@ -47,6 +47,8 @@ import com.phptrainer.app.ui.progress.ProgressScreen
 import com.phptrainer.app.ui.session.SessionScreen
 import com.phptrainer.app.ui.session.SessionViewModel
 import com.phptrainer.app.ui.settings.SettingsScreen
+import com.phptrainer.app.ui.stories.StoryScreen
+import com.phptrainer.app.ui.stories.StoryViewModel
 import com.phptrainer.app.ui.theme.TrainerTheme
 import com.phptrainer.app.ui.topics.TopicsScreen
 import kotlinx.coroutines.launch
@@ -57,6 +59,7 @@ import kotlinx.serialization.Serializable
 @Serializable object ProgressRoute
 @Serializable object EnglishRoute
 @Serializable data class StudioRoute(val questionId: String)
+@Serializable data class StoryRoute(val id: Long = 0)
 @Serializable object SettingsRoute
 @Serializable data class SessionRoute(val topicId: String? = null)
 
@@ -91,7 +94,7 @@ private fun TrainerNavHost(container: AppContainer) {
     val scope = rememberCoroutineScope()
     val backStack by nav.currentBackStackEntryAsState()
     val destination = backStack?.destination
-    val inSession = destination?.hasRoute(SessionRoute::class) == true || destination?.hasRoute(StudioRoute::class) == true
+    val inSession = listOf(SessionRoute::class, StudioRoute::class, StoryRoute::class).any { destination?.hasRoute(it) == true }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -130,7 +133,12 @@ private fun TrainerNavHost(container: AppContainer) {
             composable<ProgressRoute> { ProgressScreen(overview, lang) }
             composable<EnglishRoute> {
                 val vm: EnglishViewModel = viewModel(factory = viewModelFactory { initializer { EnglishViewModel(container) } })
-                EnglishScreen(vm, lang, onOpenStudio = { nav.navigate(StudioRoute(it)) })
+                EnglishScreen(
+                    vm,
+                    lang,
+                    onOpenStudio = { nav.navigate(StudioRoute(it)) },
+                    onOpenStory = { nav.navigate(StoryRoute(it)) },
+                )
             }
             composable<StudioRoute> { entry ->
                 val route = entry.toRoute<StudioRoute>()
@@ -138,6 +146,13 @@ private fun TrainerNavHost(container: AppContainer) {
                     factory = viewModelFactory { initializer { StudioViewModel(container, route.questionId) } },
                 )
                 StudioScreen(vm, lang, onClose = { nav.popBackStack() })
+            }
+            composable<StoryRoute> { entry ->
+                val route = entry.toRoute<StoryRoute>()
+                val vm: StoryViewModel = viewModel(
+                    factory = viewModelFactory { initializer { StoryViewModel(container, route.id) } },
+                )
+                StoryScreen(vm, lang, isNew = route.id == 0L, onClose = { nav.popBackStack() })
             }
             composable<SettingsRoute> {
                 SettingsScreen(

@@ -9,6 +9,9 @@ import com.phptrainer.app.data.content.Question
 import com.phptrainer.app.data.content.QuestionType
 import com.phptrainer.app.data.content.Topic
 import com.phptrainer.app.data.db.RecordingEntity
+import com.phptrainer.app.data.star.StarAnalyzer
+import com.phptrainer.app.data.star.StarReport
+import com.phptrainer.app.data.star.StarStory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +27,7 @@ data class EnglishUiState(
     /** Open questions from the English and soft-skills topics: the ones worth saying out loud. */
     val prompts: List<SpeakingPrompt> = emptyList(),
     val recordings: List<RecordingEntity> = emptyList(),
+    val stories: List<Pair<StarStory, StarReport>> = emptyList(),
 )
 
 class EnglishViewModel(private val container: AppContainer) : ViewModel() {
@@ -31,7 +35,11 @@ class EnglishViewModel(private val container: AppContainer) : ViewModel() {
 
     val speakingId = container.tts.speakingId
 
-    val state: StateFlow<EnglishUiState> = combine(bankState, container.database.recordings().observeAll()) { bank, recs ->
+    val state: StateFlow<EnglishUiState> = combine(
+        bankState,
+        container.database.recordings().observeAll(),
+        container.stories.stories,
+    ) { bank, recs, stories ->
         if (bank == null) return@combine EnglishUiState()
         val counts = recs.groupingBy { it.promptId }.eachCount()
         EnglishUiState(
@@ -39,6 +47,7 @@ class EnglishViewModel(private val container: AppContainer) : ViewModel() {
             phrases = bank.first,
             prompts = bank.second.map { (q, t) -> SpeakingPrompt(q, t, counts[q.id] ?: 0) },
             recordings = recs,
+            stories = stories.map { it to StarAnalyzer.analyze(it) },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), EnglishUiState())
 

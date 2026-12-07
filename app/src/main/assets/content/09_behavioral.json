@@ -71,6 +71,8 @@
         }
       ],
       "tags": [
+        "comp:conflict",
+        "comp:influence",
         "star"
       ]
     },
@@ -132,6 +134,8 @@
         }
       ],
       "tags": [
+        "comp:failure",
+        "comp:ownership",
         "star"
       ]
     },
@@ -179,6 +183,7 @@
         }
       ],
       "tags": [
+        "comp:mentoring",
         "star"
       ]
     },
@@ -231,6 +236,8 @@
         }
       ],
       "tags": [
+        "comp:deadline",
+        "comp:stakeholders",
         "star"
       ]
     },
@@ -269,6 +276,7 @@
         }
       ],
       "tags": [
+        "comp:stakeholders",
         "star"
       ]
     },
@@ -307,6 +315,7 @@
         }
       ],
       "tags": [
+        "comp:remote",
         "star"
       ]
     },
@@ -359,6 +368,7 @@
         }
       ],
       "tags": [
+        "comp:failure",
         "star"
       ]
     },
@@ -441,6 +451,8 @@
         }
       ],
       "tags": [
+        "comp:influence",
+        "comp:process",
         "star"
       ]
     },
@@ -477,6 +489,230 @@
         "en": "Seniors make uncertainty explicit: 'Roughly 1–3 weeks, assuming we reuse the existing payment flow. The big unknown is the ERP integration — I can give a tighter estimate after a two-day spike.' Break the work down and suggest a smaller first increment.",
         "ru": "Senior делает неопределённость явной: «Примерно 1–3 недели, если переиспользуем существующий процесс оплаты. Главная неизвестная — интеграция с ERP; после двухдневного исследования дам более точную оценку». Разбейте работу и предложите меньший первый шаг."
       }
+    },
+    {
+      "id": "soft-011",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "\"Tell me about a time you influenced a decision without having formal authority.\"",
+        "ru": "«Расскажите, как вы повлияли на решение, не имея формальных полномочий»."
+      },
+      "answer": {
+        "en": "STAR example — Situation: \"Our team deployed manually once a week, and releases often broke.\" Task: \"I wasn't the lead, but I wanted us to move to continuous delivery.\" Action: \"Instead of pushing the idea in a meeting, I built a small proof of concept: a GitHub Actions pipeline for one service with automated tests and a staging deploy. I showed the data — deploy time went from two hours to ten minutes — and offered to pair with anyone who wanted to try it. I also listened to the QA lead's concerns and added a manual approval step for production.\" Result: \"Within two months all five services used the pipeline and we deployed daily. Production incidents after releases dropped by about half.\" Key message: influence through evidence, listening and making it easy for others to say yes.",
+        "ru": "Пример STAR — Ситуация: «Команда деплоила вручную раз в неделю, релизы часто ломались». Задача: «Я не был лидом, но хотел перейти на continuous delivery». Действия: «Вместо того чтобы продавливать идею на встрече, я сделал небольшой прототип: пайплайн GitHub Actions для одного сервиса с автотестами и деплоем на стейджинг. Показал цифры — время деплоя упало с двух часов до десяти минут — и предложил поработать в паре с каждым, кто захочет попробовать. Выслушал опасения QA-лида и добавил ручное подтверждение для production». Результат: «Через два месяца все пять сервисов использовали пайплайн, деплоили ежедневно. Инцидентов после релизов стало примерно вдвое меньше». Главное: влияние через данные, умение слушать и облегчать другим согласие."
+      },
+      "keyPoints": [
+        {
+          "en": "Proof of concept and data instead of arguing",
+          "ru": "Прототип и данные вместо споров",
+          "match": [
+            "proof of concept",
+            "data"
+          ]
+        },
+        {
+          "en": "Listened to concerns and adapted the proposal",
+          "ru": "Выслушал опасения и адаптировал предложение",
+          "match": [
+            "listened",
+            "concerns"
+          ]
+        },
+        {
+          "en": "Measurable result",
+          "ru": "Измеримый результат",
+          "match": [
+            "dropped",
+            "percent",
+            "half"
+          ]
+        }
+      ],
+      "tags": [
+        "star",
+        "comp:influence",
+        "comp:process"
+      ]
+    },
+    {
+      "id": "soft-012",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "\"Tell me about a time you had to say no to a stakeholder or push back on an unrealistic request.\"",
+        "ru": "«Расскажите, как вам пришлось отказать заказчику или возразить против нереалистичного запроса»."
+      },
+      "answer": {
+        "en": "STAR example — Situation: \"Two weeks before a trade fair, the sales director asked for a full customer portal with SSO, invoices and analytics.\" Task: \"As the senior developer I had to give a realistic answer without just saying no.\" Action: \"I broke the request into parts and estimated them: the full scope was about eight weeks. I asked what the fair really needed — the goal was to impress prospects with a demo. I proposed an alternative: invoices and a simple dashboard in two weeks, SSO and analytics in the next quarter, and I wrote the trade-offs down so everyone agreed on the same scope.\" Result: \"We shipped the reduced version on time, sales signed three pilot customers at the fair, and the rest was planned properly.\" Key message: say no to the scope, not to the person — offer options with trade-offs.",
+        "ru": "Пример STAR — Ситуация: «За две недели до выставки директор по продажам попросил полноценный клиентский портал с SSO, счетами и аналитикой». Задача: «Как senior-разработчику мне нужно было дать реалистичный ответ, а не просто отказать». Действия: «Я разбил запрос на части и оценил: весь объём — около восьми недель. Спросил, что на самом деле нужно для выставки — цель была впечатлить потенциальных клиентов демо. Предложил альтернативу: счета и простой дашборд за две недели, SSO и аналитику — в следующем квартале, и зафиксировал компромиссы письменно, чтобы все согласились с одним объёмом». Результат: «Сокращённую версию выпустили вовремя, на выставке продажи подписали трёх пилотных клиентов, остальное спланировали нормально». Главное: отказывайте объёму, а не человеку — предлагайте варианты с компромиссами."
+      },
+      "keyPoints": [
+        {
+          "en": "Understood the real goal behind the request",
+          "ru": "Выяснил реальную цель запроса",
+          "match": [
+            "goal",
+            "really needed"
+          ]
+        },
+        {
+          "en": "Offered options with trade-offs",
+          "ru": "Предложил варианты с компромиссами",
+          "match": [
+            "alternative",
+            "trade offs",
+            "options"
+          ]
+        },
+        {
+          "en": "Agreed scope in writing",
+          "ru": "Зафиксировал объём письменно",
+          "match": [
+            "wrote",
+            "agreed"
+          ]
+        }
+      ],
+      "tags": [
+        "star",
+        "comp:stakeholders",
+        "comp:conflict"
+      ]
+    },
+    {
+      "id": "soft-013",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "\"Tell me about working with legacy code. How did you improve it while still delivering features?\"",
+        "ru": "«Расскажите о работе с легаси-кодом. Как вы улучшали его, продолжая выпускать фичи?»"
+      },
+      "answer": {
+        "en": "STAR example — Situation: \"I joined a ten-year-old PHP 5 monolith without tests; every change in the checkout broke something.\" Task: \"The business needed new payment methods, so a full rewrite was not an option.\" Action: \"I first added characterization tests around the checkout to capture current behaviour. Then I used the strangler fig pattern: new payment methods went into a clean Laravel module behind an interface, and old code was moved there step by step. I followed the boy scout rule in every ticket and kept a tech debt list with business impact, so the product manager could prioritise it with features.\" Result: \"In a year we upgraded to PHP 8, test coverage of the checkout grew from 0 to 70 percent, and checkout bugs dropped by about 60 percent while we kept shipping.\" Key message: no big-bang rewrites — tests first, incremental refactoring, make tech debt visible in business terms.",
+        "ru": "Пример STAR — Ситуация: «Я пришёл в десятилетний монолит на PHP 5 без тестов; любое изменение в оформлении заказа что-то ломало». Задача: «Бизнесу нужны были новые способы оплаты, поэтому полный rewrite не обсуждался». Действия: «Сначала я покрыл оформление заказа characterization-тестами, фиксирующими текущее поведение. Затем применил паттерн strangler fig: новые способы оплаты шли в чистый модуль Laravel за интерфейсом, старый код переносился туда по шагам. В каждой задаче следовал правилу бойскаута и вёл список техдолга с влиянием на бизнес, чтобы продакт мог приоритизировать его наравне с фичами». Результат: «За год перешли на PHP 8, покрытие тестами оформления заказа выросло с 0 до 70%, багов в нём стало примерно на 60% меньше — и всё это без остановки разработки». Главное: никаких переписываний с нуля — сначала тесты, затем постепенный рефакторинг, техдолг — в терминах бизнеса."
+      },
+      "keyPoints": [
+        {
+          "en": "Characterization tests first",
+          "ru": "Сначала characterization-тесты",
+          "match": [
+            "characterization tests",
+            "tests first"
+          ]
+        },
+        {
+          "en": "Incremental refactoring (strangler fig), no big rewrite",
+          "ru": "Постепенный рефакторинг (strangler fig), без переписывания",
+          "match": [
+            "strangler",
+            "incremental",
+            "step by step"
+          ]
+        },
+        {
+          "en": "Tech debt made visible with business impact",
+          "ru": "Техдолг виден в терминах бизнеса",
+          "match": [
+            "tech debt",
+            "business impact"
+          ]
+        }
+      ],
+      "tags": [
+        "star",
+        "comp:legacy",
+        "comp:tech_decision"
+      ]
+    },
+    {
+      "id": "soft-014",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "\"Tell me about your biggest professional mistake.\"",
+        "ru": "«Расскажите о вашей самой большой профессиональной ошибке»."
+      },
+      "answer": {
+        "en": "STAR example — Situation: \"I was migrating user avatars to S3 with a script I had written.\" Task: \"It had to run on production during the night.\" Action: \"I tested it on staging, but staging had only a few hundred files. On production a bug in the path logic overwrote about 4,000 avatars. I noticed it the next morning, told my lead immediately, and restored the files from the backup within three hours. Then I wrote a blameless post-mortem: the real causes were no dry-run mode and unrealistic test data.\" Result: \"We added a dry-run flag and production-like data sets to our migration checklist; since then no data migration has caused an incident. Personally I learned to test with realistic volumes and to communicate problems early.\" Key message: own it, fix it fast, communicate, and change the process — show what you learned.",
+        "ru": "Пример STAR — Ситуация: «Я переносил аватары пользователей в S3 своим скриптом». Задача: «Его нужно было запустить на production ночью». Действия: «Я проверил скрипт на стейджинге, но там было всего несколько сотен файлов. На production из-за ошибки в логике путей перезаписалось около 4000 аватаров. Я заметил это утром, сразу сообщил лиду и за три часа восстановил файлы из бэкапа. Потом написал blameless post-mortem: настоящие причины — отсутствие режима dry-run и нереалистичные тестовые данные». Результат: «Мы добавили флаг dry-run и данные, похожие на production, в чек-лист миграций; с тех пор ни одна миграция данных не вызвала инцидент. Лично я научился тестировать на реалистичных объёмах и рано сообщать о проблемах». Главное: признайте ошибку, быстро исправьте, сообщите и измените процесс — покажите, чему научились."
+      },
+      "keyPoints": [
+        {
+          "en": "Took ownership and communicated early",
+          "ru": "Взял ответственность и сразу сообщил",
+          "match": [
+            "told my lead",
+            "immediately",
+            "communicate"
+          ]
+        },
+        {
+          "en": "Blameless post-mortem with root causes",
+          "ru": "Blameless post-mortem с причинами",
+          "match": [
+            "post mortem",
+            "causes"
+          ]
+        },
+        {
+          "en": "Process change and what you learned",
+          "ru": "Изменение процесса и выводы",
+          "match": [
+            "learned",
+            "checklist"
+          ]
+        }
+      ],
+      "tags": [
+        "star",
+        "comp:failure",
+        "comp:ownership"
+      ]
+    },
+    {
+      "id": "soft-015",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "\"Tell me about a difficult technical decision you made. What were the trade-offs?\"",
+        "ru": "«Расскажите о сложном техническом решении, которое вы приняли. Какие были компромиссы?»"
+      },
+      "answer": {
+        "en": "STAR example — Situation: \"Our Laravel app sent notifications synchronously, and the team wanted to split it into microservices to scale.\" Task: \"As tech lead for the project I had to choose the architecture.\" Action: \"I compared three options — microservices, a modular monolith with queues, and keeping things as they were — by cost, team size and risk. With six developers, microservices would add deployment and observability overhead we couldn't support. I chose a modular monolith: clear module boundaries, notifications moved to Horizon queues, and an internal event bus so a module could later be extracted. I documented it in an ADR with the trade-offs and the signals that would make us revisit it.\" Result: \"Response time of the main endpoints improved by 40 percent in a month, and a year later we extracted exactly one module, notifications, into a service with little effort.\" Key message: compare options, decide for your context, document the trade-offs.",
+        "ru": "Пример STAR — Ситуация: «Приложение на Laravel отправляло уведомления синхронно, и команда хотела разделить его на микросервисы ради масштабирования». Задача: «Как техлиду проекта мне нужно было выбрать архитектуру». Действия: «Я сравнил три варианта — микросервисы, модульный монолит с очередями и оставить как есть — по стоимости, размеру команды и рискам. Для шести разработчиков микросервисы добавили бы накладные расходы на деплой и наблюдаемость, которые мы не потянули бы. Я выбрал модульный монолит: чёткие границы модулей, уведомления — в очереди Horizon, внутренняя шина событий, чтобы потом модуль можно было вынести. Оформил это в ADR с компромиссами и признаками, при которых стоит вернуться к решению». Результат: «За месяц время ответа основных эндпоинтов улучшилось на 40%, а через год мы без больших усилий вынесли в сервис ровно один модуль — уведомления». Главное: сравнивайте варианты, решайте под свой контекст, документируйте компромиссы."
+      },
+      "keyPoints": [
+        {
+          "en": "Compared options against the context (team, cost, risk)",
+          "ru": "Сравнил варианты под контекст (команда, стоимость, риски)",
+          "match": [
+            "compared",
+            "options"
+          ]
+        },
+        {
+          "en": "Documented the decision in an ADR",
+          "ru": "Задокументировал решение в ADR",
+          "match": [
+            "adr",
+            "documented"
+          ]
+        },
+        {
+          "en": "Measurable outcome",
+          "ru": "Измеримый результат",
+          "match": [
+            "percent",
+            "improved"
+          ]
+        }
+      ],
+      "tags": [
+        "star",
+        "comp:tech_decision",
+        "comp:ownership"
+      ]
     }
   ]
 }
