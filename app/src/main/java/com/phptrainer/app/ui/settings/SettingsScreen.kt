@@ -132,6 +132,24 @@ fun SettingsScreen(
             )
         }
 
+        SectionCard(stringResource(R.string.reminder_setting)) {
+            val hours = listOf<Int?>(null, 8, 12, 19, 21)
+            val notifPermission = androidx.activity.compose.rememberLauncherForActivityResult(
+                androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+            ) {}
+            Segmented(
+                hours.map { h -> h?.let { "%02d:00".format(it) } ?: stringResource(R.string.reminder_off) },
+                hours.indexOf(settings.reminderHour).coerceAtLeast(0),
+            ) { i ->
+                val hour = hours[i]
+                if (hour != null && android.os.Build.VERSION.SDK_INT >= 33) {
+                    notifPermission.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+                }
+                com.phptrainer.app.Reminders.schedule(context, hour)
+                scope.launch { repository.setReminderHour(hour) }
+            }
+        }
+
         if (backup != null) {
             SectionCard(stringResource(R.string.backup_title)) {
                 Text(

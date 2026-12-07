@@ -209,4 +209,9 @@
     <string name="backup_exported">Резервная копия сохранена</string>
     <string name="backup_imported">Данные восстановлены</string>
     <string name="backup_failed">Не удалось прочитать или записать файл</string>
+    <string name="reminder_setting">Ежедневное напоминание</string>
+    <string name="reminder_off">Выкл.</string>
+    <string name="reminder_channel">Ежедневная практика</string>
+    <string name="reminder_title">Время потренироваться</string>
+    <string name="reminder_text">Ежедневная сессия готова — 15 минут, чтобы не прерывать серию.</string>
 </resources>

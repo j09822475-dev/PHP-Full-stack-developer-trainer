@@ -17,6 +17,8 @@ data class Settings(
     val sessionSize: Int = 20,
     /** Text-to-speech rate, 1.0 = normal. */
     val speechRate: Float = 1.0f,
+    /** Hour of the daily reminder, or null when off. */
+    val reminderHour: Int? = null,
 )
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -27,6 +29,7 @@ class SettingsRepository(private val context: Context) {
         val newPerDay = intPreferencesKey("new_per_day")
         val sessionSize = intPreferencesKey("session_size")
         val speechRate = floatPreferencesKey("speech_rate")
+        val reminderHour = intPreferencesKey("reminder_hour")
     }
 
     val settings: Flow<Settings> = context.dataStore.data.map { it.toSettings() }
@@ -37,6 +40,7 @@ class SettingsRepository(private val context: Context) {
         newPerDay = this[Keys.newPerDay] ?: 10,
         sessionSize = this[Keys.sessionSize] ?: 20,
         speechRate = this[Keys.speechRate] ?: 1.0f,
+        reminderHour = this[Keys.reminderHour]?.takeIf { it >= 0 },
     )
 
     suspend fun setContentLang(lang: ContentLang) {
@@ -49,6 +53,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSessionSize(value: Int) {
         context.dataStore.edit { it[Keys.sessionSize] = value }
+    }
+
+    suspend fun setReminderHour(hour: Int?) {
+        context.dataStore.edit { it[Keys.reminderHour] = hour ?: -1 }
     }
 
     suspend fun setSpeechRate(value: Float) {

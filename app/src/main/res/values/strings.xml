@@ -217,4 +217,9 @@
     <string name="backup_exported">Backup saved</string>
     <string name="backup_imported">Backup restored</string>
     <string name="backup_failed">Could not read or write the backup file</string>
+    <string name="reminder_setting">Daily reminder</string>
+    <string name="reminder_off">Off</string>
+    <string name="reminder_channel">Daily practice</string>
+    <string name="reminder_title">Time to practise</string>
+    <string name="reminder_text">Your daily interview session is ready — 15 minutes keeps the streak.</string>
 </resources>
