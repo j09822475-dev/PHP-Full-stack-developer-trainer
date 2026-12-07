@@ -186,4 +186,20 @@
     <string name="interval_minutes">%1$d мин</string>
     <string name="interval_days">%1$d дн</string>
     <string name="interval_months">%1$.1f мес</string>
+    <string name="mock_title">Пробное собеседование</string>
+    <string name="mock_start">Пробное собеседование (~60 мин)</string>
+    <string name="mock_start_hint">Четыре раунда с таймером, как на настоящем senior-интервью: знакомство, техника, system design, поведенческие вопросы.</string>
+    <string name="mock_round">Раунд %1$d/%2$d · %3$s</string>
+    <string name="round_intro">Знакомство</string>
+    <string name="round_technical">Техника</string>
+    <string name="round_design">System design</string>
+    <string name="round_behavioral">Поведенческие</string>
+    <string name="mock_report_title">Отчёт о собеседовании</string>
+    <string name="mock_score">%1$d%%</string>
+    <string name="mock_verdict_strong">Сильный результат — вы близки к готовности.</string>
+    <string name="mock_verdict_ok">Неплохо, но часть ответов нужно подтянуть. Слабые вопросы вернутся в ежедневных сессиях.</string>
+    <string name="mock_verdict_weak">Продолжайте тренироваться: начните с раундов с самыми низкими баллами.</string>
+    <string name="mock_over_time">превышено время</string>
+    <string name="mock_weak">Ответов с оценкой «Снова» или «Трудно»: %1$d — они вернутся в ежедневных сессиях.</string>
+    <string name="mock_history">Пробные собеседования</string>
 </resources>

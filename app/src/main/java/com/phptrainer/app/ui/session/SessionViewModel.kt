@@ -4,7 +4,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phptrainer.app.AppContainer
 import com.phptrainer.app.data.AnswerDetails
+import com.phptrainer.app.data.MockAnswer
+import com.phptrainer.app.data.MockPlanner
+import com.phptrainer.app.data.MockReport
+import com.phptrainer.app.data.RoundKind
+import com.phptrainer.app.data.RoundResult
 import com.phptrainer.app.data.SessionPlanner
+import com.phptrainer.app.data.db.MockSessionEntity
+import kotlinx.coroutines.delay
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import com.phptrainer.app.data.answer.FluencyAnalyzer
 import com.phptrainer.app.data.answer.FluencyReport
 import com.phptrainer.app.data.answer.KeyPointMatcher
@@ -77,6 +86,16 @@ data class Card(
     }
 }
 
+/** Mock interview progress shown above the question. */
+data class MockUi(
+    val roundIndex: Int,
+    val roundCount: Int,
+    val kind: RoundKind,
+    val elapsedMs: Long = 0,
+) {
+    val overTime: Boolean get() = elapsedMs > kind.limitMs
+}
+
 data class SessionUiState(
     val loading: Boolean = true,
     val contentLang: ContentLang = ContentLang.EN,
@@ -88,11 +107,15 @@ data class SessionUiState(
     val successful: Int = 0,
     /** The user's STAR stories, suggested on behavioural questions. */
     val stories: List<StarStory> = emptyList(),
+    val mock: MockUi? = null,
+    /** Set when a mock interview is finished. */
+    val report: MockReport? = null,
 )
 
 class SessionViewModel(
     private val container: AppContainer,
     private val topicId: String?,
+    private val mock: Boolean = false,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SessionUiState())
@@ -106,6 +129,16 @@ class SessionViewModel(
     private var speakingMs = 0L
     private var longPauses = 0
 
+    // Mock interview bookkeeping.
+    private var rounds: List<com.phptrainer.app.data.MockRound> = emptyList()
+    private val roundOf = mutableMapOf<String, Int>()
+    private var roundIndex = -1
+    private var roundStart = 0L
+    private val results = mutableListOf<RoundResult>()
+    private val roundAnswers = mutableListOf<MockAnswer>()
+    private var mockStartedAt = 0L
+    private var timerJob: Job? = null
+
     val speakingId = container.tts.speakingId
 
     init {
@@ -115,7 +148,12 @@ class SessionViewModel(
             topics = bank.topics.associateBy { it.id }
             reviews = container.progress.reviewsNow()
             val now = System.currentTimeMillis()
-            val planned = if (topicId == null) {
+            val planned = if (mock) {
+                rounds = MockPlanner.plan(bank)
+                rounds.forEachIndexed { i, r -> r.questions.forEach { roundOf[it.id] = i } }
+                mockStartedAt = now
+                rounds.flatMap { it.questions }
+            } else if (topicId == null) {
                 val introducedToday = container.progress
                     .newIntroducedSince(container.progress.startOfToday(now)).first()
                 SessionPlanner.daily(
@@ -146,9 +184,11 @@ class SessionViewModel(
         longPauses = 0
         val next = queue.removeFirstOrNull()
         if (next == null) {
+            if (mock) finishMock()
             _state.update { it.copy(card = null, finished = true) }
             return
         }
+        if (mock) enterRound(roundOf[next.id] ?: 0)
         val order = next.options.indices.toList().let { idx ->
             // Code-output answers read better in authored order; shuffle text options.
             if (next.type == QuestionType.QUIZ) idx.shuffled() else idx
@@ -313,9 +353,50 @@ class SessionViewModel(
         return covered to if (checkable == 0) 0.0 else covered.size.toDouble() / checkable
     }
 
+    private fun enterRound(index: Int) {
+        if (index == roundIndex) return
+        closeRound()
+        roundIndex = index
+        roundStart = System.currentTimeMillis()
+        _state.update { it.copy(mock = MockUi(index, rounds.size, rounds[index].kind)) }
+        timerJob?.cancel()
+        timerJob = viewModelScope.launch {
+            while (true) {
+                delay(1_000)
+                _state.update { s -> s.copy(mock = s.mock?.copy(elapsedMs = System.currentTimeMillis() - roundStart)) }
+            }
+        }
+    }
+
+    private fun closeRound() {
+        if (roundIndex < 0) return
+        val kind = rounds[roundIndex].kind
+        results += RoundResult(kind.name, System.currentTimeMillis() - roundStart, kind.limitMs, roundAnswers.toList())
+        roundAnswers.clear()
+    }
+
+    private fun finishMock() {
+        closeRound()
+        roundIndex = -1
+        timerJob?.cancel()
+        val report = MockReport(mockStartedAt, results.toList())
+        _state.update { it.copy(report = report, mock = null) }
+        viewModelScope.launch {
+            container.database.mocks().insert(
+                MockSessionEntity(
+                    startedAt = report.startedAt,
+                    durationMs = report.durationMs,
+                    score = report.score,
+                    report = Json.encodeToString(report),
+                ),
+            )
+        }
+    }
+
     fun rate(rating: Rating) {
         val card = _state.value.card ?: return
         val q = card.question
+        if (mock) roundAnswers += MockAnswer(q.id, rating.value)
         viewModelScope.launch {
             val details = when (q.type) {
                 QuestionType.CARD, QuestionType.SYSTEM_DESIGN -> AnswerDetails(
@@ -336,7 +417,7 @@ class SessionViewModel(
             }
             val newState = container.progress.record(q.id, rating, card.correct, card.fullAnswer, details = details)
             reviews = reviews + (q.id to newState)
-            if (rating == Rating.AGAIN && (requeued[q.id] ?: 0) < MAX_REQUEUE) {
+            if (!mock && rating == Rating.AGAIN && (requeued[q.id] ?: 0) < MAX_REQUEUE) {
                 // Failed items come back at the end of this session, like a relearning step.
                 requeued[q.id] = (requeued[q.id] ?: 0) + 1
                 queue.addLast(q)
@@ -353,6 +434,7 @@ class SessionViewModel(
     }
 
     override fun onCleared() {
+        timerJob?.cancel()
         stopDictation()
         container.tts.stop()
     }

@@ -194,4 +194,20 @@
     <string name="interval_minutes">%1$d min</string>
     <string name="interval_days">%1$d d</string>
     <string name="interval_months">%1$.1f mo</string>
+    <string name="mock_title">Mock interview</string>
+    <string name="mock_start">Mock interview (~60 min)</string>
+    <string name="mock_start_hint">Four timed rounds like a real senior interview: intro, technical, system design, behavioural.</string>
+    <string name="mock_round">Round %1$d/%2$d · %3$s</string>
+    <string name="round_intro">Introduction</string>
+    <string name="round_technical">Technical</string>
+    <string name="round_design">System design</string>
+    <string name="round_behavioral">Behavioural</string>
+    <string name="mock_report_title">Interview report</string>
+    <string name="mock_score">%1$d%%</string>
+    <string name="mock_verdict_strong">Strong result — you are close to interview-ready.</string>
+    <string name="mock_verdict_ok">Decent, but some answers need work — the weak ones will come back in daily sessions.</string>
+    <string name="mock_verdict_weak">Keep practising: focus on the rounds with the lowest scores.</string>
+    <string name="mock_over_time">over time</string>
+    <string name="mock_weak">Answers rated Again or Hard: %1$d. They will come back in your daily sessions.</string>
+    <string name="mock_history">Mock interviews</string>
 </resources>

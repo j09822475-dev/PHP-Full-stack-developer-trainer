@@ -24,12 +24,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.phptrainer.app.R
+import com.phptrainer.app.data.db.MockSessionEntity
 import com.phptrainer.app.data.content.ContentLang
 import com.phptrainer.app.ui.Overview
 import com.phptrainer.app.ui.components.SectionCard
 
 @Composable
-fun ProgressScreen(overview: Overview, lang: ContentLang) {
+fun ProgressScreen(overview: Overview, lang: ContentLang, mocks: List<MockSessionEntity> = emptyList()) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -42,6 +43,15 @@ fun ProgressScreen(overview: Overview, lang: ContentLang) {
             Row2(stringResource(R.string.progress_accuracy), overview.accuracy14d?.let { "$it%" } ?: "—")
             Row2(stringResource(R.string.home_streak), overview.streak.toString())
         }
+        if (mocks.isNotEmpty()) {
+            SectionCard(stringResource(R.string.mock_history)) {
+                val format = java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM)
+                mocks.take(10).forEach { m ->
+                    Row2(format.format(java.util.Date(m.startedAt)) + " · " + (m.durationMs / 60_000) + " min", "${m.score}%")
+                }
+            }
+        }
+
         SectionCard(stringResource(R.string.progress_activity)) {
             ActivityBars(overview.activity14d)
         }

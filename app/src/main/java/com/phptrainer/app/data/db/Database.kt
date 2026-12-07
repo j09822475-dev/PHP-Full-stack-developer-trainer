@@ -131,6 +131,25 @@ interface StarStoryDao {
     suspend fun delete(id: Long)
 }
 
+/** A finished mock interview; [report] is a serialized MockReport. Added in v4. */
+@Entity(tableName = "mock_sessions")
+data class MockSessionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val startedAt: Long,
+    val durationMs: Long,
+    val score: Int,
+    val report: String,
+)
+
+@Dao
+interface MockDao {
+    @Query("SELECT * FROM mock_sessions ORDER BY startedAt DESC")
+    fun observeAll(): Flow<List<MockSessionEntity>>
+
+    @Insert
+    suspend fun insert(entity: MockSessionEntity): Long
+}
+
 @Dao
 interface RecordingDao {
     @Query("SELECT * FROM recordings ORDER BY createdAt DESC")
@@ -144,16 +163,17 @@ interface RecordingDao {
 }
 
 @Database(
-    entities = [ReviewEntity::class, AttemptEntity::class, RecordingEntity::class, StarStoryEntity::class],
-    version = 3,
+    entities = [ReviewEntity::class, AttemptEntity::class, RecordingEntity::class, StarStoryEntity::class, MockSessionEntity::class],
+    version = 4,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
 )
 abstract class AppDatabase : RoomDatabase() {
     abstract fun reviews(): ReviewDao
     abstract fun attempts(): AttemptDao
     abstract fun recordings(): RecordingDao
     abstract fun stories(): StarStoryDao
+    abstract fun mocks(): MockDao
 
     companion object {
         fun create(context: Context): AppDatabase =

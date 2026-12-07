@@ -226,6 +226,35 @@ class AppSmokeTest {
     }
 
     @Test
+    fun mockInterviewRunsToReport() {
+        waitFor("Start daily session")
+        rule.onNodeWithText("Mock interview (~60 min)").performClick()
+        rule.waitUntilAtLeastOneExists(hasTestTag("round_banner"), 10_000)
+        shot("70_mock_round")
+        for (i in 0 until 12) {
+            if (rule.onAllNodesExists("Interview report")) break
+            if (rule.onAllNodesExists("Show answer")) {
+                rule.onNodeWithText("Show answer").performClick()
+            } else {
+                rule.tapFirstOption()
+                rule.onNodeWithText("Check").performClick()
+            }
+            rule.waitForIdle()
+            if (rule.onAllNodes(hasText("Next")).fetchSemanticsNodes().isNotEmpty()) {
+                rule.onNodeWithText("Next").performClick()
+            } else {
+                rule.onNodeWithText("Good").performClick()
+            }
+            rule.waitUntil(10_000) { rule.onAllNodesExists("${i + 2} / ") || rule.onAllNodesExists("Interview report") }
+        }
+        waitFor("Interview report")
+        shot("71_mock_report")
+        rule.onNodeWithText("Back").performClick()
+        rule.onNodeWithText("Progress").performClick()
+        waitFor("Mock interviews")
+    }
+
+    @Test
     fun englishTabAndStudio() {
         waitFor("Start daily session")
         rule.onAllNodes(hasText("Speak")).onFirst().performClick()

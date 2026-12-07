@@ -61,7 +61,7 @@ import kotlinx.serialization.Serializable
 @Serializable data class StudioRoute(val questionId: String)
 @Serializable data class StoryRoute(val id: Long = 0)
 @Serializable object SettingsRoute
-@Serializable data class SessionRoute(val topicId: String? = null)
+@Serializable data class SessionRoute(val topicId: String? = null, val mock: Boolean = false)
 
 private data class Tab(val route: Any, val label: Int, val icon: ImageVector)
 
@@ -125,12 +125,20 @@ private fun TrainerNavHost(container: AppContainer) {
             modifier = if (inSession) Modifier else Modifier.padding(padding),
         ) {
             composable<HomeRoute> {
-                HomeScreen(overview, contentRu = lang == ContentLang.RU, onStartDaily = { nav.navigate(SessionRoute()) })
+                HomeScreen(
+                    overview,
+                    contentRu = lang == ContentLang.RU,
+                    onStartDaily = { nav.navigate(SessionRoute()) },
+                    onStartMock = { nav.navigate(SessionRoute(mock = true)) },
+                )
             }
             composable<TopicsRoute> {
                 TopicsScreen(overview, lang, onPractice = { nav.navigate(SessionRoute(it)) })
             }
-            composable<ProgressRoute> { ProgressScreen(overview, lang) }
+            composable<ProgressRoute> {
+                val mocks by container.database.mocks().observeAll().collectAsStateWithLifecycle(emptyList())
+                ProgressScreen(overview, lang, mocks)
+            }
             composable<EnglishRoute> {
                 val vm: EnglishViewModel = viewModel(factory = viewModelFactory { initializer { EnglishViewModel(container) } })
                 EnglishScreen(
@@ -165,11 +173,15 @@ private fun TrainerNavHost(container: AppContainer) {
             composable<SessionRoute> { entry ->
                 val route = entry.toRoute<SessionRoute>()
                 val vm: SessionViewModel = viewModel(
-                    factory = viewModelFactory { initializer { SessionViewModel(container, route.topicId) } },
+                    factory = viewModelFactory { initializer { SessionViewModel(container, route.topicId, route.mock) } },
                 )
-                val title = route.topicId
-                    ?.let { id -> overview.topics.firstOrNull { it.topic.id == id }?.topic?.title?.get(lang) }
-                    ?: stringResource(R.string.session_title_daily)
+                val title = if (route.mock) {
+                    stringResource(R.string.mock_title)
+                } else {
+                    route.topicId
+                        ?.let { id -> overview.topics.firstOrNull { it.topic.id == id }?.topic?.title?.get(lang) }
+                        ?: stringResource(R.string.session_title_daily)
+                }
                 SessionScreen(vm, title, onClose = { nav.popBackStack() })
             }
         }

@@ -52,6 +52,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.phptrainer.app.R
 import com.phptrainer.app.data.content.ContentLang
+import com.phptrainer.app.data.MockReport
+import com.phptrainer.app.data.RoundKind
 import com.phptrainer.app.data.content.KeyPoint
 import com.phptrainer.app.data.content.QuestionType
 import com.phptrainer.app.data.content.Severity
@@ -102,9 +104,91 @@ fun SessionScreen(viewModel: SessionViewModel, title: String, onClose: () -> Uni
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
                 state.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                state.finished && state.report != null -> MockReportView(state.report!!, onClose)
                 state.finished -> Finished(state, onClose)
                 state.card != null -> CardContent(state, viewModel)
             }
+        }
+    }
+}
+
+@Composable
+private fun RoundBanner(mock: MockUi) {
+    Surface(
+        color = if (mock.overTime) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer,
+        modifier = Modifier.fillMaxWidth().testTag("round_banner"),
+    ) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                stringResource(R.string.mock_round, mock.roundIndex + 1, mock.roundCount, stringResource(mock.kind.labelRes())),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                clock(mock.elapsedMs) + " / " + clock(mock.kind.limitMs),
+                style = MaterialTheme.typography.labelLarge,
+                fontFamily = FontFamily.Monospace,
+                color = if (mock.overTime) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
+    }
+}
+
+private fun clock(ms: Long): String = "%d:%02d".format(ms / 60_000, ms / 1000 % 60)
+
+fun RoundKind.labelRes(): Int = when (this) {
+    RoundKind.INTRO -> R.string.round_intro
+    RoundKind.TECHNICAL -> R.string.round_technical
+    RoundKind.SYSTEM_DESIGN -> R.string.round_design
+    RoundKind.BEHAVIORAL -> R.string.round_behavioral
+}
+
+@Composable
+fun MockReportView(report: MockReport, onClose: (() -> Unit)?) {
+    val extra = LocalExtraColors.current
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(stringResource(R.string.mock_report_title), style = MaterialTheme.typography.headlineSmall)
+        Text(
+            stringResource(R.string.mock_score, report.score),
+            style = MaterialTheme.typography.displaySmall,
+            fontWeight = FontWeight.Bold,
+            color = if (report.score >= 67) extra.correct else if (report.score >= 40) MaterialTheme.colorScheme.tertiary else extra.wrong,
+        )
+        Text(
+            stringResource(
+                when {
+                    report.score >= 75 -> R.string.mock_verdict_strong
+                    report.score >= 50 -> R.string.mock_verdict_ok
+                    else -> R.string.mock_verdict_weak
+                },
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        report.rounds.forEach { r ->
+            val kind = runCatching { RoundKind.valueOf(r.kind) }.getOrNull() ?: return@forEach
+            Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceVariant, modifier = Modifier.fillMaxWidth()) {
+                Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(kind.labelRes()), fontWeight = FontWeight.SemiBold)
+                        Text(
+                            clock(r.usedMs) + " / " + clock(r.limitMs) + if (r.overTime) " — " + stringResource(R.string.mock_over_time) else "",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = if (r.overTime) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text("${r.score}%", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        if (report.weak.isNotEmpty()) {
+            Text(stringResource(R.string.mock_weak, report.weak.size), style = MaterialTheme.typography.bodyMedium)
+        }
+        if (onClose != null) {
+            Button(onClick = onClose, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.session_back_home)) }
         }
     }
 }
@@ -142,6 +226,7 @@ private fun CardContent(state: SessionUiState, vm: SessionViewModel) {
             progress = { (state.position - 1).toFloat() / state.total.coerceAtLeast(1) },
             modifier = Modifier.fillMaxWidth(),
         )
+        state.mock?.let { RoundBanner(it) }
         Column(
             Modifier.weight(1f).verticalScroll(scroll).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
