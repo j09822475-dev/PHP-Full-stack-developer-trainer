@@ -41,8 +41,39 @@ fun SettingsScreen(
     repository: SettingsRepository,
     onReset: () -> Unit,
     onMessage: (String) -> Unit,
+    backup: com.phptrainer.app.data.BackupRepository? = null,
 ) {
     val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val exported = stringResource(R.string.backup_exported)
+    val imported = stringResource(R.string.backup_imported)
+    val failed = stringResource(R.string.backup_failed)
+    val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri != null && backup != null) scope.launch {
+            val ok = runCatching {
+                val text = backup.export()
+                kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    context.contentResolver.openOutputStream(uri)!!.use { it.write(text.toByteArray()) }
+                }
+            }.isSuccess
+            onMessage(if (ok) exported else failed)
+        }
+    }
+    val importLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null && backup != null) scope.launch {
+            val ok = runCatching {
+                val text = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    context.contentResolver.openInputStream(uri)!!.use { it.readBytes().decodeToString() }
+                }
+                backup.import(text)
+            }.isSuccess
+            onMessage(if (ok) imported else failed)
+        }
+    }
     val settings = overview.settings
     var confirmReset by remember { mutableStateOf(false) }
     val resetDone = stringResource(R.string.settings_reset_done)
@@ -99,6 +130,24 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+
+        if (backup != null) {
+            SectionCard(stringResource(R.string.backup_title)) {
+                Text(
+                    stringResource(R.string.backup_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { exportLauncher.launch("php-interview-coach-backup.json") }, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.backup_export))
+                    }
+                    OutlinedButton(onClick = { importLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }, modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.backup_import))
+                    }
+                }
+            }
         }
 
         OutlinedButton(onClick = { confirmReset = true }, modifier = Modifier.fillMaxWidth()) {

@@ -202,4 +202,11 @@
     <string name="mock_over_time">превышено время</string>
     <string name="mock_weak">Ответов с оценкой «Снова» или «Трудно»: %1$d — они вернутся в ежедневных сессиях.</string>
     <string name="mock_history">Пробные собеседования</string>
+    <string name="backup_title">Резервная копия</string>
+    <string name="backup_hint">Сохраните прогресс, STAR-истории и историю собеседований в файл или восстановите их на новом телефоне. Импорт заменяет текущие данные. Аудиозаписи не входят.</string>
+    <string name="backup_export">Экспорт</string>
+    <string name="backup_import">Импорт</string>
+    <string name="backup_exported">Резервная копия сохранена</string>
+    <string name="backup_imported">Данные восстановлены</string>
+    <string name="backup_failed">Не удалось прочитать или записать файл</string>
 </resources>

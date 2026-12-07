@@ -99,6 +99,9 @@ interface AttemptDao {
     @Query("SELECT * FROM attempts WHERE wordsPerMinute IS NOT NULL ORDER BY answeredAt DESC LIMIT :limit")
     fun observeVoice(limit: Int): Flow<List<AttemptEntity>>
 
+    @Query("SELECT * FROM attempts ORDER BY answeredAt")
+    suspend fun all(): List<AttemptEntity>
+
     @Query("DELETE FROM attempts")
     suspend fun clear()
 }
@@ -129,6 +132,12 @@ interface StarStoryDao {
 
     @Query("DELETE FROM star_stories WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query("SELECT * FROM star_stories")
+    suspend fun all(): List<StarStoryEntity>
+
+    @Query("DELETE FROM star_stories")
+    suspend fun clear()
 }
 
 /** A finished mock interview; [report] is a serialized MockReport. Added in v4. */
@@ -148,6 +157,12 @@ interface MockDao {
 
     @Insert
     suspend fun insert(entity: MockSessionEntity): Long
+
+    @Query("SELECT * FROM mock_sessions")
+    suspend fun all(): List<MockSessionEntity>
+
+    @Query("DELETE FROM mock_sessions")
+    suspend fun clear()
 }
 
 @Dao

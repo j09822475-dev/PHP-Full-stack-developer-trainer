@@ -168,6 +168,7 @@ private fun TrainerNavHost(container: AppContainer) {
                     repository = container.settings,
                     onReset = { overviewVm.resetProgress {} },
                     onMessage = { msg -> scope.launch { snackbar.showSnackbar(msg) } },
+                    backup = container.backup,
                 )
             }
             composable<SessionRoute> { entry ->

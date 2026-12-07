@@ -210,4 +210,11 @@
     <string name="mock_over_time">over time</string>
     <string name="mock_weak">Answers rated Again or Hard: %1$d. They will come back in your daily sessions.</string>
     <string name="mock_history">Mock interviews</string>
+    <string name="backup_title">Backup</string>
+    <string name="backup_hint">Save progress, STAR stories and mock interview history to a file, or restore them on a new phone. Import replaces current data. Audio recordings are not included.</string>
+    <string name="backup_export">Export</string>
+    <string name="backup_import">Import</string>
+    <string name="backup_exported">Backup saved</string>
+    <string name="backup_imported">Backup restored</string>
+    <string name="backup_failed">Could not read or write the backup file</string>
 </resources>

@@ -18,6 +18,7 @@ class AppContainer(context: Context) {
     val progress = ProgressRepository(database)
     val settings = SettingsRepository(app)
     val stories = StoryRepository(database.stories())
+    val backup = com.phptrainer.app.data.BackupRepository(database)
     val tts = Tts(app)
     val dictation = Dictation(app)
     val recorder = Recorder(app)
