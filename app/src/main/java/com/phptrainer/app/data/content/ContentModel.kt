@@ -1,0 +1,97 @@
+package com.phptrainer.app.data.content
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+/** Language of question content (independent of the UI language). */
+enum class ContentLang { EN, RU }
+
+/** Text stored in both languages. Russian falls back to English when missing. */
+@Serializable
+data class LocalizedText(
+    val en: String,
+    val ru: String? = null,
+) {
+    fun get(lang: ContentLang): String = when (lang) {
+        ContentLang.EN -> en
+        ContentLang.RU -> ru ?: en
+    }
+
+    val hasTranslation: Boolean get() = !ru.isNullOrBlank() && ru != en
+}
+
+@Serializable
+enum class Area {
+    @SerialName("tech") TECH,
+    @SerialName("english") ENGLISH,
+    @SerialName("soft") SOFT,
+}
+
+@Serializable
+enum class Level {
+    @SerialName("middle") MIDDLE,
+    @SerialName("senior") SENIOR,
+}
+
+@Serializable
+enum class QuestionType {
+    /** Open question: answer mentally or in writing, then self-assess against key points. */
+    @SerialName("card") CARD,
+    /** Multiple choice (one or several correct options). */
+    @SerialName("quiz") QUIZ,
+    /** Predict what a code snippet prints. */
+    @SerialName("code_output") CODE_OUTPUT,
+    /** Tap the line(s) that contain the bug. */
+    @SerialName("find_bug") FIND_BUG,
+}
+
+@Serializable
+data class Topic(
+    val id: String,
+    val title: LocalizedText,
+    val description: LocalizedText? = null,
+    val area: Area = Area.TECH,
+    val order: Int = 0,
+)
+
+@Serializable
+data class Question(
+    val id: String,
+    val type: QuestionType,
+    val level: Level = Level.SENIOR,
+    val prompt: LocalizedText,
+    /** Reference answer for [QuestionType.CARD]. */
+    val answer: LocalizedText? = null,
+    /** Points a strong answer must mention; used for self-assessment (and later auto-check). */
+    val keyPoints: List<LocalizedText> = emptyList(),
+    val code: String? = null,
+    /** Highlighting language: php, ts, tsx, js, sql, bash, yaml. */
+    val lang: String = "php",
+    val options: List<LocalizedText> = emptyList(),
+    /** Indexes into [options] for quiz / code_output. */
+    val correct: List<Int> = emptyList(),
+    /** 1-based line numbers for find_bug. */
+    val bugLines: List<Int> = emptyList(),
+    val explanation: LocalizedText? = null,
+    val tags: List<String> = emptyList(),
+) {
+    /** Set when the question is loaded; not part of the JSON. */
+    @kotlinx.serialization.Transient
+    var topicId: String = ""
+}
+
+@Serializable
+data class TopicFile(
+    val topic: Topic,
+    val questions: List<Question>,
+)
+
+@Serializable
+data class Tip(
+    val text: LocalizedText,
+)
+
+@Serializable
+data class TipsFile(
+    val tips: List<Tip>,
+)

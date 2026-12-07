@@ -1,0 +1,88 @@
+{
+  "tips": [
+    {
+      "text": {
+        "en": "Answer technical questions in layers: one-sentence definition → how it works → a real example from your project → trade-offs.",
+        "ru": "Отвечайте на технические вопросы слоями: определение в одно предложение → как это работает → пример из вашего проекта → компромиссы."
+      }
+    },
+    {
+      "text": {
+        "en": "Say 'I' when you describe your own work. 'We' hides your contribution.",
+        "ru": "Говорите «I», когда описываете свою работу. «We» скрывает ваш вклад."
+      }
+    },
+    {
+      "text": {
+        "en": "Prepare 6–8 STAR stories: conflict, failure/incident, mentoring, tight deadline, process improvement, technical decision, difficult stakeholder.",
+        "ru": "Подготовьте 6–8 историй по STAR: конфликт, ошибка/инцидент, менторство, жёсткий срок, улучшение процесса, техническое решение, трудный заказчик."
+      }
+    },
+    {
+      "text": {
+        "en": "Before designing anything in a system design round, spend the first minutes clarifying requirements and scale.",
+        "ru": "На system design первые минуты потратьте на уточнение требований и масштаба, прежде чем что-то проектировать."
+      }
+    },
+    {
+      "text": {
+        "en": "Useful filler while thinking: 'That's a good question — let me think about it for a second.' It is better than silence or 'ehm'.",
+        "ru": "Полезная фраза, пока думаете: 'That's a good question — let me think about it for a second.' Это лучше тишины или «эээ»."
+      }
+    },
+    {
+      "text": {
+        "en": "Numbers make answers memorable: '30% fewer failed payments', 'review time from 2 days to 6 hours'.",
+        "ru": "Цифры делают ответ запоминающимся: «на 30% меньше неудачных платежей», «ревью с 2 дней до 6 часов»."
+      }
+    },
+    {
+      "text": {
+        "en": "Typical Russian-speaker mistakes: missing articles (a/the), 'since six years' instead of 'for six years', 'I am agree' instead of 'I agree'.",
+        "ru": "Типичные ошибки русскоязычных: пропуск артиклей (a/the), 'since six years' вместо 'for six years', 'I am agree' вместо 'I agree'."
+      }
+    },
+    {
+      "text": {
+        "en": "In live coding, talk through your plan before typing, write the simple solution first, then improve it and mention tests.",
+        "ru": "На live coding сначала проговорите план, напишите простое решение, затем улучшайте его и упомяните тесты."
+      }
+    },
+    {
+      "text": {
+        "en": "Read the job description again before the interview and map each requirement to one concrete example from your experience.",
+        "ru": "Перед интервью перечитайте вакансию и сопоставьте каждому требованию конкретный пример из своего опыта."
+      }
+    },
+    {
+      "text": {
+        "en": "Senior interviews test judgement: there is rarely one right answer, so always name the trade-offs and say what you would choose and why.",
+        "ru": "Senior-интервью проверяют суждения: правильный ответ редко один, поэтому всегда называйте компромиссы и говорите, что выбрали бы и почему."
+      }
+    },
+    {
+      "text": {
+        "en": "Record yourself answering 'Tell me about yourself' and listen back: check speed, pauses and filler words.",
+        "ru": "Запишите свой ответ на «Tell me about yourself» и прослушайте: обратите внимание на темп, паузы и слова-паразиты."
+      }
+    },
+    {
+      "text": {
+        "en": "For salary questions in Europe, talk about gross annual salary and research the specific country and city first.",
+        "ru": "Говоря о зарплате в Европе, называйте годовую сумму брутто и заранее изучите рынок конкретной страны и города."
+      }
+    },
+    {
+      "text": {
+        "en": "If you made a mistake in an answer, correct yourself calmly: 'Actually, let me correct that — …'. It shows confidence.",
+        "ru": "Если ошиблись в ответе, спокойно поправьтесь: 'Actually, let me correct that — …'. Это показывает уверенность."
+      }
+    },
+    {
+      "text": {
+        "en": "Have 3–5 questions for the interviewer ready. 'How are technical decisions made here?' is always a good one.",
+        "ru": "Держите наготове 3–5 вопросов к интервьюеру. 'How are technical decisions made here?' — всегда хороший вопрос."
+      }
+    }
+  ]
+}

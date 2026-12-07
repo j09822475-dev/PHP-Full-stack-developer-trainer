@@ -1,0 +1,772 @@
+{
+  "topic": {
+    "id": "php",
+    "title": {
+      "en": "PHP Core & Modern PHP",
+      "ru": "Ядро PHP и современный PHP"
+    },
+    "area": "tech",
+    "order": 1,
+    "description": {
+      "en": "PHP 8.x language features, runtime, memory, types",
+      "ru": "Возможности PHP 8.x, рантайм, память, типы"
+    }
+  },
+  "questions": [
+    {
+      "id": "php-001",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Explain what `declare(strict_types=1)` does and what it does NOT affect.",
+        "ru": "Что делает `declare(strict_types=1)` и на что он НЕ влияет?"
+      },
+      "answer": {
+        "en": "It switches scalar type declarations in the current file to strict mode: calls made FROM this file to functions with scalar parameter types must pass exactly the declared type (only int→float widening is allowed), otherwise a TypeError is thrown. It is per-file and applies to the caller, not the callee. It does not affect return types inside other files, internal coercion in arithmetic or comparisons, or calls made from other non-strict files into this one.",
+        "ru": "Включает строгий режим для скалярных типов в текущем файле: вызовы ИЗ этого файла в функции со скалярными типами параметров должны передавать ровно объявленный тип (разрешено только расширение int→float), иначе выбрасывается TypeError. Директива действует на файл и на вызывающую сторону, а не на вызываемую. Она не влияет на вызовы из других нестрогих файлов, на приведение типов в арифметике и сравнениях."
+      },
+      "keyPoints": [
+        {
+          "en": "Per-file directive, must be the first statement",
+          "ru": "Действует на файл, должна быть первой инструкцией"
+        },
+        {
+          "en": "Applies to the calling side",
+          "ru": "Применяется к вызывающей стороне"
+        },
+        {
+          "en": "Only int→float widening allowed; otherwise TypeError",
+          "ru": "Разрешено только int→float, иначе TypeError"
+        },
+        {
+          "en": "Return types in the same file are also checked strictly",
+          "ru": "Возвращаемые типы в этом же файле тоже проверяются строго"
+        }
+      ]
+    },
+    {
+      "id": "php-002",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What changed in PHP 8.4 with property hooks and asymmetric visibility? Give an example of when you would use them.",
+        "ru": "Что появилось в PHP 8.4: property hooks и асимметричная видимость? Когда вы бы их использовали?"
+      },
+      "answer": {
+        "en": "Property hooks let a property define `get` and/or `set` logic inline (`public string $name { set => trim($value); }`), replacing boilerplate getters/setters while keeping property syntax; virtual properties can be computed with only a `get` hook. Asymmetric visibility allows different read and write visibility, e.g. `public private(set) string $id` — readable everywhere, writable only inside the class. Typical uses: value objects and entities that expose state but protect invariants, normalising input on write, and replacing getter methods in DTOs. Interfaces can now declare properties with hooks.",
+        "ru": "Property hooks позволяют описать логику `get` и/или `set` прямо в свойстве (`public string $name { set => trim($value); }`), убирая шаблонные геттеры/сеттеры при сохранении синтаксиса свойства; виртуальные свойства вычисляются только через `get`. Асимметричная видимость задаёт разную видимость на чтение и запись, например `public private(set) string $id` — читается везде, пишется только внутри класса. Применение: value objects и сущности, которые открывают состояние, но защищают инварианты; нормализация при записи; замена геттеров в DTO. Интерфейсы теперь могут объявлять свойства с хуками."
+      },
+      "keyPoints": [
+        {
+          "en": "get/set hooks defined on the property",
+          "ru": "Хуки get/set описываются на самом свойстве"
+        },
+        {
+          "en": "Virtual (computed) properties",
+          "ru": "Виртуальные (вычисляемые) свойства"
+        },
+        {
+          "en": "public private(set) syntax",
+          "ru": "Синтаксис public private(set)"
+        },
+        {
+          "en": "Use case: protect invariants without getters",
+          "ru": "Применение: защита инвариантов без геттеров"
+        }
+      ]
+    },
+    {
+      "id": "php-003",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What is the pipe operator `|>` introduced in PHP 8.5 and what problem does it solve?",
+        "ru": "Что такое оператор pipe `|>` из PHP 8.5 и какую проблему он решает?"
+      },
+      "answer": {
+        "en": "`$value |> callable` passes the left-hand value as the single argument to the callable on the right and returns the result, so chains read left to right: `$slug = $title |> trim(...) |> strtolower(...) |> (fn($s) => str_replace(' ', '-', $s));`. It replaces deeply nested calls or temporary variables. Each callable must accept exactly one required parameter; first-class callable syntax `fn(...)` and arrow functions are typical on the right side.",
+        "ru": "`$value |> callable` передаёт значение слева единственным аргументом в callable справа и возвращает результат, поэтому цепочка читается слева направо: `$slug = $title |> trim(...) |> strtolower(...) |> (fn($s) => str_replace(' ', '-', $s));`. Это заменяет глубоко вложенные вызовы или временные переменные. Каждый callable должен принимать ровно один обязательный параметр; справа обычно first-class callable `fn(...)` или стрелочные функции."
+      },
+      "keyPoints": [
+        {
+          "en": "Left value becomes the only argument of the right callable",
+          "ru": "Значение слева — единственный аргумент callable справа"
+        },
+        {
+          "en": "Reads left-to-right instead of nested calls",
+          "ru": "Читается слева направо вместо вложенных вызовов"
+        },
+        {
+          "en": "Callable must take one required parameter",
+          "ru": "Callable должен принимать один обязательный параметр"
+        },
+        {
+          "en": "Works with first-class callables and arrow functions",
+          "ru": "Работает с first-class callable и стрелочными функциями"
+        }
+      ]
+    },
+    {
+      "id": "php-004",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Walk me through the lifecycle of a PHP request under PHP-FPM. Where does OPcache fit in?",
+        "ru": "Опишите жизненный цикл запроса в PHP под PHP-FPM. Где здесь OPcache?"
+      },
+      "answer": {
+        "en": "The web server (nginx) forwards the request over FastCGI to a PHP-FPM pool; a free worker process takes it. PHP starts the request (RINIT), compiles the scripts to opcodes — or takes them from OPcache in shared memory, skipping parsing/compilation — executes them, sends the response and then tears down all request state (shared-nothing). The worker process itself stays alive for the next request. Pool settings (pm=dynamic/static/ondemand, pm.max_children) control concurrency. OPcache stores compiled opcodes and with preloading can keep classes linked in memory across requests; JIT can compile hot opcodes to machine code, which mostly helps CPU-bound work, not typical I/O-bound web apps.",
+        "ru": "Веб-сервер (nginx) передаёт запрос по FastCGI в пул PHP-FPM; его берёт свободный воркер. PHP инициализирует запрос (RINIT), компилирует скрипты в опкоды — или берёт их из OPcache в общей памяти, пропуская парсинг и компиляцию, — выполняет, отдаёт ответ и уничтожает всё состояние запроса (shared-nothing). Сам процесс-воркер живёт дальше. Настройки пула (pm=dynamic/static/ondemand, pm.max_children) определяют параллелизм. OPcache хранит скомпилированные опкоды, а preloading держит классы в памяти между запросами; JIT компилирует горячие опкоды в машинный код, что помогает в CPU-задачах, а не в типичных I/O-нагруженных веб-приложениях."
+      },
+      "keyPoints": [
+        {
+          "en": "nginx → FastCGI → FPM worker",
+          "ru": "nginx → FastCGI → воркер FPM"
+        },
+        {
+          "en": "Shared-nothing: state is destroyed after each request",
+          "ru": "Shared-nothing: состояние уничтожается после запроса"
+        },
+        {
+          "en": "OPcache skips parsing/compilation",
+          "ru": "OPcache пропускает парсинг и компиляцию"
+        },
+        {
+          "en": "pm.max_children limits concurrency",
+          "ru": "pm.max_children ограничивает параллелизм"
+        },
+        {
+          "en": "JIT helps CPU-bound code more than I/O-bound",
+          "ru": "JIT помогает CPU-задачам больше, чем I/O"
+        }
+      ]
+    },
+    {
+      "id": "php-005",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Interface vs abstract class vs trait — when would you choose each?",
+        "ru": "Интерфейс, абстрактный класс или трейт — когда что выбирать?"
+      },
+      "answer": {
+        "en": "An interface is a contract with no state: use it for boundaries and polymorphism (a class can implement many; PHP 8.4 interfaces can also declare properties). An abstract class shares state and partial implementation in an \"is-a\" hierarchy, a class can extend only one. A trait is compiler-assisted copy-paste of methods/properties for horizontal reuse; it has no type of its own, so you cannot type-hint against it. Prefer interfaces + composition; use abstract classes for template-method style base classes; use traits sparingly for small cross-cutting helpers.",
+        "ru": "Интерфейс — контракт без состояния: для границ модулей и полиморфизма (класс может реализовать много интерфейсов; с PHP 8.4 интерфейс может объявлять свойства). Абстрактный класс разделяет состояние и частичную реализацию в иерархии «является», наследовать можно только один. Трейт — копирование методов и свойств на уровне компилятора для горизонтального переиспользования; у него нет собственного типа, на него нельзя сделать type-hint. Предпочитайте интерфейсы и композицию; абстрактные классы — для шаблонного метода; трейты — умеренно, для мелких сквозных помощников."
+      },
+      "keyPoints": [
+        {
+          "en": "Interface: contract, multiple implementation",
+          "ru": "Интерфейс: контракт, множественная реализация"
+        },
+        {
+          "en": "Abstract class: shared state, single inheritance",
+          "ru": "Абстрактный класс: общее состояние, одиночное наследование"
+        },
+        {
+          "en": "Trait: horizontal reuse, not a type",
+          "ru": "Трейт: горизонтальное переиспользование, не тип"
+        },
+        {
+          "en": "Prefer composition over inheritance",
+          "ru": "Композиция предпочтительнее наследования"
+        }
+      ]
+    },
+    {
+      "id": "php-006",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "How do PHP 8.1 enums work? When would you use a backed enum, and how do you add behaviour to an enum?",
+        "ru": "Как устроены enum в PHP 8.1? Когда нужен backed enum и как добавить enum поведение?"
+      },
+      "answer": {
+        "en": "Enums are a closed set of singleton cases of a dedicated type, so you can type-hint `Status $status` instead of passing strings. Pure enums have no scalar value; backed enums (`enum Status: string`) map each case to an int or string, with `from()` (throws ValueError) and `tryFrom()` (returns null) for converting input — ideal for DB columns and API payloads. Enums can have methods, static methods, constants and implement interfaces, e.g. `label()` or `canTransitionTo()`. `cases()` lists all cases. They cannot hold state or be instantiated with new. Laravel can cast attributes directly to enums.",
+        "ru": "Enum — закрытый набор кейсов-синглтонов собственного типа, поэтому можно писать type-hint `Status $status` вместо строк. Pure enum не имеет скалярного значения; backed enum (`enum Status: string`) сопоставляет кейсу int или string и даёт `from()` (бросает ValueError) и `tryFrom()` (возвращает null) для разбора входных данных — удобно для колонок БД и API. В enum можно объявлять методы, статические методы, константы и реализовывать интерфейсы, например `label()` или `canTransitionTo()`. `cases()` возвращает все кейсы. Хранить состояние и создавать через new нельзя. Laravel умеет кастовать атрибуты в enum."
+      },
+      "keyPoints": [
+        {
+          "en": "Type-safe closed set instead of strings/constants",
+          "ru": "Типобезопасный закрытый набор вместо строк/констант"
+        },
+        {
+          "en": "Backed enums: from() vs tryFrom()",
+          "ru": "Backed enum: from() и tryFrom()"
+        },
+        {
+          "en": "Methods and interfaces on enums",
+          "ru": "Методы и интерфейсы у enum"
+        },
+        {
+          "en": "No state, no new",
+          "ru": "Нет состояния, нельзя new"
+        }
+      ]
+    },
+    {
+      "id": "php-007",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "What are generators in PHP and when do they help? What is `yield from`?",
+        "ru": "Что такое генераторы в PHP и когда они полезны? Что делает `yield from`?"
+      },
+      "answer": {
+        "en": "A function containing `yield` returns a Generator — an iterator whose body runs lazily, pausing at each yield. Memory stays constant because values are produced one at a time, which is ideal for streaming large files, DB cursors (Laravel's `cursor()`/`lazy()`), or infinite sequences. Generators can yield keys, receive values via `send()`, and `return` a final value available through `getReturn()`. `yield from` delegates to another generator, array or Traversable. A generator can only be iterated once.",
+        "ru": "Функция с `yield` возвращает Generator — итератор, тело которого выполняется лениво и приостанавливается на каждом yield. Память остаётся постоянной, потому что значения выдаются по одному: идеально для потоковой обработки больших файлов, курсоров БД (`cursor()`/`lazy()` в Laravel) или бесконечных последовательностей. Генераторы могут отдавать ключи, принимать значения через `send()` и возвращать итоговое значение через `getReturn()`. `yield from` делегирует другому генератору, массиву или Traversable. Генератор можно пройти только один раз."
+      },
+      "keyPoints": [
+        {
+          "en": "Lazy execution, constant memory",
+          "ru": "Ленивое выполнение, постоянная память"
+        },
+        {
+          "en": "Use cases: big files, DB cursors",
+          "ru": "Применение: большие файлы, курсоры БД"
+        },
+        {
+          "en": "send() and getReturn()",
+          "ru": "send() и getReturn()"
+        },
+        {
+          "en": "yield from delegates; iterate once only",
+          "ru": "yield from делегирует; проход только один раз"
+        }
+      ]
+    },
+    {
+      "id": "php-008",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How does PHP manage memory? Explain reference counting, the cycle collector and a typical leak in long-running processes.",
+        "ru": "Как PHP управляет памятью? Объясните подсчёт ссылок, сборщик циклов и типичную утечку в долгоживущих процессах."
+      },
+      "answer": {
+        "en": "Each zval value has a reference count; when it drops to zero the memory is freed immediately. Circular references (A→B→A) never reach zero, so a cycle collector (gc) periodically scans possible roots and frees unreachable cycles. In classic FPM everything is freed at request end, so leaks rarely matter. In long-running processes — queue workers, Octane/RoadRunner/Swoole, daemons — memory grows from static caches, singletons that accumulate data, event listeners added per job, unbounded arrays, or Eloquent query logs. Mitigations: avoid static state, reset services between requests/jobs, use `--max-jobs`/`--max-time`/memory limits so workers restart, and WeakMap for caches keyed by objects.",
+        "ru": "У каждого значения (zval) есть счётчик ссылок; когда он падает до нуля, память освобождается сразу. Циклические ссылки (A→B→A) до нуля не доходят, поэтому сборщик циклов (gc) периодически проверяет возможные корни и освобождает недостижимые циклы. В классическом FPM всё освобождается в конце запроса, и утечки редко важны. В долгоживущих процессах — воркеры очередей, Octane/RoadRunner/Swoole, демоны — память растёт из-за статических кешей, синглтонов, копящих данные, слушателей событий, добавляемых на каждую задачу, неограниченных массивов, query log Eloquent. Решения: избегать статического состояния, сбрасывать сервисы между запросами, использовать `--max-jobs`/`--max-time`/лимиты памяти для перезапуска воркеров, WeakMap для кешей по объектам."
+      },
+      "keyPoints": [
+        {
+          "en": "Refcount frees immediately at zero",
+          "ru": "Refcount освобождает память сразу при нуле"
+        },
+        {
+          "en": "Cycle collector handles circular references",
+          "ru": "Сборщик циклов обрабатывает циклические ссылки"
+        },
+        {
+          "en": "Leaks matter in workers/Octane, not plain FPM",
+          "ru": "Утечки важны в воркерах/Octane, а не в обычном FPM"
+        },
+        {
+          "en": "Mitigation: no static state, restart workers, WeakMap",
+          "ru": "Решения: без статического состояния, перезапуск воркеров, WeakMap"
+        }
+      ]
+    },
+    {
+      "id": "php-009",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What are Fibers (PHP 8.1) and how do they relate to async libraries like ReactPHP or AMPHP?",
+        "ru": "Что такое Fibers (PHP 8.1) и как они связаны с асинхронными библиотеками вроде ReactPHP или AMPHP?"
+      },
+      "answer": {
+        "en": "A Fiber is a full-stack, interruptible function: code inside can call `Fiber::suspend()` from any depth and later be resumed with `$fiber->resume()`. Fibers are cooperative — they do not run in parallel and do not make I/O non-blocking on their own. Their value is for library authors: an event loop (Revolt, used by AMPHP and ReactPHP 3) can suspend a fiber while waiting for non-blocking I/O, so application code looks synchronous without promises/callback chains. Application developers rarely use Fiber directly.",
+        "ru": "Fiber — прерываемая функция с собственным стеком: код внутри может вызвать `Fiber::suspend()` на любой глубине и позже быть продолжен через `$fiber->resume()`. Fibers кооперативны — они не выполняются параллельно и сами по себе не делают I/O неблокирующим. Их ценность для авторов библиотек: event loop (Revolt, используемый AMPHP и ReactPHP 3) приостанавливает fiber на время ожидания неблокирующего I/O, и прикладной код выглядит синхронным без промисов и цепочек колбэков. Прикладные разработчики редко используют Fiber напрямую."
+      },
+      "keyPoints": [
+        {
+          "en": "Suspend/resume from any call depth",
+          "ru": "Suspend/resume с любой глубины стека"
+        },
+        {
+          "en": "Cooperative, not parallel",
+          "ru": "Кооперативные, не параллельные"
+        },
+        {
+          "en": "Event loop + non-blocking I/O make it async",
+          "ru": "Асинхронность дают event loop и неблокирующий I/O"
+        },
+        {
+          "en": "Mainly a tool for library authors",
+          "ru": "В основном инструмент авторов библиотек"
+        }
+      ]
+    },
+    {
+      "id": "php-010",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "Which PSRs do you use day to day and why do they matter?",
+        "ru": "Какими PSR вы пользуетесь каждый день и зачем они нужны?"
+      },
+      "answer": {
+        "en": "PSR-4 autoloading (namespace → directory mapping used by Composer), PSR-12/PER Coding Style (enforced by PHP-CS-Fixer/Pint), PSR-3 LoggerInterface (Monolog), PSR-7 HTTP messages and PSR-17 factories, PSR-15 middleware/request handlers, PSR-11 container interface, PSR-6/PSR-16 caching, PSR-18 HTTP client, PSR-14 event dispatcher, PSR-20 clock. They let libraries interoperate: you can swap an HTTP client or logger implementation without touching business code, and write framework-agnostic packages.",
+        "ru": "PSR-4 автозагрузка (соответствие namespace → директория, используется Composer), PSR-12/PER Coding Style (через PHP-CS-Fixer/Pint), PSR-3 LoggerInterface (Monolog), PSR-7 HTTP-сообщения и фабрики PSR-17, PSR-15 middleware и обработчики запросов, PSR-11 интерфейс контейнера, PSR-6/PSR-16 кеширование, PSR-18 HTTP-клиент, PSR-14 диспетчер событий, PSR-20 часы. Они обеспечивают совместимость библиотек: можно заменить HTTP-клиент или логгер без изменения бизнес-кода и писать пакеты, не зависящие от фреймворка."
+      },
+      "keyPoints": [
+        {
+          "en": "PSR-4 autoloading",
+          "ru": "PSR-4 автозагрузка"
+        },
+        {
+          "en": "PSR-12/PER coding style",
+          "ru": "PSR-12/PER стиль кода"
+        },
+        {
+          "en": "PSR-7/15/17/18 HTTP stack",
+          "ru": "HTTP-стек PSR-7/15/17/18"
+        },
+        {
+          "en": "PSR-3, PSR-11, PSR-14 interoperability",
+          "ru": "Совместимость через PSR-3, PSR-11, PSR-14"
+        }
+      ]
+    },
+    {
+      "id": "php-011",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "What is the difference between `==` and `===` in PHP 8, and what changed about string-to-number comparison in PHP 8.0?",
+        "ru": "В чём разница между `==` и `===` в PHP 8 и что изменилось в сравнении строк с числами в PHP 8.0?"
+      },
+      "answer": {
+        "en": "`===` compares type and value without coercion; `==` performs type juggling. Since PHP 8.0, comparing a number with a non-numeric string compares them as strings (the number is cast to string), so `0 == 'foo'` is now false (it was true in PHP 7). Numeric strings are still compared numerically: `'1e3' == '1000'` is true. Best practice: use `===`, strict types, and `match` (which uses strict comparison) instead of `switch`.",
+        "ru": "`===` сравнивает тип и значение без приведения; `==` выполняет приведение типов. Начиная с PHP 8.0 сравнение числа с нечисловой строкой выполняется как сравнение строк (число приводится к строке), поэтому `0 == 'foo'` теперь false (в PHP 7 было true). Числовые строки по-прежнему сравниваются как числа: `'1e3' == '1000'` — true. Лучшая практика: `===`, strict_types и `match` (он сравнивает строго) вместо `switch`."
+      },
+      "keyPoints": [
+        {
+          "en": "=== compares type and value",
+          "ru": "=== сравнивает тип и значение"
+        },
+        {
+          "en": "PHP 8: number vs non-numeric string compared as strings",
+          "ru": "PHP 8: число и нечисловая строка сравниваются как строки"
+        },
+        {
+          "en": "Numeric strings still compared numerically",
+          "ru": "Числовые строки по-прежнему сравниваются как числа"
+        },
+        {
+          "en": "match uses strict comparison",
+          "ru": "match сравнивает строго"
+        }
+      ]
+    },
+    {
+      "id": "php-012",
+      "type": "code_output",
+      "level": "senior",
+      "prompt": {
+        "en": "What does this code print?",
+        "ru": "Что выведет этот код?"
+      },
+      "code": "<?php\nvar_dump(0 == 'foo');\nvar_dump('1e3' == '1000');",
+      "lang": "php",
+      "options": [
+        {
+          "en": "bool(false)\nbool(true)"
+        },
+        {
+          "en": "bool(true)\nbool(true)"
+        },
+        {
+          "en": "bool(false)\nbool(false)"
+        },
+        {
+          "en": "bool(true)\nbool(false)"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Since PHP 8.0 `0 == 'foo'` compares as strings ('0' vs 'foo') → false. Both '1e3' and '1000' are numeric strings, so they are compared as numbers: 1000 == 1000 → true.",
+        "ru": "С PHP 8.0 `0 == 'foo'` сравнивается как строки ('0' и 'foo') → false. '1e3' и '1000' — числовые строки, сравниваются как числа: 1000 == 1000 → true."
+      }
+    },
+    {
+      "id": "php-013",
+      "type": "code_output",
+      "level": "senior",
+      "prompt": {
+        "en": "What does this code print?",
+        "ru": "Что выведет этот код?"
+      },
+      "code": "<?php\n$a = [1, 2, 3];\nforeach ($a as &$v) {}\nforeach ($a as $v) {}\necho implode(',', $a);",
+      "lang": "php",
+      "options": [
+        {
+          "en": "1,2,3"
+        },
+        {
+          "en": "1,2,2"
+        },
+        {
+          "en": "3,3,3"
+        },
+        {
+          "en": "1,2,1"
+        }
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": "After the first loop `$v` is still a reference to `$a[2]`. The second loop assigns each element to `$v`, i.e. writes into `$a[2]`: 1, then 2, then 2 (its own current value). Always `unset($v)` after a by-reference foreach.",
+        "ru": "После первого цикла `$v` остаётся ссылкой на `$a[2]`. Второй цикл присваивает каждый элемент в `$v`, то есть записывает в `$a[2]`: 1, затем 2, затем 2 (своё текущее значение). Всегда делайте `unset($v)` после foreach по ссылке."
+      }
+    },
+    {
+      "id": "php-014",
+      "type": "code_output",
+      "level": "senior",
+      "prompt": {
+        "en": "What does this code print?",
+        "ru": "Что выведет этот код?"
+      },
+      "code": "<?php\n$x = null;\necho $x?->foo?->bar ?? 'default';",
+      "lang": "php",
+      "options": [
+        {
+          "en": "default"
+        },
+        {
+          "en": "Warning + empty string"
+        },
+        {
+          "en": "Fatal error"
+        },
+        {
+          "en": "null"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "The nullsafe operator `?->` short-circuits the whole chain when `$x` is null, giving null, and `??` then returns 'default'. No warning is raised.",
+        "ru": "Nullsafe-оператор `?->` прерывает всю цепочку, если `$x` равен null, результат — null, и `??` возвращает 'default'. Предупреждения не будет."
+      }
+    },
+    {
+      "id": "php-015",
+      "type": "code_output",
+      "level": "senior",
+      "prompt": {
+        "en": "What does this code print?",
+        "ru": "Что выведет этот код?"
+      },
+      "code": "<?php\n$result = match(true) {\n    5 > 10 => 'big',\n    5 > 3 => 'medium',\n    default => 'small',\n};\necho $result;",
+      "lang": "php",
+      "options": [
+        {
+          "en": "medium"
+        },
+        {
+          "en": "big"
+        },
+        {
+          "en": "small"
+        },
+        {
+          "en": "UnhandledMatchError"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "`match(true)` returns the first arm whose condition is identical (===) to true. `5 > 10` is false, `5 > 3` is true → 'medium'.",
+        "ru": "`match(true)` возвращает первую ветку, условие которой строго (===) равно true. `5 > 10` — false, `5 > 3` — true → 'medium'."
+      }
+    },
+    {
+      "id": "php-016",
+      "type": "code_output",
+      "level": "senior",
+      "prompt": {
+        "en": "What does this code print?",
+        "ru": "Что выведет этот код?"
+      },
+      "code": "<?php\nfunction gen() {\n    $x = yield 1;\n    echo \"got $x\\n\";\n    yield 2;\n}\n$g = gen();\necho $g->current(), \"\\n\";\necho $g->send('A'), \"\\n\";",
+      "lang": "php",
+      "options": [
+        {
+          "en": "1\ngot A\n2"
+        },
+        {
+          "en": "1\n2\ngot A"
+        },
+        {
+          "en": "got A\n1\n2"
+        },
+        {
+          "en": "1\ngot \n2"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "`current()` runs the generator to the first yield → 1. `send('A')` resumes it, making the yield expression evaluate to 'A', prints 'got A', runs to the next yield and returns 2.",
+        "ru": "`current()` выполняет генератор до первого yield → 1. `send('A')` продолжает выполнение, выражение yield становится 'A', печатается 'got A', затем выполнение доходит до следующего yield и возвращает 2."
+      }
+    },
+    {
+      "id": "php-017",
+      "type": "code_output",
+      "level": "senior",
+      "prompt": {
+        "en": "What does this code print?",
+        "ru": "Что выведет этот код?"
+      },
+      "code": "<?php\nclass A {\n    public static function create(): static { return new static(); }\n}\nclass B extends A {}\necho get_class(B::create());",
+      "lang": "php",
+      "options": [
+        {
+          "en": "B"
+        },
+        {
+          "en": "A"
+        },
+        {
+          "en": "static"
+        },
+        {
+          "en": "Fatal error"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "`new static` uses late static binding: it refers to the class the method was called on (B), not where it is defined. `new self` would create A.",
+        "ru": "`new static` использует позднее статическое связывание: это класс, у которого вызвали метод (B), а не тот, где он объявлен. `new self` создал бы A."
+      }
+    },
+    {
+      "id": "php-018",
+      "type": "code_output",
+      "level": "senior",
+      "prompt": {
+        "en": "What does this code print?",
+        "ru": "Что выведет этот код?"
+      },
+      "code": "<?php\n$arr = ['b' => 1, 'a' => 2];\n$copy = $arr;\n$copy['c'] = 3;\necho count($arr), count($copy);",
+      "lang": "php",
+      "options": [
+        {
+          "en": "23"
+        },
+        {
+          "en": "33"
+        },
+        {
+          "en": "22"
+        },
+        {
+          "en": "32"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Arrays are value types with copy-on-write: modifying `$copy` makes a separate copy, so `$arr` still has 2 elements and `$copy` has 3.",
+        "ru": "Массивы — значимые типы с copy-on-write: изменение `$copy` создаёт отдельную копию, поэтому в `$arr` 2 элемента, а в `$copy` — 3."
+      }
+    },
+    {
+      "id": "php-019",
+      "type": "code_output",
+      "level": "senior",
+      "prompt": {
+        "en": "What does this code print?",
+        "ru": "Что выведет этот код?"
+      },
+      "code": "<?php\n$o1 = new stdClass();\n$o1->v = 1;\n$o2 = $o1;\n$o2->v = 2;\n$o3 = clone $o1;\n$o3->v = 3;\necho $o1->v, $o2->v, $o3->v;",
+      "lang": "php",
+      "options": [
+        {
+          "en": "223"
+        },
+        {
+          "en": "123"
+        },
+        {
+          "en": "233"
+        },
+        {
+          "en": "222"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Objects are handled by handle: `$o2 = $o1` points to the same object, so setting v=2 changes both. `clone` creates a new (shallow) copy, so `$o3` is independent.",
+        "ru": "Объекты передаются по дескриптору: `$o2 = $o1` указывает на тот же объект, поэтому v=2 меняется у обоих. `clone` создаёт новую (поверхностную) копию, `$o3` независим."
+      }
+    },
+    {
+      "id": "php-020",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "This value object should be immutable. Find the line that breaks immutability.",
+        "ru": "Этот value object должен быть неизменяемым. Найдите строку, которая нарушает неизменяемость."
+      },
+      "code": "<?php\nfinal class Money\n{\n    public function __construct(\n        public readonly int $amount,\n        public readonly string $currency,\n        public array $meta = [],\n    ) {}\n\n    public function add(Money $other): self\n    {\n        return new self($this->amount + $other->amount, $this->currency);\n    }\n}",
+      "lang": "php",
+      "bugLines": [
+        7
+      ],
+      "explanation": {
+        "en": "`public array $meta` is mutable from outside. Make it `readonly` (or declare the whole class `final readonly class Money`). Also `add()` should check that currencies match.",
+        "ru": "`public array $meta` можно изменить снаружи. Сделайте его `readonly` (или объявите весь класс `final readonly class Money`). Также `add()` должен проверять совпадение валют."
+      }
+    },
+    {
+      "id": "php-021",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "A user-supplied sort column is used in a query. Which line is vulnerable?",
+        "ru": "Колонка сортировки приходит от пользователя. Какая строка уязвима?"
+      },
+      "code": "<?php\n$sort = $_GET['sort'] ?? 'created_at';\n$stmt = $pdo->prepare(\n    \"SELECT id, title FROM posts WHERE user_id = :uid ORDER BY $sort\"\n);\n$stmt->execute(['uid' => $userId]);\nreturn $stmt->fetchAll();",
+      "lang": "php",
+      "bugLines": [
+        4
+      ],
+      "explanation": {
+        "en": "Identifiers (column names, ORDER BY) cannot be bound as parameters, so interpolating `$sort` allows SQL injection. Validate against an allow-list: `in_array($sort, ['created_at', 'title'], true)`.",
+        "ru": "Идентификаторы (имена колонок, ORDER BY) нельзя передать как параметры, поэтому подстановка `$sort` даёт SQL-инъекцию. Проверяйте по белому списку: `in_array($sort, ['created_at', 'title'], true)`."
+      }
+    },
+    {
+      "id": "php-022",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "Find the bug in this password check.",
+        "ru": "Найдите ошибку в проверке пароля."
+      },
+      "code": "<?php\nfunction login(string $email, string $password): bool\n{\n    $user = findUserByEmail($email);\n    if ($user === null) {\n        return false;\n    }\n    return $user->password_hash == md5($password);\n}",
+      "lang": "php",
+      "bugLines": [
+        8
+      ],
+      "explanation": {
+        "en": "MD5 is not a password hash (fast, unsalted) and `==` with hex strings like '0e…' can even compare as numbers. Use `password_hash()` / `password_verify()` (bcrypt/Argon2), which also handle salts and timing-safe comparison.",
+        "ru": "MD5 не подходит для паролей (быстрый, без соли), а `==` со строками вида '0e…' может сравнивать их как числа. Используйте `password_hash()` / `password_verify()` (bcrypt/Argon2) — они учитывают соль и сравнивают за постоянное время."
+      }
+    },
+    {
+      "id": "php-023",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Which statements about `readonly` properties are true? (PHP 8.1+)",
+        "ru": "Какие утверждения о `readonly`-свойствах верны? (PHP 8.1+)"
+      },
+      "options": [
+        {
+          "en": "They can be initialised only once, from inside the declaring class scope",
+          "ru": "Инициализируются только один раз и только изнутри области объявляющего класса"
+        },
+        {
+          "en": "They must have a type declaration",
+          "ru": "Они обязаны иметь объявление типа"
+        },
+        {
+          "en": "They make nested objects deeply immutable",
+          "ru": "Они делают вложенные объекты глубоко неизменяемыми"
+        },
+        {
+          "en": "They can have a default value in the declaration",
+          "ru": "У них может быть значение по умолчанию в объявлении"
+        }
+      ],
+      "correct": [
+        0,
+        1
+      ],
+      "explanation": {
+        "en": "readonly properties must be typed and can be written once from the class scope (PHP 8.4 relaxes scope with `protected(set)`/`public(set)` asymmetric visibility). They cannot have default values. They are shallow: an object stored in one can still be mutated.",
+        "ru": "readonly-свойства обязаны быть типизированы и записываются один раз из области класса (в PHP 8.4 это расширяется асимметричной видимостью `protected(set)`/`public(set)`). Значение по умолчанию задать нельзя. Неизменяемость поверхностная: объект внутри свойства всё ещё можно изменить."
+      }
+    },
+    {
+      "id": "php-024",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "You need to process a 5 GB CSV file in PHP. Which approach is best?",
+        "ru": "Нужно обработать CSV-файл на 5 ГБ в PHP. Какой подход лучший?"
+      },
+      "options": [
+        {
+          "en": "file_get_contents() and explode by lines",
+          "ru": "file_get_contents() и explode по строкам"
+        },
+        {
+          "en": "SplFileObject/fgetcsv in a generator, processing and flushing in batches",
+          "ru": "SplFileObject/fgetcsv в генераторе с обработкой и записью пачками"
+        },
+        {
+          "en": "Increase memory_limit to 8G",
+          "ru": "Увеличить memory_limit до 8G"
+        },
+        {
+          "en": "file() to read lines into an array",
+          "ru": "file(), чтобы прочитать строки в массив"
+        }
+      ],
+      "correct": [
+        1
+      ],
+      "explanation": {
+        "en": "Streaming line by line with a generator keeps memory constant; batching DB writes (e.g. 1000 rows per insert, inside transactions) keeps it fast. Loading the whole file into memory does not scale.",
+        "ru": "Потоковое чтение построчно через генератор держит память постоянной; запись в БД пачками (например, по 1000 строк в транзакции) — быстрой. Загрузка всего файла в память не масштабируется."
+      }
+    },
+    {
+      "id": "php-025",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "How does Composer resolve and lock dependencies? What is the difference between `composer install` and `composer update`, and what goes into version control?",
+        "ru": "Как Composer разрешает и фиксирует зависимости? Чем отличаются `composer install` и `composer update` и что хранить в Git?"
+      },
+      "answer": {
+        "en": "`composer.json` declares version constraints (`^12.0`, `~2.3`); `composer update` resolves the newest set satisfying all constraints and writes exact versions and hashes to `composer.lock`. `composer install` installs exactly what is in the lock file (fast, reproducible) — use it in CI and production, typically with `--no-dev --optimize-autoloader` (classmap). Commit both composer.json and composer.lock for applications; libraries usually don't rely on their lock file. Update deliberately (`composer update vendor/package`), review the diff, and run `composer audit` for known vulnerabilities.",
+        "ru": "`composer.json` задаёт ограничения версий (`^12.0`, `~2.3`); `composer update` подбирает самые новые версии, удовлетворяющие всем ограничениям, и записывает точные версии и хеши в `composer.lock`. `composer install` ставит ровно то, что в lock-файле (быстро и воспроизводимо) — используйте его в CI и продакшене, обычно с `--no-dev --optimize-autoloader` (classmap). Для приложений коммитят и composer.json, и composer.lock; библиотеки на свой lock обычно не полагаются. Обновляйте осознанно (`composer update vendor/package`), смотрите diff и запускайте `composer audit` на известные уязвимости."
+      },
+      "keyPoints": [
+        {
+          "en": "update resolves constraints and writes the lock file",
+          "ru": "update разрешает ограничения и пишет lock-файл"
+        },
+        {
+          "en": "install uses the lock file exactly",
+          "ru": "install ставит ровно по lock-файлу"
+        },
+        {
+          "en": "Commit composer.lock for applications",
+          "ru": "Для приложений composer.lock коммитят"
+        },
+        {
+          "en": "--no-dev --optimize-autoloader and composer audit in CI",
+          "ru": "--no-dev --optimize-autoloader и composer audit в CI"
+        }
+      ]
+    }
+  ]
+}

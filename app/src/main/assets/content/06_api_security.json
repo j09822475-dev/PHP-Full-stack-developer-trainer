@@ -1,0 +1,524 @@
+{
+  "topic": {
+    "id": "api_security",
+    "title": {
+      "en": "API Design & Security",
+      "ru": "Проектирование API и безопасность"
+    },
+    "area": "tech",
+    "order": 6,
+    "description": {
+      "en": "REST, auth (OAuth2/OIDC/JWT), OWASP, CSRF/CORS, webhooks, GDPR",
+      "ru": "REST, аутентификация (OAuth2/OIDC/JWT), OWASP, CSRF/CORS, вебхуки, GDPR"
+    }
+  },
+  "questions": [
+    {
+      "id": "api-001",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What makes a good REST API? Talk about resources, HTTP methods, status codes and idempotency.",
+        "ru": "Каким должен быть хороший REST API? Расскажите о ресурсах, HTTP-методах, кодах ответа и идемпотентности."
+      },
+      "answer": {
+        "en": "Model nouns as resources (`/orders/42/lines`), use methods by semantics: GET (safe, idempotent, cacheable), POST (create or non-idempotent action), PUT (full replace, idempotent), PATCH (partial update), DELETE (idempotent). Return precise status codes: 200/201 (with Location)/204, 400 for malformed requests, 401 unauthenticated, 403 forbidden, 404, 409 conflict, 422 validation errors, 429 rate limited, 5xx for server errors. Use consistent JSON shapes, error format (RFC 9457 problem details), pagination, filtering and sorting conventions, ISO-8601 dates in UTC, and versioning. Support idempotency keys for POSTs that create payments/orders, ETags for caching and optimistic concurrency (If-Match), and document everything with OpenAPI.",
+        "ru": "Существительные моделируются как ресурсы (`/orders/42/lines`), методы используются по смыслу: GET (безопасный, идемпотентный, кешируемый), POST (создание или неидемпотентное действие), PUT (полная замена, идемпотентный), PATCH (частичное обновление), DELETE (идемпотентный). Точные коды ответа: 200/201 (с Location)/204, 400 для некорректного запроса, 401 — не аутентифицирован, 403 — запрещено, 404, 409 — конфликт, 422 — ошибки валидации, 429 — превышен лимит, 5xx — ошибки сервера. Единообразные формы JSON, формат ошибок (RFC 9457 problem details), соглашения о пагинации, фильтрах и сортировке, даты ISO-8601 в UTC, версионирование. Ключи идемпотентности для POST, создающих оплаты/заказы, ETag для кеширования и оптимистичной конкурентности (If-Match), документация в OpenAPI."
+      },
+      "keyPoints": [
+        {
+          "en": "Resources as nouns, methods by semantics",
+          "ru": "Ресурсы-существительные, методы по смыслу"
+        },
+        {
+          "en": "Correct status codes (201, 204, 401 vs 403, 409, 422, 429)",
+          "ru": "Правильные коды (201, 204, 401 и 403, 409, 422, 429)"
+        },
+        {
+          "en": "Idempotency of PUT/DELETE; keys for POST",
+          "ru": "Идемпотентность PUT/DELETE; ключи для POST"
+        },
+        {
+          "en": "Consistent errors, pagination, dates",
+          "ru": "Единые ошибки, пагинация, даты"
+        },
+        {
+          "en": "ETags, versioning, OpenAPI",
+          "ru": "ETag, версионирование, OpenAPI"
+        }
+      ]
+    },
+    {
+      "id": "api-002",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "A logged-in user requests another tenant's invoice they are not allowed to see. What should the API usually return?",
+        "ru": "Аутентифицированный пользователь запрашивает счёт чужого тенанта, который ему нельзя видеть. Что обычно должен вернуть API?"
+      },
+      "options": [
+        {
+          "en": "404 Not Found (or 403) — never the invoice; 404 avoids revealing that it exists",
+          "ru": "404 Not Found (или 403) — но не сам счёт; 404 не раскрывает факт существования"
+        },
+        {
+          "en": "401 Unauthorized",
+          "ru": "401 Unauthorized"
+        },
+        {
+          "en": "200 with an empty body",
+          "ru": "200 с пустым телом"
+        },
+        {
+          "en": "500 Internal Server Error",
+          "ru": "500 Internal Server Error"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "401 means 'not authenticated'. For authorization failures 403 is correct, but for resources in another tenant many APIs return 404 to avoid leaking existence (enumeration). Pick one convention and apply it consistently.",
+        "ru": "401 означает «не аутентифицирован». При отказе в доступе корректен 403, но для ресурсов чужого тенанта многие API возвращают 404, чтобы не раскрывать их существование (перебор ID). Выберите соглашение и применяйте его единообразно."
+      }
+    },
+    {
+      "id": "api-003",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Explain the OWASP Top 10 risks most relevant to a Laravel + React application and how you mitigate them.",
+        "ru": "Объясните риски из OWASP Top 10, наиболее важные для приложения на Laravel + React, и как вы их снижаете."
+      },
+      "answer": {
+        "en": "Broken access control (most common): enforce policies on every endpoint, scope queries by tenant, test IDOR cases. Injection: Eloquent/Query Builder bindings, never interpolate input, allow-list identifiers. Cryptographic failures: HTTPS + HSTS, bcrypt/argon2 for passwords, encrypt sensitive columns (Laravel encrypted casts), protect APP_KEY. Security misconfiguration: APP_DEBUG=false in production, security headers (CSP, X-Frame-Options), no default credentials, least-privilege DB users. Vulnerable components: `composer audit`, `npm audit`, Dependabot/Renovate. Identification and authentication failures: rate-limit logins, MFA, secure session cookies, session regeneration on login. XSS: Blade/React escape by default; sanitize when rendering HTML; CSP. SSRF: validate outbound URLs, block internal IPs. Logging and monitoring: log auth events and alert on anomalies, without logging secrets.",
+        "ru": "Нарушение контроля доступа (самый частый риск): policies на каждом эндпоинте, ограничение запросов по тенанту, тесты на IDOR. Инъекции: привязки Eloquent/Query Builder, никакой подстановки ввода, белые списки идентификаторов. Криптографические сбои: HTTPS + HSTS, bcrypt/argon2 для паролей, шифрование чувствительных колонок (encrypted casts Laravel), защита APP_KEY. Ошибки конфигурации: APP_DEBUG=false в продакшене, заголовки безопасности (CSP, X-Frame-Options), никаких паролей по умолчанию, пользователи БД с минимальными правами. Уязвимые компоненты: `composer audit`, `npm audit`, Dependabot/Renovate. Сбои аутентификации: ограничение попыток входа, MFA, безопасные cookie сессий, регенерация сессии при входе. XSS: Blade/React экранируют по умолчанию; очистка при выводе HTML; CSP. SSRF: проверка исходящих URL, блокировка внутренних IP. Логирование и мониторинг: журналировать события аутентификации и оповещать об аномалиях, не записывая секреты в логи."
+      },
+      "keyPoints": [
+        {
+          "en": "Broken access control: policies, tenant scoping, IDOR tests",
+          "ru": "Контроль доступа: policies, тенанты, тесты IDOR"
+        },
+        {
+          "en": "Injection: bindings, allow-lists",
+          "ru": "Инъекции: привязки, белые списки"
+        },
+        {
+          "en": "XSS: escaping, sanitizing, CSP",
+          "ru": "XSS: экранирование, очистка, CSP"
+        },
+        {
+          "en": "Misconfiguration: APP_DEBUG off, headers",
+          "ru": "Конфигурация: APP_DEBUG выключен, заголовки"
+        },
+        {
+          "en": "Dependencies audit, auth rate limiting/MFA",
+          "ru": "Аудит зависимостей, ограничение входа/MFA"
+        }
+      ]
+    },
+    {
+      "id": "api-004",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What is CSRF, when is an app vulnerable, and how do Laravel, SameSite cookies and SPAs deal with it?",
+        "ru": "Что такое CSRF, когда приложение уязвимо и как с этим справляются Laravel, SameSite-cookie и SPA?"
+      },
+      "answer": {
+        "en": "Cross-Site Request Forgery tricks a logged-in user's browser into sending a state-changing request to your site from another site; cookies are attached automatically, so the server thinks it is legitimate. It only affects cookie/session-based auth, not APIs that use Authorization headers. Laravel's `VerifyCsrfToken`/`ValidateCsrfToken` middleware requires a per-session token in forms (`@csrf`) or the `X-XSRF-TOKEN` header, which Axios sends automatically from the XSRF-TOKEN cookie (used by Inertia and Sanctum SPA auth). SameSite=Lax cookies (Laravel default) block cookies on most cross-site POSTs and are a strong extra layer. Also: never change state with GET, and keep CSRF exceptions minimal (webhooks should use signature verification instead).",
+        "ru": "Межсайтовая подделка запроса заставляет браузер залогиненного пользователя отправить на ваш сайт изменяющий запрос с чужого сайта; cookie прикладываются автоматически, и сервер считает запрос законным. Уязвима только аутентификация через cookie/сессии, а не API с заголовком Authorization. Middleware Laravel `VerifyCsrfToken`/`ValidateCsrfToken` требует токен сессии в формах (`@csrf`) или заголовок `X-XSRF-TOKEN`, который Axios отправляет автоматически из cookie XSRF-TOKEN (так работают Inertia и SPA-аутентификация Sanctum). Cookie с SameSite=Lax (по умолчанию в Laravel) блокируются в большинстве межсайтовых POST — сильный дополнительный уровень защиты. Также: никогда не менять состояние через GET и делать минимум исключений из CSRF (вебхуки проверять по подписи)."
+      },
+      "keyPoints": [
+        {
+          "en": "Browser sends cookies automatically cross-site",
+          "ru": "Браузер сам отправляет cookie с чужого сайта"
+        },
+        {
+          "en": "Only cookie/session auth is affected",
+          "ru": "Затрагивает только cookie/сессионную аутентификацию"
+        },
+        {
+          "en": "CSRF token via @csrf or X-XSRF-TOKEN header",
+          "ru": "CSRF-токен через @csrf или заголовок X-XSRF-TOKEN"
+        },
+        {
+          "en": "SameSite=Lax as extra layer",
+          "ru": "SameSite=Lax как дополнительный слой"
+        },
+        {
+          "en": "No state changes via GET; webhooks use signatures",
+          "ru": "Не менять состояние через GET; вебхуки по подписи"
+        }
+      ]
+    },
+    {
+      "id": "api-005",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "This webhook endpoint accepts payment notifications. Which line makes it insecure?",
+        "ru": "Этот эндпоинт принимает уведомления об оплате. Какая строка делает его небезопасным?"
+      },
+      "code": "<?php\npublic function handle(Request $request)\n{\n    $payload = $request->json()->all();\n    // TODO: verify signature later\n    $order = Order::findOrFail($payload['order_id']);\n    if ($payload['status'] === 'paid') {\n        $order->markAsPaid();\n    }\n    return response()->noContent();\n}",
+      "lang": "php",
+      "bugLines": [
+        5
+      ],
+      "explanation": {
+        "en": "Anyone can POST a fake 'paid' notification. Verify the provider's HMAC signature on the raw body with `hash_equals` (and check the timestamp to prevent replays) before trusting the payload; also make processing idempotent by storing the event ID.",
+        "ru": "Любой может отправить поддельное уведомление 'paid'. Перед тем как доверять данным, проверьте HMAC-подпись провайдера по «сырому» телу через `hash_equals` (и метку времени, чтобы исключить повтор); также сделайте обработку идемпотентной, сохраняя ID события."
+      }
+    },
+    {
+      "id": "api-006",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "Find the IDOR vulnerability.",
+        "ru": "Найдите уязвимость IDOR."
+      },
+      "code": "<?php\nRoute::middleware('auth:sanctum')->group(function () {\n    Route::get('/invoices/{invoice}', function (Invoice $invoice) {\n        return new InvoiceResource($invoice);\n    });\n    Route::get('/me', fn (Request $r) => $r->user());\n});",
+      "lang": "php",
+      "bugLines": [
+        4
+      ],
+      "explanation": {
+        "en": "Authentication is checked, but not authorization: any logged-in user can read any invoice by changing the ID. Add `Gate::authorize('view', $invoice)` / a policy (or scope the binding to the user's tenant).",
+        "ru": "Аутентификация проверяется, а авторизация — нет: любой залогиненный пользователь может прочитать любой счёт, поменяв ID. Добавьте `Gate::authorize('view', $invoice)` / policy (или ограничьте binding тенантом пользователя)."
+      }
+    },
+    {
+      "id": "api-007",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do OAuth 2.0 and OpenID Connect differ? Which flow should a SPA or mobile app use?",
+        "ru": "Чем отличаются OAuth 2.0 и OpenID Connect? Какой поток должен использовать SPA или мобильное приложение?"
+      },
+      "answer": {
+        "en": "OAuth 2.0 is about delegated authorization: a client gets an access token to call an API on the user's behalf with limited scopes. OpenID Connect is an identity layer on top of OAuth 2.0 that adds an ID token (a JWT with user identity claims) and a userinfo endpoint — used for 'Sign in with Google/Microsoft' and SSO. Public clients (SPAs, mobile) must use the Authorization Code flow with PKCE; the implicit flow and password grant are deprecated. Machine-to-machine uses Client Credentials. Store refresh tokens securely and rotate them. For a first-party SPA on the same domain as Laravel, cookie-based session auth (Sanctum) is often simpler and safer than tokens in the browser — or use a backend-for-frontend.",
+        "ru": "OAuth 2.0 — это делегированная авторизация: клиент получает access token, чтобы вызывать API от имени пользователя с ограниченными scopes. OpenID Connect — слой идентификации поверх OAuth 2.0, добавляющий ID token (JWT с данными о пользователе) и эндпоинт userinfo; используется для «Войти через Google/Microsoft» и SSO. Публичные клиенты (SPA, мобильные) должны использовать Authorization Code с PKCE; implicit flow и password grant устарели. Межсерверное взаимодействие — Client Credentials. Refresh-токены хранятся безопасно и ротируются. Для собственного SPA на том же домене, что и Laravel, сессионная cookie-аутентификация (Sanctum) часто проще и безопаснее токенов в браузере — или используется backend-for-frontend."
+      },
+      "keyPoints": [
+        {
+          "en": "OAuth2 = delegated authorization, access tokens, scopes",
+          "ru": "OAuth2 — делегированная авторизация, access token, scopes"
+        },
+        {
+          "en": "OIDC = identity layer, ID token, SSO",
+          "ru": "OIDC — слой идентификации, ID token, SSO"
+        },
+        {
+          "en": "Authorization Code + PKCE for SPA/mobile",
+          "ru": "Authorization Code + PKCE для SPA/мобильных"
+        },
+        {
+          "en": "Implicit and password grants deprecated",
+          "ru": "Implicit и password grant устарели"
+        },
+        {
+          "en": "Client Credentials for machine-to-machine",
+          "ru": "Client Credentials для межсерверного обмена"
+        }
+      ]
+    },
+    {
+      "id": "api-008",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Which statements about JWT access tokens are true?",
+        "ru": "Какие утверждения о JWT access-токенах верны?"
+      },
+      "options": [
+        {
+          "en": "The payload is only base64url-encoded, not encrypted — anyone can read it",
+          "ru": "Payload только закодирован base64url, а не зашифрован — его может прочитать любой"
+        },
+        {
+          "en": "They are hard to revoke before expiry, so keep them short-lived",
+          "ru": "Их сложно отозвать до истечения срока, поэтому срок жизни делают коротким"
+        },
+        {
+          "en": "The server must always verify the signature and the algorithm (never accept 'none')",
+          "ru": "Сервер обязан всегда проверять подпись и алгоритм (никогда не принимать 'none')"
+        },
+        {
+          "en": "Storing them in localStorage is safe from XSS",
+          "ru": "Хранение в localStorage защищено от XSS"
+        }
+      ],
+      "correct": [
+        0,
+        1,
+        2
+      ],
+      "explanation": {
+        "en": "JWTs are signed, not secret; don't put sensitive data inside. Stateless tokens can't be revoked easily — use short TTLs with refresh tokens or a denylist. Validate alg, signature, exp, iss and aud. localStorage is readable by any injected script.",
+        "ru": "JWT подписан, но не скрыт; не кладите туда чувствительные данные. Stateless-токены трудно отозвать — используйте короткий срок жизни с refresh-токенами или список отзыва. Проверяйте alg, подпись, exp, iss и aud. localStorage доступен любому внедрённому скрипту."
+      }
+    },
+    {
+      "id": "api-009",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "How do you implement rate limiting for an API, and what should the client receive when it is exceeded?",
+        "ru": "Как реализовать ограничение частоты запросов для API и что должен получить клиент при превышении?"
+      },
+      "answer": {
+        "en": "Define limits by meaningful keys — per user or API token for authenticated traffic, per IP for anonymous endpoints, stricter for expensive or sensitive ones (login, OTP, search, exports). In Laravel, `RateLimiter::for('api', fn (Request $r) => Limit::perMinute(60)->by($r->user()?->id ?: $r->ip()))` with the `throttle:api` middleware, backed by Redis so limits are shared across servers. Algorithms: fixed window (simple, bursty at edges), sliding window, token bucket (allows bursts with a steady refill). On excess return 429 Too Many Requests with `Retry-After` and rate limit headers (`X-RateLimit-Limit/Remaining`), so clients can back off with exponential retry. Also rate-limit at the edge (CDN/WAF/nginx) against floods.",
+        "ru": "Лимиты задаются по осмысленным ключам: на пользователя или API-токен для аутентифицированного трафика, на IP для анонимных эндпоинтов, строже для дорогих или чувствительных (вход, OTP, поиск, выгрузки). В Laravel: `RateLimiter::for('api', fn (Request $r) => Limit::perMinute(60)->by($r->user()?->id ?: $r->ip()))` с middleware `throttle:api` на Redis, чтобы лимиты были общими для серверов. Алгоритмы: фиксированное окно (просто, всплески на границах), скользящее окно, token bucket (допускает всплески с равномерным пополнением). При превышении — 429 Too Many Requests с `Retry-After` и заголовками лимита (`X-RateLimit-Limit/Remaining`), чтобы клиенты отступали с экспоненциальной задержкой. Плюс ограничение на периметре (CDN/WAF/nginx) от флуда."
+      },
+      "keyPoints": [
+        {
+          "en": "Limit by user/token, IP for anonymous",
+          "ru": "Лимит по пользователю/токену, по IP для анонимов"
+        },
+        {
+          "en": "Stricter limits for login/OTP/expensive endpoints",
+          "ru": "Строже для входа/OTP/дорогих эндпоинтов"
+        },
+        {
+          "en": "Laravel RateLimiter::for + throttle on Redis",
+          "ru": "RateLimiter::for + throttle на Redis в Laravel"
+        },
+        {
+          "en": "429 with Retry-After and limit headers",
+          "ru": "429 с Retry-After и заголовками лимита"
+        },
+        {
+          "en": "Edge rate limiting (CDN/WAF)",
+          "ru": "Ограничение на периметре (CDN/WAF)"
+        }
+      ]
+    },
+    {
+      "id": "api-010",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do you handle secrets and sensitive configuration in a Laravel application across environments?",
+        "ru": "Как вы обращаетесь с секретами и чувствительной конфигурацией Laravel-приложения в разных окружениях?"
+      },
+      "answer": {
+        "en": "Never commit secrets: `.env` is git-ignored, `.env.example` documents keys. In production, inject secrets from a secret manager (AWS Secrets Manager/SSM Parameter Store, Vault, Doppler, Kubernetes secrets) as environment variables at deploy/runtime, or use Laravel's encrypted env files (`env:encrypt`) with the key held only by the deploy system. Access config only through `config()` (because `env()` returns null after `config:cache`). Rotate keys regularly and after people leave; scope credentials with least privilege per environment; keep APP_KEY stable (it encrypts sessions/cookies/encrypted casts) and plan key rotation (`APP_PREVIOUS_KEYS`). Scan repos and CI logs for leaked secrets (gitleaks, GitHub secret scanning) and never log tokens or PII.",
+        "ru": "Секреты никогда не коммитятся: `.env` в .gitignore, `.env.example` описывает ключи. В продакшене секреты подаются из менеджера секретов (AWS Secrets Manager/SSM Parameter Store, Vault, Doppler, Kubernetes secrets) как переменные окружения при деплое/запуске, или используются зашифрованные env-файлы Laravel (`env:encrypt`), ключ к которым есть только у системы деплоя. Конфигурация читается только через `config()` (после `config:cache` `env()` возвращает null). Ключи регулярно ротируются, в том числе после ухода сотрудников; доступы — с минимальными правами для каждого окружения; APP_KEY стабилен (им шифруются сессии, cookie, encrypted casts), а его ротация планируется (`APP_PREVIOUS_KEYS`). Репозитории и логи CI сканируются на утёкшие секреты (gitleaks, GitHub secret scanning), токены и персональные данные не логируются."
+      },
+      "keyPoints": [
+        {
+          "en": "No secrets in git; .env.example only",
+          "ru": "Никаких секретов в git; только .env.example"
+        },
+        {
+          "en": "Secret manager / encrypted env in production",
+          "ru": "Менеджер секретов / зашифрованный env в продакшене"
+        },
+        {
+          "en": "Use config(), not env(), in code",
+          "ru": "В коде config(), а не env()"
+        },
+        {
+          "en": "Rotation, least privilege, APP_PREVIOUS_KEYS",
+          "ru": "Ротация, минимальные права, APP_PREVIOUS_KEYS"
+        },
+        {
+          "en": "Secret scanning; no secrets in logs",
+          "ru": "Сканирование секретов; без секретов в логах"
+        }
+      ]
+    },
+    {
+      "id": "api-011",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Which header set gives the strongest protection against XSS impact and clickjacking for a Laravel + React app?",
+        "ru": "Какой набор заголовков даёт наилучшую защиту от последствий XSS и clickjacking для приложения на Laravel + React?"
+      },
+      "options": [
+        {
+          "en": "Content-Security-Policy (with nonces, no unsafe-inline) + frame-ancestors 'none' / X-Frame-Options: DENY",
+          "ru": "Content-Security-Policy (с nonce, без unsafe-inline) + frame-ancestors 'none' / X-Frame-Options: DENY"
+        },
+        {
+          "en": "Access-Control-Allow-Origin: *",
+          "ru": "Access-Control-Allow-Origin: *"
+        },
+        {
+          "en": "X-Powered-By: PHP",
+          "ru": "X-Powered-By: PHP"
+        },
+        {
+          "en": "Cache-Control: no-cache only",
+          "ru": "Только Cache-Control: no-cache"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "A strict CSP limits which scripts can run, so injected scripts are blocked; Vite supports CSP nonces. frame-ancestors / X-Frame-Options prevent your pages from being framed. CORS with * is not a security header — it relaxes protection.",
+        "ru": "Строгий CSP ограничивает, какие скрипты могут выполняться, и внедрённые скрипты блокируются; Vite поддерживает nonce для CSP. frame-ancestors / X-Frame-Options запрещают встраивать страницы во фреймы. CORS со * — не защитный заголовок, он ослабляет защиту."
+      }
+    },
+    {
+      "id": "api-012",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "What is CORS? Why does it exist and how do you configure it correctly for a React app on a different domain?",
+        "ru": "Что такое CORS? Зачем он нужен и как правильно настроить его для React-приложения на другом домене?"
+      },
+      "answer": {
+        "en": "The browser's same-origin policy blocks JavaScript from reading responses from another origin. CORS is a server opt-in: the API returns `Access-Control-Allow-Origin` (and related headers) telling the browser which origins may read responses; for non-simple requests (custom headers, JSON, PUT/DELETE) the browser first sends an OPTIONS preflight. CORS protects users' browsers, not your server — curl ignores it, so it is not authentication. Configure an explicit allow-list of origins (`config/cors.php` in Laravel), allowed methods and headers; `supports_credentials = true` only when cookies are needed (and then the origin cannot be `*`). Cache preflights with `max_age`. With Sanctum SPA auth also set `SANCTUM_STATEFUL_DOMAINS` and the session domain.",
+        "ru": "Политика same-origin браузера запрещает JavaScript читать ответы с другого источника. CORS — это разрешение со стороны сервера: API возвращает `Access-Control-Allow-Origin` (и связанные заголовки), сообщая браузеру, каким источникам можно читать ответы; для «непростых» запросов (свои заголовки, JSON, PUT/DELETE) браузер сначала отправляет preflight OPTIONS. CORS защищает браузеры пользователей, а не сервер — curl его игнорирует, это не аутентификация. Настраивается явный белый список источников (`config/cors.php` в Laravel), методов и заголовков; `supports_credentials = true` — только если нужны cookie (тогда источник не может быть `*`). Preflight кешируется через `max_age`. Для SPA-аутентификации Sanctum также задаются `SANCTUM_STATEFUL_DOMAINS` и домен сессии."
+      },
+      "keyPoints": [
+        {
+          "en": "Same-origin policy restricts reading responses",
+          "ru": "Same-origin policy ограничивает чтение ответов"
+        },
+        {
+          "en": "CORS headers opt in; preflight OPTIONS",
+          "ru": "Заголовки CORS дают разрешение; preflight OPTIONS"
+        },
+        {
+          "en": "Not a server security/auth mechanism",
+          "ru": "Не механизм защиты/аутентификации сервера"
+        },
+        {
+          "en": "Explicit origin allow-list; credentials not with *",
+          "ru": "Явный список источников; credentials не с *"
+        },
+        {
+          "en": "Sanctum stateful domains for SPA",
+          "ru": "Stateful-домены Sanctum для SPA"
+        }
+      ]
+    },
+    {
+      "id": "api-013",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do you integrate with an unreliable third-party API (payments, shipping) so that failures don't break your system?",
+        "ru": "Как интегрироваться с ненадёжным сторонним API (платежи, доставка), чтобы сбои не ломали систему?"
+      },
+      "answer": {
+        "en": "Wrap it behind your own interface (adapter) so the rest of the code doesn't depend on the vendor. Set explicit connect/read timeouts (Laravel `Http::timeout()->connectTimeout()`), retry only idempotent or idempotency-keyed calls with exponential backoff and jitter (`Http::retry()`), and use a circuit breaker to stop hammering a failing service. Move calls out of the request path into queued jobs where possible, with a dead-letter/failed-job process and alerts. Prefer webhooks plus a reconciliation job (periodically compare your state with the provider's) over polling. Log requests/responses with correlation IDs (minus secrets), monitor error rates and latency, and test with `Http::fake()` and contract/sandbox tests.",
+        "ru": "Спрятать его за собственным интерфейсом (адаптером), чтобы остальной код не зависел от поставщика. Задать явные таймауты соединения и чтения (`Http::timeout()->connectTimeout()` в Laravel), повторять только идемпотентные вызовы или вызовы с ключом идемпотентности, с экспоненциальной задержкой и случайным разбросом (`Http::retry()`), и использовать circuit breaker, чтобы не добивать упавший сервис. По возможности выносить вызовы из обработки запроса в задачи очереди, с обработкой упавших задач и оповещениями. Предпочитать вебхуки и задачу сверки (периодическое сравнение своего состояния с данными провайдера) опросу. Логировать запросы и ответы с correlation ID (без секретов), следить за долей ошибок и задержкой, тестировать через `Http::fake()` и контрактные/sandbox-тесты."
+      },
+      "keyPoints": [
+        {
+          "en": "Adapter behind own interface",
+          "ru": "Адаптер за собственным интерфейсом"
+        },
+        {
+          "en": "Timeouts, retries with backoff + jitter (idempotent only)",
+          "ru": "Таймауты, повторы с backoff и jitter (только идемпотентные)"
+        },
+        {
+          "en": "Circuit breaker",
+          "ru": "Circuit breaker"
+        },
+        {
+          "en": "Queue the calls; webhooks + reconciliation",
+          "ru": "Вызовы через очередь; вебхуки + сверка"
+        },
+        {
+          "en": "Logging with correlation IDs, Http::fake tests",
+          "ru": "Логи с correlation ID, тесты через Http::fake"
+        }
+      ]
+    },
+    {
+      "id": "api-014",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "GraphQL vs REST: which is a real downside of GraphQL you must address on the server?",
+        "ru": "GraphQL против REST: какой реальный недостаток GraphQL нужно решать на сервере?"
+      },
+      "options": [
+        {
+          "en": "Expensive/nested queries and N+1 resolvers — need query complexity limits and DataLoader-style batching",
+          "ru": "Дорогие/вложенные запросы и N+1 в резолверах — нужны лимиты сложности запросов и пакетная загрузка в стиле DataLoader"
+        },
+        {
+          "en": "It cannot return JSON",
+          "ru": "Он не умеет возвращать JSON"
+        },
+        {
+          "en": "It cannot be typed",
+          "ru": "Его нельзя типизировать"
+        },
+        {
+          "en": "It always requires multiple round trips",
+          "ru": "Он всегда требует нескольких запросов"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Clients can request deep graphs, so servers need depth/complexity limits, persisted queries, batching (Lighthouse in Laravel supports batch loading) and field-level authorization. HTTP caching is also harder than with REST GET.",
+        "ru": "Клиенты могут запрашивать глубокие графы, поэтому серверу нужны лимиты глубины/сложности, persisted queries, пакетная загрузка (Lighthouse в Laravel её поддерживает) и авторизация на уровне полей. HTTP-кеширование сложнее, чем у REST GET."
+      }
+    },
+    {
+      "id": "api-015",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What does GDPR mean for you as a developer of a European SaaS product?",
+        "ru": "Что означает GDPR для вас как разработчика европейского SaaS-продукта?"
+      },
+      "answer": {
+        "en": "Privacy by design and by default: collect only data you need (data minimisation), with a lawful basis, and know where personal data lives (data map). Implement data subject rights: export (access/portability), correction, and deletion/anonymisation — including backups, logs, search indexes and third-party processors. Retention policies with scheduled cleanup (e.g. Laravel model pruning), consent management for marketing and non-essential cookies. Security of processing: encryption in transit and at rest, access control, audit logs, pseudonymisation. Keep personal data in the EU or ensure valid transfer mechanisms, sign DPAs with processors, and support the 72-hour breach notification process with good logging and monitoring. Avoid PII in logs, error trackers and analytics.",
+        "ru": "Privacy by design и by default: собирать только необходимые данные (минимизация) на законном основании и знать, где хранятся персональные данные (карта данных). Реализовать права субъектов данных: выгрузку (доступ/переносимость), исправление и удаление/анонимизацию — включая резервные копии, логи, поисковые индексы и сторонних обработчиков. Политики хранения с плановой очисткой (например, model pruning в Laravel), управление согласиями для маркетинга и необязательных cookie. Безопасность обработки: шифрование при передаче и хранении, контроль доступа, журналы аудита, псевдонимизация. Хранить персональные данные в ЕС или обеспечить законные механизмы передачи, подписывать DPA с обработчиками и поддерживать процесс уведомления об утечке за 72 часа с хорошим логированием и мониторингом. Не допускать персональных данных в логах, трекерах ошибок и аналитике."
+      },
+      "keyPoints": [
+        {
+          "en": "Data minimisation, lawful basis, data map",
+          "ru": "Минимизация, законное основание, карта данных"
+        },
+        {
+          "en": "Export, correction, deletion incl. backups/indexes",
+          "ru": "Выгрузка, исправление, удаление, включая бэкапы/индексы"
+        },
+        {
+          "en": "Retention policies, consent for cookies/marketing",
+          "ru": "Сроки хранения, согласие на cookie/маркетинг"
+        },
+        {
+          "en": "Encryption, access control, audit logs",
+          "ru": "Шифрование, контроль доступа, аудит"
+        },
+        {
+          "en": "EU data residency/DPAs, breach notification, no PII in logs",
+          "ru": "Хранение в ЕС/DPA, уведомление об утечке, без ПДн в логах"
+        }
+      ]
+    },
+    {
+      "id": "api-016",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "This file download endpoint has a security hole. Which line?",
+        "ru": "В этом эндпоинте скачивания файлов есть уязвимость. Какая строка?"
+      },
+      "code": "<?php\npublic function download(Request $request)\n{\n    $this->authorize('download-reports');\n    $name = $request->query('file');\n    $path = storage_path('app/reports/' . $name);\n    return response()->download($path);\n}",
+      "lang": "php",
+      "bugLines": [
+        6
+      ],
+      "explanation": {
+        "en": "Path traversal: `file=../../.env` escapes the reports directory and downloads secrets. Look files up by ID in the database, or use `basename()` plus an allow-list and the Storage disk API, and verify the resolved path stays inside the directory.",
+        "ru": "Обход каталогов: `file=../../.env` выходит за папку отчётов и скачивает секреты. Ищите файлы по ID в БД или используйте `basename()` с белым списком и API диска Storage, проверяя, что итоговый путь остаётся внутри каталога."
+      }
+    }
+  ]
+}

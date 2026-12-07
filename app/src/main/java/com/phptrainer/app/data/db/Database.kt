@@ -1,0 +1,94 @@
+package com.phptrainer.app.data.db
+
+import android.content.Context
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.Insert
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import androidx.room.Upsert
+import com.phptrainer.app.data.srs.MemoryState
+import kotlinx.coroutines.flow.Flow
+
+@Entity(tableName = "reviews", indices = [Index("dueAt")])
+data class ReviewEntity(
+    @PrimaryKey val questionId: String,
+    val stability: Double,
+    val difficulty: Double,
+    val lastReviewAt: Long,
+    val dueAt: Long,
+    val reps: Int,
+    val lapses: Int,
+) {
+    fun toState() = MemoryState(stability, difficulty, lastReviewAt, dueAt, reps, lapses)
+
+    companion object {
+        fun from(questionId: String, s: MemoryState) =
+            ReviewEntity(questionId, s.stability, s.difficulty, s.lastReviewAt, s.dueAt, s.reps, s.lapses)
+    }
+}
+
+@Entity(tableName = "attempts", indices = [Index("answeredAt"), Index("questionId")])
+data class AttemptEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val questionId: String,
+    val answeredAt: Long,
+    /** FSRS rating 1..4. */
+    val rating: Int,
+    /** For auto-checked types; null for self-assessed cards. */
+    val correct: Boolean?,
+    /** Typed answer for open questions, kept for later review. */
+    val answerText: String? = null,
+)
+
+@Dao
+interface ReviewDao {
+    @Query("SELECT * FROM reviews")
+    fun observeAll(): Flow<List<ReviewEntity>>
+
+    @Query("SELECT * FROM reviews")
+    suspend fun all(): List<ReviewEntity>
+
+    @Query("SELECT * FROM reviews WHERE questionId = :id")
+    suspend fun get(id: String): ReviewEntity?
+
+    @Upsert
+    suspend fun upsert(entity: ReviewEntity)
+
+    @Query("DELETE FROM reviews")
+    suspend fun clear()
+}
+
+@Dao
+interface AttemptDao {
+    @Insert
+    suspend fun insert(entity: AttemptEntity)
+
+    @Query("SELECT * FROM attempts WHERE answeredAt >= :since ORDER BY answeredAt")
+    fun observeSince(since: Long): Flow<List<AttemptEntity>>
+
+    /** Number of questions whose very first attempt happened at or after [since]. */
+    @Query("SELECT COUNT(*) FROM (SELECT MIN(answeredAt) AS firstAt FROM attempts GROUP BY questionId) WHERE firstAt >= :since")
+    fun observeNewSince(since: Long): Flow<Int>
+
+    @Query("SELECT answeredAt FROM attempts ORDER BY answeredAt DESC")
+    fun observeTimestamps(): Flow<List<Long>>
+
+    @Query("DELETE FROM attempts")
+    suspend fun clear()
+}
+
+@Database(entities = [ReviewEntity::class, AttemptEntity::class], version = 1, exportSchema = true)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun reviews(): ReviewDao
+    abstract fun attempts(): AttemptDao
+
+    companion object {
+        fun create(context: Context): AppDatabase =
+            Room.databaseBuilder(context, AppDatabase::class.java, "trainer.db").build()
+    }
+}

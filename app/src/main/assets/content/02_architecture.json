@@ -1,0 +1,675 @@
+{
+  "topic": {
+    "id": "architecture",
+    "title": {
+      "en": "Architecture & Design Patterns",
+      "ru": "Архитектура и паттерны"
+    },
+    "area": "tech",
+    "order": 2,
+    "description": {
+      "en": "SOLID, DDD, modular monolith, CQRS, outbox, sagas, legacy refactoring",
+      "ru": "SOLID, DDD, модульный монолит, CQRS, outbox, саги, рефакторинг legacy"
+    }
+  },
+  "questions": [
+    {
+      "id": "arch-001",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Explain SOLID with a concrete example from a Laravel codebase for each principle.",
+        "ru": "Объясните SOLID на конкретном примере из Laravel-проекта для каждого принципа."
+      },
+      "answer": {
+        "en": "S — Single Responsibility: a controller only maps HTTP to an action class (`CreateOrder`), validation lives in a FormRequest, emails in a Notification. O — Open/Closed: add a new payment provider by implementing `PaymentGateway`, not by adding another `if` to a switch. L — Liskov: every `PaymentGateway` honours the same contract (no implementation throws 'not supported' for `refund()`). I — Interface Segregation: split a fat `Repository` into `ReadsOrders` and `WritesOrders` so read-side services don't depend on writes. D — Dependency Inversion: high-level services depend on interfaces bound in a ServiceProvider, so you can swap Stripe for a fake in tests.",
+        "ru": "S — единственная ответственность: контроллер только переводит HTTP в action-класс (`CreateOrder`), валидация — в FormRequest, письма — в Notification. O — открытость/закрытость: новый платёжный провайдер добавляется реализацией `PaymentGateway`, а не новым `if` в switch. L — Лисков: каждый `PaymentGateway` соблюдает контракт (никакая реализация не бросает «не поддерживается» в `refund()`). I — разделение интерфейсов: толстый `Repository` делится на `ReadsOrders` и `WritesOrders`, чтобы сервисы чтения не зависели от записи. D — инверсия зависимостей: сервисы верхнего уровня зависят от интерфейсов, привязанных в ServiceProvider, поэтому в тестах Stripe заменяется фейком."
+      },
+      "keyPoints": [
+        {
+          "en": "SRP: thin controllers, action classes",
+          "ru": "SRP: тонкие контроллеры, action-классы"
+        },
+        {
+          "en": "OCP: extend via new implementations",
+          "ru": "OCP: расширение через новые реализации"
+        },
+        {
+          "en": "LSP: implementations honour the contract",
+          "ru": "LSP: реализации соблюдают контракт"
+        },
+        {
+          "en": "ISP: small focused interfaces",
+          "ru": "ISP: маленькие узкие интерфейсы"
+        },
+        {
+          "en": "DIP: depend on abstractions bound in the container",
+          "ru": "DIP: зависимость от абстракций, привязанных в контейнере"
+        }
+      ]
+    },
+    {
+      "id": "arch-002",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Modular monolith vs microservices: how would you decide for a growing SaaS product with 8 developers?",
+        "ru": "Модульный монолит или микросервисы: как бы вы выбирали для растущего SaaS-продукта с 8 разработчиками?"
+      },
+      "answer": {
+        "en": "With 8 developers I would default to a modular monolith: one deployable, but code split into modules (bounded contexts) with explicit public APIs, no cross-module DB access, and boundaries enforced by tools (Deptrac, PHPStan rules). It keeps transactions, refactoring and local development simple. Microservices pay off when teams need independent deployment and scaling, have clear stable boundaries and mature DevOps (observability, CI/CD, contract testing); their costs are network failures, distributed transactions (sagas/outbox), data duplication and operational overhead. A well-modularised monolith lets you extract a service later when a module has a real reason — different scaling profile, different team, or different technology.",
+        "ru": "При 8 разработчиках я бы по умолчанию выбрал модульный монолит: один деплой, но код разделён на модули (bounded contexts) с явными публичными API, без доступа к чужим таблицам, с границами, которые проверяют инструменты (Deptrac, правила PHPStan). Так проще транзакции, рефакторинг и локальная разработка. Микросервисы окупаются, когда командам нужен независимый деплой и масштабирование, границы ясны и стабильны, а DevOps зрелый (наблюдаемость, CI/CD, контрактные тесты); их цена — сетевые сбои, распределённые транзакции (саги/outbox), дублирование данных и операционные расходы. Хорошо разделённый монолит позволяет позже выделить сервис, когда у модуля появится реальная причина — другой профиль нагрузки, отдельная команда или технология."
+      },
+      "keyPoints": [
+        {
+          "en": "Default to modular monolith for a small team",
+          "ru": "Для небольшой команды — модульный монолит по умолчанию"
+        },
+        {
+          "en": "Enforce module boundaries (no shared tables, tooling)",
+          "ru": "Жёсткие границы модулей (без общих таблиц, инструменты)"
+        },
+        {
+          "en": "Microservices need independent deploy/scaling and mature DevOps",
+          "ru": "Микросервисам нужен независимый деплой/масштаб и зрелый DevOps"
+        },
+        {
+          "en": "Costs: distributed transactions, network failures, ops",
+          "ru": "Цена: распределённые транзакции, сбои сети, эксплуатация"
+        },
+        {
+          "en": "Extract services later when justified",
+          "ru": "Выделять сервисы позже, когда это оправдано"
+        }
+      ]
+    },
+    {
+      "id": "arch-003",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What are entities, value objects and aggregates in DDD? How would you map them in a Laravel application?",
+        "ru": "Что такое сущности, value objects и агрегаты в DDD? Как отобразить их в Laravel-приложении?"
+      },
+      "answer": {
+        "en": "An entity has identity that persists over time (Order #42) even when attributes change. A value object is defined only by its values, is immutable and self-validating (Money, Email, DateRange) — compare by value, replace instead of mutate. An aggregate is a consistency boundary: a root entity (Order) plus inner objects (OrderLines) that are only modified through the root, which enforces invariants; one transaction should change one aggregate, others are referenced by ID and updated via domain events. In Laravel: value objects as readonly classes with custom Eloquent casts; aggregate roots as Eloquent models (pragmatic) or plain domain objects with a repository mapping to Eloquent (stricter); invariants enforced in root methods like `$order->addLine()`, not in controllers.",
+        "ru": "Сущность имеет идентичность, сохраняющуюся во времени (заказ №42), даже если атрибуты меняются. Value object определяется только значениями, неизменяем и сам себя валидирует (Money, Email, DateRange) — сравнивается по значению, заменяется, а не изменяется. Агрегат — граница согласованности: корневая сущность (Order) и внутренние объекты (OrderLines), которые меняются только через корень, следящий за инвариантами; одна транзакция меняет один агрегат, остальные связаны по ID и обновляются через доменные события. В Laravel: value objects — readonly-классы с кастомными Eloquent casts; корни агрегатов — модели Eloquent (прагматично) или чистые доменные объекты с репозиторием (строже); инварианты — в методах корня, например `$order->addLine()`, а не в контроллерах."
+      },
+      "keyPoints": [
+        {
+          "en": "Entity: identity over time",
+          "ru": "Сущность: идентичность во времени"
+        },
+        {
+          "en": "Value object: immutable, compared by value",
+          "ru": "Value object: неизменяем, сравнивается по значению"
+        },
+        {
+          "en": "Aggregate: consistency boundary, modified via root",
+          "ru": "Агрегат: граница согласованности, изменения через корень"
+        },
+        {
+          "en": "One transaction per aggregate; reference others by ID",
+          "ru": "Одна транзакция на агрегат; остальные — по ID"
+        },
+        {
+          "en": "Laravel: custom casts for value objects",
+          "ru": "Laravel: кастомные casts для value objects"
+        }
+      ]
+    },
+    {
+      "id": "arch-004",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What is the Transactional Outbox pattern and what problem does it solve?",
+        "ru": "Что такое паттерн Transactional Outbox и какую проблему он решает?"
+      },
+      "answer": {
+        "en": "It solves the dual-write problem: saving to the database and publishing a message (to RabbitMQ/Kafka/another service) cannot be done atomically, so one can succeed while the other fails, leaving systems inconsistent. With an outbox you write the business change AND an `outbox` row describing the event in the same DB transaction. A separate relay process (or CDC like Debezium) reads unsent outbox rows, publishes them and marks them sent. Delivery becomes at-least-once, so consumers must be idempotent (dedupe by message ID). In Laravel, a simpler variant is dispatching jobs with `afterCommit()` — but that is not crash-safe between commit and dispatch.",
+        "ru": "Он решает проблему двойной записи: сохранить данные в БД и опубликовать сообщение (в RabbitMQ/Kafka/другой сервис) атомарно нельзя, одно может пройти, а другое — нет, и системы расходятся. С outbox бизнес-изменение И строка в таблице `outbox` с описанием события пишутся в одной транзакции БД. Отдельный процесс-ретранслятор (или CDC вроде Debezium) читает неотправленные строки, публикует их и помечает отправленными. Доставка становится at-least-once, поэтому потребители должны быть идемпотентными (дедупликация по ID сообщения). В Laravel упрощённый вариант — отправка задач с `afterCommit()`, но он не защищён от падения между коммитом и отправкой."
+      },
+      "keyPoints": [
+        {
+          "en": "Dual-write problem: DB + broker not atomic",
+          "ru": "Проблема двойной записи: БД и брокер не атомарны"
+        },
+        {
+          "en": "Write event row in the same transaction",
+          "ru": "Событие пишется в той же транзакции"
+        },
+        {
+          "en": "Relay/CDC publishes and marks sent",
+          "ru": "Ретранслятор/CDC публикует и помечает отправленным"
+        },
+        {
+          "en": "At-least-once → idempotent consumers",
+          "ru": "At-least-once → идемпотентные потребители"
+        }
+      ]
+    },
+    {
+      "id": "arch-005",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "When is CQRS worth it, and when is it over-engineering?",
+        "ru": "Когда CQRS оправдан, а когда это переусложнение?"
+      },
+      "answer": {
+        "en": "CQRS separates the write model (commands that enforce invariants) from read models (queries optimised for display). It is worth it when reads and writes have very different shapes or loads: complex dashboards, search, reporting, many read projections, or when combined with event sourcing. A lightweight form is often enough — command/action classes for writes and dedicated query classes or SQL views/read tables for heavy reads, in the same database. Full CQRS with separate stores and eventual consistency is over-engineering for CRUD-heavy apps: it adds sync lag, more code and harder debugging.",
+        "ru": "CQRS разделяет модель записи (команды, следящие за инвариантами) и модели чтения (запросы, оптимизированные под отображение). Он оправдан, когда чтение и запись сильно различаются по форме или нагрузке: сложные дашборды, поиск, отчёты, много проекций, или вместе с event sourcing. Часто достаточно лёгкой формы — command/action-классы для записи и отдельные query-классы или SQL-представления/таблицы чтения для тяжёлых выборок в той же БД. Полный CQRS с отдельными хранилищами и eventual consistency — переусложнение для CRUD-приложений: добавляет задержку синхронизации, кода и сложности отладки."
+      },
+      "keyPoints": [
+        {
+          "en": "Separate write model from read models",
+          "ru": "Разделение модели записи и моделей чтения"
+        },
+        {
+          "en": "Worth it for different read/write shapes or loads",
+          "ru": "Оправдан при разной форме/нагрузке чтения и записи"
+        },
+        {
+          "en": "Lightweight CQRS in one DB is often enough",
+          "ru": "Часто хватает лёгкого CQRS в одной БД"
+        },
+        {
+          "en": "Full CQRS adds eventual consistency and complexity",
+          "ru": "Полный CQRS добавляет eventual consistency и сложность"
+        }
+      ]
+    },
+    {
+      "id": "arch-006",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Describe hexagonal (ports and adapters) architecture. How does it help with testing and replacing infrastructure?",
+        "ru": "Опишите гексагональную архитектуру (порты и адаптеры). Как она помогает тестированию и замене инфраструктуры?"
+      },
+      "answer": {
+        "en": "The domain and application core sit in the centre and know nothing about frameworks, DB or HTTP. The core defines ports — interfaces it needs (`OrderRepository`, `PaymentGateway`, `Clock`) or offers (use-case services). Adapters implement them on the outside: Eloquent repository, Stripe client, HTTP controllers, CLI commands, queue consumers. Dependencies point inward. Benefits: use cases are unit-tested with in-memory fakes, infrastructure can be swapped (Stripe → Adyen, MySQL → API) by writing a new adapter, and framework upgrades touch only the edges. The trade-off is more interfaces and mapping code, so apply it to complex domains, not simple CRUD.",
+        "ru": "Домен и ядро приложения находятся в центре и ничего не знают о фреймворке, БД или HTTP. Ядро объявляет порты — интерфейсы, которые ему нужны (`OrderRepository`, `PaymentGateway`, `Clock`) или которые оно предоставляет (сервисы сценариев). Адаптеры снаружи их реализуют: Eloquent-репозиторий, клиент Stripe, HTTP-контроллеры, CLI-команды, потребители очередей. Зависимости направлены внутрь. Плюсы: сценарии тестируются модульно с in-memory фейками, инфраструктура меняется (Stripe → Adyen, MySQL → API) написанием нового адаптера, обновление фреймворка затрагивает только края. Цена — больше интерфейсов и кода преобразований, поэтому применять стоит для сложных доменов, а не простого CRUD."
+      },
+      "keyPoints": [
+        {
+          "en": "Core is framework-agnostic",
+          "ru": "Ядро не зависит от фреймворка"
+        },
+        {
+          "en": "Ports = interfaces, adapters = implementations",
+          "ru": "Порты — интерфейсы, адаптеры — реализации"
+        },
+        {
+          "en": "Dependencies point inward",
+          "ru": "Зависимости направлены внутрь"
+        },
+        {
+          "en": "Easy fakes in tests, swappable infrastructure",
+          "ru": "Простые фейки в тестах, заменяемая инфраструктура"
+        },
+        {
+          "en": "Trade-off: more boilerplate",
+          "ru": "Цена: больше шаблонного кода"
+        }
+      ]
+    },
+    {
+      "id": "arch-007",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "You need to add several payment providers, each with its own API, selected at runtime by country. Which pattern fits best?",
+        "ru": "Нужно добавить несколько платёжных провайдеров со своими API, выбираемых во время выполнения по стране. Какой паттерн подходит лучше всего?"
+      },
+      "options": [
+        {
+          "en": "Strategy behind a common interface, chosen by a factory/resolver",
+          "ru": "Strategy с общим интерфейсом, выбираемый фабрикой/резолвером"
+        },
+        {
+          "en": "Singleton",
+          "ru": "Singleton"
+        },
+        {
+          "en": "Observer",
+          "ru": "Observer"
+        },
+        {
+          "en": "Template Method in one god class",
+          "ru": "Template Method в одном god-классе"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Each provider is a strategy implementing `PaymentGateway`; a factory (or Laravel's Manager class / contextual binding) picks the implementation by country. Adding a provider means adding a class, not editing a switch (Open/Closed).",
+        "ru": "Каждый провайдер — стратегия, реализующая `PaymentGateway`; фабрика (или класс Manager / contextual binding в Laravel) выбирает реализацию по стране. Новый провайдер — новый класс, а не правка switch (принцип открытости/закрытости)."
+      }
+    },
+    {
+      "id": "arch-008",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "You want to add caching and logging around an existing `ProductRepository` without modifying it. Which pattern?",
+        "ru": "Нужно добавить кеширование и логирование вокруг существующего `ProductRepository`, не меняя его. Какой паттерн?"
+      },
+      "options": [
+        {
+          "en": "Decorator",
+          "ru": "Decorator"
+        },
+        {
+          "en": "Adapter",
+          "ru": "Adapter"
+        },
+        {
+          "en": "Facade",
+          "ru": "Facade"
+        },
+        {
+          "en": "Builder",
+          "ru": "Builder"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "A Decorator implements the same interface and wraps the original: `CachedProductRepository(LoggingProductRepository(EloquentProductRepository))`. In Laravel you can wire it with `$this->app->extend()`.",
+        "ru": "Decorator реализует тот же интерфейс и оборачивает оригинал: `CachedProductRepository(LoggingProductRepository(EloquentProductRepository))`. В Laravel это подключается через `$this->app->extend()`."
+      }
+    },
+    {
+      "id": "arch-009",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Which of these are signs that a class violates the Single Responsibility Principle?",
+        "ru": "Какие признаки говорят о нарушении принципа единственной ответственности?"
+      },
+      "options": [
+        {
+          "en": "It changes for reasons owned by different teams/stakeholders",
+          "ru": "Он меняется по причинам, за которые отвечают разные команды/заинтересованные лица"
+        },
+        {
+          "en": "Its name contains 'Manager' and it has 40 public methods",
+          "ru": "В названии «Manager», и у него 40 публичных методов"
+        },
+        {
+          "en": "It implements one interface",
+          "ru": "Он реализует один интерфейс"
+        },
+        {
+          "en": "Unit tests need to mock a mailer, a DB, an HTTP client and a PDF generator",
+          "ru": "Для unit-тестов нужно мокать почту, БД, HTTP-клиент и генератор PDF"
+        }
+      ],
+      "correct": [
+        0,
+        1,
+        3
+      ],
+      "explanation": {
+        "en": "SRP is about one reason to change (one actor). Vague names, huge APIs and many unrelated dependencies are the classic smells. Implementing one interface says nothing about responsibilities.",
+        "ru": "SRP — это одна причина для изменения (один «актор»). Расплывчатые имена, огромный API и много несвязанных зависимостей — классические признаки. Реализация одного интерфейса ни о чём не говорит."
+      }
+    },
+    {
+      "id": "arch-010",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What is an Architecture Decision Record (ADR) and how do you introduce a significant technical decision in a team?",
+        "ru": "Что такое Architecture Decision Record (ADR) и как вы вводите в команде значимое техническое решение?"
+      },
+      "answer": {
+        "en": "An ADR is a short markdown document stored in the repo: context, the decision, considered alternatives, and consequences (good and bad), with a status (proposed/accepted/superseded). Process I follow: describe the problem with data (incidents, metrics), write the ADR with 2–3 options and trade-offs, ask for async review, discuss open points in a short meeting, then accept it and link it from code/tickets. If possible, validate with a spike or proof of concept and start with a reversible step. ADRs keep the 'why' when people leave and stop the same discussion from repeating.",
+        "ru": "ADR — короткий markdown-документ в репозитории: контекст, решение, рассмотренные альтернативы и последствия (плюсы и минусы), со статусом (proposed/accepted/superseded). Мой процесс: описать проблему с данными (инциденты, метрики), написать ADR с 2–3 вариантами и компромиссами, запросить асинхронное ревью, обсудить спорные моменты на короткой встрече, затем принять и сослаться на него в коде и задачах. По возможности проверить через spike или прототип и начать с обратимого шага. ADR сохраняет «почему», когда люди уходят, и прекращает повторение одних и тех же споров."
+      },
+      "keyPoints": [
+        {
+          "en": "Context, decision, alternatives, consequences",
+          "ru": "Контекст, решение, альтернативы, последствия"
+        },
+        {
+          "en": "Stored in the repo with a status",
+          "ru": "Хранится в репозитории со статусом"
+        },
+        {
+          "en": "Backed by data; async review",
+          "ru": "Опирается на данные; асинхронное ревью"
+        },
+        {
+          "en": "Prefer spikes and reversible steps",
+          "ru": "Spike и обратимые шаги"
+        }
+      ]
+    },
+    {
+      "id": "arch-011",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do you approach refactoring a large legacy PHP codebase with no tests?",
+        "ru": "Как вы подходите к рефакторингу большого legacy-кода на PHP без тестов?"
+      },
+      "answer": {
+        "en": "First, make it safe: add characterization (golden master) tests or high-level HTTP/E2E tests around the area I am changing, add static analysis (PHPStan at a low level with a baseline) and error monitoring. Then refactor incrementally with the strangler fig pattern: route new features or endpoints to new, well-structured code while the old code keeps working, extract seams (interfaces, dependency injection) to make units testable, and use automated tools like Rector for mechanical upgrades (PHP versions, framework migrations). Ship in small, reviewable steps behind feature flags, measure, and never do a 'big bang rewrite'. Tie refactoring to business work so it gets prioritised.",
+        "ru": "Сначала сделать изменения безопасными: добавить characterization-тесты (golden master) или высокоуровневые HTTP/E2E-тесты вокруг изменяемой области, статический анализ (PHPStan на низком уровне с baseline) и мониторинг ошибок. Затем рефакторить постепенно по паттерну strangler fig: новые функции и эндпоинты направлять в новый, хорошо структурированный код, пока старый продолжает работать; выделять швы (интерфейсы, внедрение зависимостей), чтобы код стал тестируемым; механические обновления (версии PHP, миграции фреймворка) делать автоматически через Rector. Выпускать маленькими шагами за feature flags, измерять и никогда не делать «большой переписки с нуля». Привязывать рефакторинг к бизнес-задачам, чтобы он получал приоритет."
+      },
+      "keyPoints": [
+        {
+          "en": "Characterization / high-level tests first",
+          "ru": "Сначала characterization/высокоуровневые тесты"
+        },
+        {
+          "en": "Static analysis with a baseline",
+          "ru": "Статический анализ с baseline"
+        },
+        {
+          "en": "Strangler fig, incremental changes",
+          "ru": "Strangler fig, постепенные изменения"
+        },
+        {
+          "en": "Rector for mechanical upgrades",
+          "ru": "Rector для механических обновлений"
+        },
+        {
+          "en": "No big-bang rewrite; tie to business value",
+          "ru": "Без переписывания с нуля; связь с бизнес-ценностью"
+        }
+      ]
+    },
+    {
+      "id": "arch-012",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "What is dependency injection and how is it different from a service locator? Why is calling `app()` inside domain classes considered a smell?",
+        "ru": "Что такое внедрение зависимостей и чем оно отличается от service locator? Почему вызов `app()` внутри доменных классов считается плохим запахом?"
+      },
+      "answer": {
+        "en": "With DI a class receives its dependencies from outside, usually via the constructor, so they are explicit in the signature and easy to replace in tests. A service locator lets the class fetch whatever it wants from a global registry (`app(Foo::class)`, `resolve()`, facades), which hides dependencies, couples the class to the container and makes tests rely on global state. In Laravel, constructor injection with autowiring is preferred in services and domain code; facades and helpers are acceptable in thin framework-facing layers (routes, controllers, Blade).",
+        "ru": "При DI класс получает зависимости снаружи, обычно через конструктор, поэтому они явны в сигнатуре и легко заменяются в тестах. Service locator позволяет классу брать что угодно из глобального реестра (`app(Foo::class)`, `resolve()`, фасады) — это скрывает зависимости, привязывает класс к контейнеру и делает тесты зависимыми от глобального состояния. В Laravel в сервисах и доменном коде предпочтительно внедрение через конструктор с autowiring; фасады и хелперы допустимы в тонких слоях, обращённых к фреймворку (маршруты, контроллеры, Blade)."
+      },
+      "keyPoints": [
+        {
+          "en": "DI: dependencies passed in, explicit",
+          "ru": "DI: зависимости передаются снаружи, явно"
+        },
+        {
+          "en": "Service locator hides dependencies",
+          "ru": "Service locator скрывает зависимости"
+        },
+        {
+          "en": "Couples code to the container / global state",
+          "ru": "Привязывает код к контейнеру/глобальному состоянию"
+        },
+        {
+          "en": "Facades OK at the framework edges",
+          "ru": "Фасады допустимы на краях фреймворка"
+        }
+      ]
+    },
+    {
+      "id": "arch-013",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "This service is hard to test and violates DIP. Which lines are the problem?",
+        "ru": "Этот сервис сложно тестировать, и он нарушает DIP. Какие строки — проблема?"
+      },
+      "code": "<?php\nfinal class InvoiceService\n{\n    public function send(Invoice $invoice): void\n    {\n        $pdf = (new DompdfRenderer())->render($invoice);\n        $mailer = new SmtpMailer('smtp.example.com', 587);\n        $mailer->send($invoice->customer->email, $pdf);\n        $invoice->sent_at = new DateTimeImmutable();\n        $invoice->save();\n    }\n}",
+      "lang": "php",
+      "bugLines": [
+        6,
+        7,
+        9
+      ],
+      "explanation": {
+        "en": "The service instantiates concrete infrastructure (`new DompdfRenderer`, `new SmtpMailer`) and reads the system clock directly. Inject `PdfRenderer`, `Mailer` and a PSR-20 `ClockInterface` through the constructor so tests can use fakes and time can be frozen.",
+        "ru": "Сервис сам создаёт конкретную инфраструктуру (`new DompdfRenderer`, `new SmtpMailer`) и напрямую читает системное время. Внедрите `PdfRenderer`, `Mailer` и PSR-20 `ClockInterface` через конструктор, чтобы в тестах использовать фейки и «замораживать» время."
+      }
+    },
+    {
+      "id": "arch-014",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What is event sourcing? What are its benefits and costs compared to storing current state?",
+        "ru": "Что такое event sourcing? Каковы его плюсы и минусы по сравнению с хранением текущего состояния?"
+      },
+      "answer": {
+        "en": "Instead of storing the current state, you store an append-only sequence of domain events (OrderPlaced, ItemAdded, OrderShipped); current state is rebuilt by replaying them, and read models (projections) are built from the same stream. Benefits: full audit trail, time travel/debugging, new projections from history, natural fit with CQRS and integrations. Costs: event schema versioning (upcasting), snapshots for long streams, eventual consistency of projections, harder queries and GDPR deletion (crypto-shredding), and a learning curve. Use it for domains where history is the business value (finance, ledgers, compliance), not for generic CRUD. In PHP: EventSauce, Spatie laravel-event-sourcing.",
+        "ru": "Вместо текущего состояния хранится только дополняемая последовательность доменных событий (OrderPlaced, ItemAdded, OrderShipped); текущее состояние восстанавливается их воспроизведением, а модели чтения (проекции) строятся из того же потока. Плюсы: полный аудит, «путешествия во времени» и отладка, новые проекции по истории, естественное сочетание с CQRS и интеграциями. Минусы: версионирование схемы событий (upcasting), снапшоты для длинных потоков, eventual consistency проекций, сложные запросы и удаление по GDPR (crypto-shredding), порог входа. Применять там, где история — бизнес-ценность (финансы, учёт, комплаенс), а не для обычного CRUD. В PHP: EventSauce, Spatie laravel-event-sourcing."
+      },
+      "keyPoints": [
+        {
+          "en": "Append-only events as source of truth",
+          "ru": "Дополняемые события как источник истины"
+        },
+        {
+          "en": "State rebuilt by replay; projections",
+          "ru": "Состояние восстанавливается воспроизведением; проекции"
+        },
+        {
+          "en": "Benefits: audit, history, new read models",
+          "ru": "Плюсы: аудит, история, новые модели чтения"
+        },
+        {
+          "en": "Costs: versioning, snapshots, eventual consistency, GDPR",
+          "ru": "Минусы: версионирование, снапшоты, eventual consistency, GDPR"
+        }
+      ]
+    },
+    {
+      "id": "arch-015",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do you keep a large codebase consistent and high quality across a team? Which tools and practices do you use?",
+        "ru": "Как вы поддерживаете единообразие и качество большой кодовой базы в команде? Какие инструменты и практики используете?"
+      },
+      "answer": {
+        "en": "Automate what can be automated: code style with Pint/PHP-CS-Fixer and ESLint/Prettier, static analysis with PHPStan/Larastan (raising the level over time with a baseline) and TypeScript strict mode, architectural rules with Deptrac, automated refactoring with Rector, and all of it in CI as required checks together with tests and coverage on changed code. Human practices: small PRs, a code review checklist, ADRs for important decisions, a definition of done, pairing for knowledge sharing, and regular tech-debt time in the sprint. Senior responsibility is also to make the right way the easy way: templates, generators, good examples.",
+        "ru": "Автоматизировать всё, что можно: стиль кода через Pint/PHP-CS-Fixer и ESLint/Prettier, статический анализ через PHPStan/Larastan (постепенно повышая уровень с baseline) и strict-режим TypeScript, архитектурные правила через Deptrac, автоматический рефакторинг через Rector — всё в CI как обязательные проверки вместе с тестами и покрытием изменённого кода. Человеческие практики: маленькие PR, чеклист для code review, ADR для важных решений, definition of done, парное программирование для обмена знаниями, регулярное время на техдолг в спринте. Задача senior — ещё и сделать правильный путь самым простым: шаблоны, генераторы, хорошие примеры."
+      },
+      "keyPoints": [
+        {
+          "en": "Formatters and linters in CI",
+          "ru": "Форматтеры и линтеры в CI"
+        },
+        {
+          "en": "PHPStan/Larastan with baseline, TS strict",
+          "ru": "PHPStan/Larastan с baseline, строгий TS"
+        },
+        {
+          "en": "Architecture rules (Deptrac), Rector",
+          "ru": "Архитектурные правила (Deptrac), Rector"
+        },
+        {
+          "en": "Small PRs, review checklist, ADRs",
+          "ru": "Маленькие PR, чеклист ревью, ADR"
+        },
+        {
+          "en": "Make the right way the easy way",
+          "ru": "Сделать правильный путь самым простым"
+        }
+      ]
+    },
+    {
+      "id": "arch-016",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Order service must reserve stock in Inventory and charge Payment (different services). Payment fails after stock was reserved. What is the standard approach?",
+        "ru": "Сервис заказов должен зарезервировать товар в Inventory и списать деньги в Payment (разные сервисы). Оплата падает после резервирования. Какой стандартный подход?"
+      },
+      "options": [
+        {
+          "en": "Saga with a compensating action that releases the reservation",
+          "ru": "Сага с компенсирующим действием, отменяющим резерв"
+        },
+        {
+          "en": "A distributed two-phase commit across all services over HTTP",
+          "ru": "Распределённый двухфазный коммит между всеми сервисами по HTTP"
+        },
+        {
+          "en": "Retry the payment forever",
+          "ru": "Бесконечно повторять оплату"
+        },
+        {
+          "en": "Share one database between services",
+          "ru": "Использовать одну БД для всех сервисов"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Sagas split a business transaction into local transactions with compensations (release stock, cancel order), coordinated by orchestration or choreography. 2PC is fragile and rarely available across services.",
+        "ru": "Сага разбивает бизнес-транзакцию на локальные транзакции с компенсациями (снять резерв, отменить заказ), координируемые оркестрацией или хореографией. 2PC хрупок и редко доступен между сервисами."
+      }
+    },
+    {
+      "id": "arch-017",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What is idempotency and how do you make an API endpoint or a queue consumer idempotent?",
+        "ru": "Что такое идемпотентность и как сделать эндпоинт API или обработчик очереди идемпотентным?"
+      },
+      "answer": {
+        "en": "An operation is idempotent if repeating it has the same effect as doing it once. Retries, double clicks and at-least-once delivery make it essential for payments and orders. For APIs: accept an `Idempotency-Key` header, store the key with the request hash and response (in Redis/DB with a TTL), and return the stored response on repeats; use a unique DB constraint as the final guard. For consumers: store processed message IDs (dedupe table with a unique index) in the same transaction as the side effect, or design operations as upserts/state transitions ('set status = paid' instead of 'add 10 to balance'). Use locks (`Cache::lock`, `SELECT … FOR UPDATE`) to handle concurrent duplicates.",
+        "ru": "Операция идемпотентна, если повтор даёт тот же эффект, что и однократное выполнение. Из-за повторов, двойных кликов и доставки at-least-once это критично для оплат и заказов. Для API: принимать заголовок `Idempotency-Key`, сохранять ключ с хешем запроса и ответом (в Redis/БД с TTL) и при повторе отдавать сохранённый ответ; последний рубеж — уникальное ограничение в БД. Для обработчиков: сохранять ID обработанных сообщений (таблица с уникальным индексом) в той же транзакции, что и побочный эффект, или проектировать операции как upsert/переходы состояния («status = paid» вместо «прибавить 10 к балансу»). Для одновременных дублей — блокировки (`Cache::lock`, `SELECT … FOR UPDATE`)."
+      },
+      "keyPoints": [
+        {
+          "en": "Same effect when repeated",
+          "ru": "Повтор даёт тот же эффект"
+        },
+        {
+          "en": "Idempotency-Key header with stored response",
+          "ru": "Заголовок Idempotency-Key и сохранённый ответ"
+        },
+        {
+          "en": "Unique constraints / dedupe table",
+          "ru": "Уникальные ограничения / таблица дедупликации"
+        },
+        {
+          "en": "Design state transitions instead of increments",
+          "ru": "Переходы состояния вместо инкрементов"
+        },
+        {
+          "en": "Locks for concurrent duplicates",
+          "ru": "Блокировки для одновременных дублей"
+        }
+      ]
+    },
+    {
+      "id": "arch-018",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "In a modular monolith, the Billing module needs a customer's email from the Customers module. What is the best option?",
+        "ru": "В модульном монолите модулю Billing нужен email клиента из модуля Customers. Какой вариант лучший?"
+      },
+      "options": [
+        {
+          "en": "Call a public interface/facade of the Customers module (e.g. CustomerDirectory::emailOf($id))",
+          "ru": "Вызвать публичный интерфейс модуля Customers (например, CustomerDirectory::emailOf($id))"
+        },
+        {
+          "en": "Join the customers table directly in Billing's SQL",
+          "ru": "Сделать JOIN таблицы customers прямо в SQL модуля Billing"
+        },
+        {
+          "en": "Use the Customer Eloquent model inside Billing",
+          "ru": "Использовать модель Eloquent Customer внутри Billing"
+        },
+        {
+          "en": "Copy Customers code into Billing",
+          "ru": "Скопировать код Customers в Billing"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Modules communicate through explicit public APIs (or events), never through each other's tables or internal models. This keeps boundaries enforceable and allows extracting a module into a service later.",
+        "ru": "Модули общаются через явные публичные API (или события), а не через чужие таблицы и внутренние модели. Так границы можно проверять, а модуль позже можно выделить в сервис."
+      }
+    },
+    {
+      "id": "arch-019",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How would you introduce feature flags, and what risks do they bring?",
+        "ru": "Как бы вы ввели feature flags и какие риски они несут?"
+      },
+      "answer": {
+        "en": "Feature flags decouple deploy from release: code ships dark, and the feature is enabled per environment, user, team or percentage (Laravel Pennant, Unleash, LaunchDarkly). They enable trunk-based development, canary releases, A/B tests and instant kill switches. Risks: combinatorial complexity and untested flag combinations, stale flags turning into permanent dead branches, performance cost of evaluation, and configuration mistakes in production. Mitigations: types of flags with owners and expiry dates, removing a flag as part of the definition of done, testing both paths, and auditing flag changes.",
+        "ru": "Feature flags отделяют деплой от релиза: код выкатывается выключенным, а функция включается по окружению, пользователю, команде или проценту (Laravel Pennant, Unleash, LaunchDarkly). Это даёт trunk-based разработку, канареечные релизы, A/B-тесты и мгновенный «рубильник». Риски: комбинаторная сложность и непротестированные сочетания флагов, устаревшие флаги, превращающиеся в мёртвые ветки, стоимость вычисления, ошибки конфигурации в продакшене. Решения: типы флагов с владельцами и сроком жизни, удаление флага как часть definition of done, тестирование обеих веток, аудит изменений флагов."
+      },
+      "keyPoints": [
+        {
+          "en": "Decouple deploy from release",
+          "ru": "Отделение деплоя от релиза"
+        },
+        {
+          "en": "Targeting: user, percentage, environment",
+          "ru": "Таргетинг: пользователь, процент, окружение"
+        },
+        {
+          "en": "Kill switch, canary, A/B tests",
+          "ru": "Рубильник, канарейка, A/B-тесты"
+        },
+        {
+          "en": "Risks: stale flags, untested combinations",
+          "ru": "Риски: устаревшие флаги, непроверенные сочетания"
+        },
+        {
+          "en": "Owners, expiry, cleanup in DoD",
+          "ru": "Владельцы, срок жизни, удаление в DoD"
+        }
+      ]
+    },
+    {
+      "id": "arch-020",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do you estimate and communicate technical debt to non-technical stakeholders?",
+        "ru": "Как вы оцениваете технический долг и объясняете его нетехническим заинтересованным лицам?"
+      },
+      "answer": {
+        "en": "I translate debt into business impact: lead time for changes in that area, bug and incident rate, onboarding time, cloud cost, security or compliance risk. I keep a visible debt register with each item's cost of delay and the effort to fix, so it can be prioritised like any backlog item. I propose small, incremental fixes attached to features that touch the same code ('boy scout rule') plus a fixed capacity share (e.g. 15–20%) for larger items, and I report results with metrics — e.g. 'deploys of the checkout module went from 2 days to 2 hours'. I avoid jargon and frame it as risk and speed, not code beauty.",
+        "ru": "Я перевожу долг в бизнес-последствия: время на изменения в этой области, частоту багов и инцидентов, время онбординга, стоимость инфраструктуры, риски безопасности и комплаенса. Веду видимый реестр долга, где у каждого пункта есть стоимость задержки и трудоёмкость исправления, чтобы его можно было приоритизировать как обычный бэклог. Предлагаю маленькие постепенные исправления вместе с фичами, затрагивающими тот же код («правило бойскаута»), плюс фиксированную долю ресурсов (например, 15–20%) на крупные пункты, и отчитываюсь метриками — например, «деплой модуля checkout сократился с 2 дней до 2 часов». Избегаю жаргона: говорю о рисках и скорости, а не о красоте кода."
+      },
+      "keyPoints": [
+        {
+          "en": "Translate into business impact (speed, incidents, risk)",
+          "ru": "Перевод в бизнес-последствия (скорость, инциденты, риск)"
+        },
+        {
+          "en": "Visible debt register with cost of delay",
+          "ru": "Видимый реестр долга со стоимостью задержки"
+        },
+        {
+          "en": "Incremental fixes + fixed capacity share",
+          "ru": "Постепенные исправления + фиксированная доля ресурсов"
+        },
+        {
+          "en": "Report results with metrics",
+          "ru": "Отчёт о результатах метриками"
+        }
+      ]
+    }
+  ]
+}

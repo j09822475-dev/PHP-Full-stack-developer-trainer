@@ -1,0 +1,93 @@
+package com.phptrainer.app
+
+import com.phptrainer.app.data.content.ContentParser
+import com.phptrainer.app.data.content.LocalizedText
+import com.phptrainer.app.data.content.QuestionType
+import com.phptrainer.app.data.content.TopicFile
+import org.junit.Assert.assertTrue
+import org.junit.Assert.fail
+import org.junit.Test
+import java.io.File
+
+/**
+ * Validates every JSON file in `assets/content`. Runs in CI so a broken
+ * question never reaches the app.
+ */
+class ContentValidationTest {
+    private val dir = listOf(File("src/main/assets/content"), File("app/src/main/assets/content")).first { it.isDirectory }
+    private val files = dir.listFiles { f -> f.name.endsWith(".json") && f.name != "tips.json" }!!.sortedBy { it.name }
+    private val topicFiles: List<Pair<String, TopicFile>> = files.map { f ->
+        f.name to try {
+            ContentParser.parseTopicFile(f.readText())
+        } catch (e: Exception) {
+            throw AssertionError("${f.name}: ${e.message}", e)
+        }
+    }
+
+    private fun LocalizedText.complete() = en.isNotBlank() && !ru.isNullOrBlank()
+
+    @Test
+    fun tipsParse() {
+        val tips = ContentParser.parseTips(File(dir, "tips.json").readText()).tips
+        assertTrue(tips.isNotEmpty())
+        tips.forEach { assertTrue("tip without ru: ${it.text.en}", it.text.complete()) }
+    }
+
+    @Test
+    fun idsAreUnique() {
+        val topicIds = topicFiles.map { it.second.topic.id }
+        assertTrue("duplicate topic ids", topicIds.size == topicIds.toSet().size)
+        val ids = topicFiles.flatMap { it.second.questions.map { q -> q.id } }
+        val dupes = ids.groupBy { it }.filterValues { it.size > 1 }.keys
+        assertTrue("duplicate question ids: $dupes", dupes.isEmpty())
+    }
+
+    @Test
+    fun everyQuestionIsComplete() {
+        val problems = mutableListOf<String>()
+        for ((file, tf) in topicFiles) {
+            if (!tf.topic.title.complete()) problems += "$file: topic title needs en+ru"
+            for (q in tf.questions) {
+                val where = "$file/${q.id}"
+                fun check(ok: Boolean, msg: String) { if (!ok) problems += "$where: $msg" }
+
+                check(q.prompt.complete(), "prompt needs en+ru")
+                check(q.keyPoints.all { it.complete() }, "key points need en+ru")
+                q.explanation?.let { check(it.complete(), "explanation needs en+ru") }
+                when (q.type) {
+                    QuestionType.CARD -> {
+                        check(q.answer?.complete() == true, "card needs answer en+ru")
+                        check(q.keyPoints.size >= 2, "card needs at least 2 key points")
+                    }
+                    QuestionType.QUIZ, QuestionType.CODE_OUTPUT -> {
+                        check(q.options.size >= 2, "needs 2+ options")
+                        check(q.correct.isNotEmpty(), "needs a correct option")
+                        check(q.correct.all { it in q.options.indices }, "correct index out of range")
+                        check(q.correct.size == q.correct.toSet().size, "duplicate correct index")
+                        check(q.explanation != null, "needs explanation")
+                        check(q.options.map { it.en }.toSet().size == q.options.size, "duplicate options")
+                        if (q.type == QuestionType.CODE_OUTPUT) check(q.code != null, "code_output needs code")
+                    }
+                    QuestionType.FIND_BUG -> {
+                        val lines = q.code?.trimEnd('\n')?.split('\n')?.size ?: 0
+                        check(lines > 0, "find_bug needs code")
+                        check(q.bugLines.isNotEmpty(), "find_bug needs bugLines")
+                        check(q.bugLines.all { it in 1..lines }, "bugLines out of range (1..$lines)")
+                        check(q.explanation != null, "needs explanation")
+                    }
+                }
+            }
+        }
+        if (problems.isNotEmpty()) fail(problems.joinToString("\n"))
+    }
+
+    @Test
+    fun bankHasEnoughQuestions() {
+        val total = topicFiles.sumOf { it.second.questions.size }
+        assertTrue("only $total questions", total >= MIN_QUESTIONS)
+    }
+
+    companion object {
+        const val MIN_QUESTIONS = 150
+    }
+}

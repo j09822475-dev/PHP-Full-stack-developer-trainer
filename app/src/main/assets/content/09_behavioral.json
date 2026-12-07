@@ -1,0 +1,385 @@
+{
+  "topic": {
+    "id": "behavioral",
+    "title": {
+      "en": "Behavioral & Soft Skills (STAR)",
+      "ru": "Поведенческие вопросы и soft skills (STAR)"
+    },
+    "area": "soft",
+    "order": 9,
+    "description": {
+      "en": "Conflicts, incidents, mentoring, deadlines, stakeholders, remote work",
+      "ru": "Конфликты, инциденты, менторство, сроки, заинтересованные лица, удалёнка"
+    }
+  },
+  "questions": [
+    {
+      "id": "soft-001",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "\"Tell me about a time you disagreed with your team lead or a senior colleague.\" (Answer using STAR.)",
+        "ru": "«Расскажите о случае, когда вы не согласились с тимлидом или старшим коллегой». (Ответьте по STAR.)"
+      },
+      "answer": {
+        "en": "STAR example — Situation: \"Our team lead wanted to move all background jobs to a new microservice before a big release.\" Task: \"I was responsible for the queue infrastructure, and I believed the migration was too risky for the deadline.\" Action: \"Instead of arguing in the stand-up, I prepared a short comparison: risks, effort estimates, and an alternative — splitting the slowest jobs into a separate Horizon queue now and planning the service after the release. I shared it with him one-on-one and we reviewed the numbers together.\" Result: \"He agreed to the phased approach. The release went out on time with zero queue incidents, and we extracted the service two months later with much better requirements. We still use that comparison format for big decisions.\"",
+        "ru": "Структура STAR: Situation (ситуация) → Task (ваша задача) → Action (ваши действия — самая длинная часть, говорите «I») → Result (результат, лучше с цифрами, и чему научились). Что хотят услышать: вы спорите аргументами и данными, а не эмоциями; обсуждаете один на один; умеете принять итоговое решение, даже если оно не ваше («disagree and commit»). Перевод примера: «Тимлид хотел перенести все фоновые задачи в новый микросервис перед большим релизом. Я отвечал за инфраструктуру очередей и считал миграцию слишком рискованной для сроков. Вместо спора на стендапе я подготовил короткое сравнение: риски, оценки трудоёмкости и альтернативу — вынести самые медленные задачи в отдельную очередь Horizon сейчас, а сервис запланировать после релиза. Обсудил это с ним один на один. Он согласился на поэтапный подход, релиз вышел вовремя без инцидентов с очередями, а сервис мы выделили через два месяца с гораздо более ясными требованиями»."
+      },
+      "keyPoints": [
+        {
+          "en": "Situation and task briefly",
+          "ru": "Кратко ситуация и задача"
+        },
+        {
+          "en": "Data and arguments, not emotions",
+          "ru": "Данные и аргументы, а не эмоции"
+        },
+        {
+          "en": "Private, respectful conversation; offered an alternative",
+          "ru": "Разговор один на один, уважительно; предложил альтернативу"
+        },
+        {
+          "en": "Measurable result",
+          "ru": "Измеримый результат"
+        },
+        {
+          "en": "Disagree and commit / what you learned",
+          "ru": "Disagree and commit / чему научились"
+        }
+      ],
+      "tags": [
+        "star"
+      ]
+    },
+    {
+      "id": "soft-002",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "\"Tell me about a production incident you caused or handled. What did you learn?\"",
+        "ru": "«Расскажите о продакшен-инциденте, который вы вызвали или разбирали. Чему вы научились?»"
+      },
+      "answer": {
+        "en": "STAR example — Situation: \"After one of my deployments, checkout started failing for about 15% of users.\" Task: \"I was on call and the change was mine, so I owned the fix.\" Action: \"I rolled back within ten minutes, posted updates in the incident channel, and then found the cause: a migration added a NOT NULL column, and old queued jobs created orders without that field. I fixed the data, and in the post-mortem I proposed two changes: a migration review checklist with the expand/contract pattern, and a CI test that processes jobs serialised by the previous release.\" Result: \"We haven't had a similar incident since, and the checklist became part of our definition of done.\" Key message: take ownership, mitigate fast, communicate, fix the system — not just the bug.",
+        "ru": "Что хотят услышать: ответственность без оправданий («I made a mistake»), быстрое устранение последствий (откат), коммуникация во время инцидента, поиск первопричины, системные улучшения (blameless post-mortem) и вывод. Не выбирайте историю, где виноваты только другие. Перевод примера: «После одного из моих деплоев оформление заказа стало падать примерно у 15% пользователей. Я был дежурным и изменение было моим, поэтому исправление было на мне. За десять минут откатился, писал обновления в канал инцидента, затем нашёл причину: миграция добавила колонку NOT NULL, а старые задачи из очереди создавали заказы без этого поля. Исправил данные и на post-mortem предложил чеклист ревью миграций с паттерном expand/contract и CI-тест, обрабатывающий задачи, сериализованные предыдущим релизом. С тех пор подобных инцидентов не было, а чеклист стал частью definition of done»."
+      },
+      "keyPoints": [
+        {
+          "en": "Own the mistake",
+          "ru": "Признать свою ошибку"
+        },
+        {
+          "en": "Mitigate fast (rollback) and communicate",
+          "ru": "Быстро устранить (откат) и сообщать"
+        },
+        {
+          "en": "Root cause analysis",
+          "ru": "Анализ первопричины"
+        },
+        {
+          "en": "Systemic improvement from post-mortem",
+          "ru": "Системное улучшение по итогам post-mortem"
+        },
+        {
+          "en": "Lesson learned",
+          "ru": "Вывод"
+        }
+      ],
+      "tags": [
+        "star"
+      ]
+    },
+    {
+      "id": "soft-003",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "\"How do you mentor junior developers?\" Give a concrete example.",
+        "ru": "«Как вы менторите джуниоров?» Приведите конкретный пример."
+      },
+      "answer": {
+        "en": "Model answer: \"I adapt to the person, but my general approach is to give them real ownership with a safety net. For example, a junior on my team was afraid of touching our billing code. I paired with him on the first ticket, then gave him a well-scoped feature with clear acceptance criteria, and we agreed on short daily check-ins. In code reviews I asked questions rather than rewriting his code, and I linked to docs or ADRs explaining the 'why'. After three months he was handling billing tickets on his own and even presented a refactoring proposal at our tech meeting. I also try to create shared resources — onboarding docs, example PRs — so knowledge doesn't depend on me.\"",
+        "ru": "Что хотят услышать: конкретный подход (парное программирование, постепенное увеличение ответственности, ревью вопросами, регулярные встречи один на один), пример с результатом и масштабирование знаний (документация, онбординг). Полезные фразы: «I paired with…», «I gave him ownership of…», «I asked questions rather than…», «After three months he was able to…». Перевод модели: «Подстраиваюсь под человека, но в целом даю реальную ответственность со страховкой. Например, джуниор боялся трогать код биллинга. Я провёл с ним первую задачу в паре, затем дал хорошо ограниченную фичу с ясными критериями приёмки и короткие ежедневные созвоны. На ревью задавал вопросы, а не переписывал его код, и давал ссылки на документацию и ADR с объяснением «почему». Через три месяца он сам вёл задачи по биллингу и даже представил предложение по рефакторингу. Ещё я создаю общие ресурсы — документы онбординга, примеры PR, — чтобы знания не зависели от меня»."
+      },
+      "keyPoints": [
+        {
+          "en": "Ownership with a safety net",
+          "ru": "Ответственность со страховкой"
+        },
+        {
+          "en": "Pairing, scoped tasks, regular check-ins",
+          "ru": "Парная работа, ограниченные задачи, регулярные встречи"
+        },
+        {
+          "en": "Review by asking questions, explain why",
+          "ru": "Ревью вопросами, объяснение «почему»"
+        },
+        {
+          "en": "Concrete result over time",
+          "ru": "Конкретный результат со временем"
+        },
+        {
+          "en": "Scale knowledge: docs, examples",
+          "ru": "Масштабировать знания: документация, примеры"
+        }
+      ],
+      "tags": [
+        "star"
+      ]
+    },
+    {
+      "id": "soft-004",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "\"Tell me about a time you had to deliver under a tight deadline. What did you cut?\"",
+        "ru": "«Расскажите о случае, когда нужно было успеть в жёсткий срок. Что вы урезали?»"
+      },
+      "answer": {
+        "en": "STAR example — Situation: \"A big client required a CSV export and a new approval workflow two weeks before their contract renewal.\" Task: \"I was the tech lead for the feature with two developers.\" Action: \"I split the scope with the product manager into must-have and nice-to-have: the approval workflow and a basic export were must-haves; custom export columns and email digests were moved to the next sprint. We kept quality non-negotiable — tests and code review — but used Filament for the admin side instead of building custom screens. I gave the PM daily status updates and flagged a risk with the client's SSO early.\" Result: \"We delivered on time, the contract was renewed, and the deferred items shipped three weeks later.\" Key: negotiate scope, not quality; communicate risks early.",
+        "ru": "Что хотят услышать: вы управляете объёмом (scope), а не жертвуете качеством; приоритизация вместе с продактом (must-have / nice-to-have); прагматичные технические решения; ранняя коммуникация рисков; результат. Полезные фразы: «We agreed to de-scope…», «Quality was non-negotiable», «I flagged the risk early». Перевод примера: «Крупному клиенту за две недели до продления контракта понадобились CSV-экспорт и новый процесс согласования. Я был техлидом фичи с двумя разработчиками. Вместе с продактом разделил объём на обязательное и желательное: процесс согласования и базовый экспорт обязательны, настраиваемые колонки и письма-дайджесты перенесли на следующий спринт. Качество не обсуждалось — тесты и ревью оставили, но для админки взяли Filament вместо своих экранов. Ежедневно сообщал продакту статус и рано предупредил о риске с SSO клиента. Сдали вовремя, контракт продлили, отложенное выпустили через три недели»."
+      },
+      "keyPoints": [
+        {
+          "en": "Negotiate scope with product (must/nice-to-have)",
+          "ru": "Согласовать объём с продактом (must/nice-to-have)"
+        },
+        {
+          "en": "Keep quality non-negotiable",
+          "ru": "Качество не обсуждается"
+        },
+        {
+          "en": "Pragmatic technical shortcuts (e.g. Filament)",
+          "ru": "Прагматичные технические решения (например, Filament)"
+        },
+        {
+          "en": "Communicate risks early",
+          "ru": "Рано сообщать о рисках"
+        },
+        {
+          "en": "Result and follow-up",
+          "ru": "Результат и последующие шаги"
+        }
+      ],
+      "tags": [
+        "star"
+      ]
+    },
+    {
+      "id": "soft-005",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "\"How do you explain a technical problem to a non-technical stakeholder?\" Give an example.",
+        "ru": "«Как вы объясняете техническую проблему нетехническому заинтересованному лицу?» Приведите пример."
+      },
+      "answer": {
+        "en": "Model answer: \"I start with the impact they care about, not the technology, then offer options with trade-offs and a recommendation. For example, our sales director asked why a reporting feature would take three weeks. Instead of talking about database indexes, I said: 'Right now the reports read from the same database as our customers' checkout. If we add heavy reports there, checkout can slow down during peak hours. Option A is two weeks but reports update once per hour; option B is three weeks with real-time data. I'd recommend A, because the sales team checks reports in the morning anyway.' She chose option A in five minutes.\" Use analogies, avoid jargon, quantify, and confirm understanding.",
+        "ru": "Что хотят услышать: начинать с бизнес-последствий, а не с технологий; давать варианты с компромиссами (сроки, стоимость, риск) и рекомендацию; использовать аналогии, избегать жаргона, проверять понимание. Перевод примера: «Директор по продажам спросила, почему отчёт займёт три недели. Вместо разговора об индексах я сказал: „Сейчас отчёты читают ту же базу, что и оформление заказов клиентами. Если добавить туда тяжёлые отчёты, оформление может замедлиться в часы пик. Вариант A — две недели, но отчёты обновляются раз в час; вариант B — три недели с данными в реальном времени. Рекомендую A, потому что отдел продаж всё равно смотрит отчёты по утрам“. Она выбрала вариант A за пять минут»."
+      },
+      "keyPoints": [
+        {
+          "en": "Start with business impact",
+          "ru": "Начать с бизнес-последствий"
+        },
+        {
+          "en": "Options with trade-offs (time, cost, risk)",
+          "ru": "Варианты с компромиссами (время, стоимость, риск)"
+        },
+        {
+          "en": "Give a recommendation",
+          "ru": "Дать рекомендацию"
+        },
+        {
+          "en": "No jargon, use analogies",
+          "ru": "Без жаргона, с аналогиями"
+        },
+        {
+          "en": "Confirm understanding",
+          "ru": "Проверить понимание"
+        }
+      ],
+      "tags": [
+        "star"
+      ]
+    },
+    {
+      "id": "soft-006",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "\"How do you work in a fully remote, distributed team across time zones?\"",
+        "ru": "«Как вы работаете в полностью удалённой распределённой команде в разных часовых поясах?»"
+      },
+      "answer": {
+        "en": "Model answer: \"I default to asynchronous, written communication: clear PR descriptions, decisions documented in tickets or ADRs, and status updates that someone in another time zone can act on without a call. I write messages that include context, what I need and by when — for example, 'Blocked on the API contract for refunds; could you confirm the error format by Thursday 10:00 CET? Draft is here.' I protect overlap hours for things that really need real-time discussion, like design debates or pairing, and I keep my calendar and Slack status up to date. I'm also proactive about visibility — sharing demos and short Loom videos — because in remote teams good work can be invisible if you don't communicate it.\"",
+        "ru": "Что хотят услышать: асинхронная письменная коммуникация по умолчанию, сообщения с контекстом и чёткой просьбой, документирование решений, разумное использование общих часов, проактивность и видимость работы, самоорганизация. Полезная фраза-шаблон: «Blocked on X; could you … by <day, time, timezone>? Context: …». Перевод модели: «По умолчанию работаю асинхронно и письменно: ясные описания PR, решения в задачах или ADR, статусы, по которым коллега в другом поясе может действовать без созвона. Пишу сообщения с контекстом, просьбой и сроком. Общие часы берегу для того, что действительно требует живого обсуждения, — споров о дизайне или парной работы. Обновляю календарь и статус. И проактивно показываю результаты — демо, короткие видео, — потому что в удалённой команде хорошая работа может остаться незамеченной»."
+      },
+      "keyPoints": [
+        {
+          "en": "Async-first, written communication",
+          "ru": "Асинхронность и письменная коммуникация по умолчанию"
+        },
+        {
+          "en": "Messages with context, ask and deadline",
+          "ru": "Сообщения с контекстом, просьбой и сроком"
+        },
+        {
+          "en": "Document decisions",
+          "ru": "Документировать решения"
+        },
+        {
+          "en": "Use overlap hours wisely",
+          "ru": "Разумно использовать общие часы"
+        },
+        {
+          "en": "Proactive visibility of work",
+          "ru": "Проактивно показывать работу"
+        }
+      ],
+      "tags": [
+        "star"
+      ]
+    },
+    {
+      "id": "soft-007",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "\"What is your biggest weakness?\"",
+        "ru": "«Какая ваша самая большая слабость?»"
+      },
+      "answer": {
+        "en": "Model answer: \"In the past I tended to take on too much myself instead of delegating — I'd fix things quickly because it felt faster than explaining. As I moved into a senior role, I realised it created a bottleneck and didn't help the team grow. So now I deliberately hand over tasks I could do myself, especially to juniors, with clear context and a review checkpoint, and I track in our retro whether anything is blocked on me. It's still something I watch, but the team is much more independent now.\" Pick a real but non-critical weakness, show awareness, concrete actions and progress. Avoid clichés like 'I'm a perfectionist' and avoid weaknesses that are core to the job.",
+        "ru": "Выберите реальную, но некритичную для роли слабость; покажите осознание, конкретные действия и прогресс. Избегайте клише вроде «я перфекционист» и слабостей, ключевых для работы. Перевод модели: «Раньше я брал слишком много на себя вместо делегирования — быстро чинил сам, потому что это казалось быстрее, чем объяснять. Став senior, я понял, что это создаёт узкое место и не помогает команде расти. Теперь сознательно передаю задачи, которые мог бы сделать сам, особенно джуниорам, с ясным контекстом и точкой проверки, и на ретро отслеживаю, не блокируется ли что-то на мне. Я всё ещё за этим слежу, но команда стала гораздо самостоятельнее»."
+      },
+      "keyPoints": [
+        {
+          "en": "Real but non-critical weakness",
+          "ru": "Реальная, но некритичная слабость"
+        },
+        {
+          "en": "Self-awareness: why it was a problem",
+          "ru": "Осознание: почему это было проблемой"
+        },
+        {
+          "en": "Concrete actions taken",
+          "ru": "Конкретные действия"
+        },
+        {
+          "en": "Progress / current state",
+          "ru": "Прогресс / текущее состояние"
+        },
+        {
+          "en": "No clichés",
+          "ru": "Без клише"
+        }
+      ],
+      "tags": [
+        "star"
+      ]
+    },
+    {
+      "id": "soft-008",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "In a STAR answer, which part should usually take the most time?",
+        "ru": "Какая часть ответа по STAR обычно должна занимать больше всего времени?"
+      },
+      "options": [
+        {
+          "en": "Action — what YOU specifically did and why",
+          "ru": "Action — что именно ВЫ сделали и почему"
+        },
+        {
+          "en": "Situation — the full company background",
+          "ru": "Situation — подробная история компании"
+        },
+        {
+          "en": "Task — the job description",
+          "ru": "Task — описание должности"
+        },
+        {
+          "en": "None — keep everything equally short",
+          "ru": "Никакая — всё одинаково коротко"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Roughly: Situation + Task 20%, Action 60%, Result 20%. Interviewers evaluate your decisions and behaviour, so use 'I' for your actions (not only 'we') and end with a measurable result and a lesson.",
+        "ru": "Примерно: Situation + Task — 20%, Action — 60%, Result — 20%. Интервьюеры оценивают ваши решения и поведение, поэтому говорите «I» о своих действиях (а не только «we») и заканчивайте измеримым результатом и выводом."
+      }
+    },
+    {
+      "id": "soft-009",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "\"Tell me about a time you improved a process or introduced a new practice in your team.\"",
+        "ru": "«Расскажите, как вы улучшили процесс или внедрили новую практику в команде»."
+      },
+      "answer": {
+        "en": "STAR example — Situation: \"Our pull requests waited two to three days for review, and bugs often slipped into production.\" Task: \"As the most senior developer, I wanted to speed up delivery without lowering quality.\" Action: \"I collected data from GitHub for a month, presented it in the retro, and proposed three experiments: a PR size guideline, a daily review slot after stand-up, and automated checks — Pint, PHPStan and tests — so reviewers focus on logic. I set up the CI myself and wrote a short review checklist.\" Result: \"After six weeks the average review time dropped from 2.5 days to 6 hours, and production bugs per sprint went down by about 40%. The team kept all three practices.\"",
+        "ru": "Что хотят услышать: вы замечаете проблему, опираетесь на данные, вовлекаете команду (а не навязываете), запускаете эксперимент, измеряете результат. Перевод примера: «PR ждали ревью два-три дня, баги часто попадали в продакшен. Как самый опытный разработчик я хотел ускорить поставку без потери качества. Месяц собирал данные из GitHub, показал их на ретро и предложил три эксперимента: правило о размере PR, ежедневный слот для ревью после стендапа и автопроверки — Pint, PHPStan и тесты, — чтобы ревьюеры смотрели на логику. CI настроил сам и написал короткий чеклист ревью. Через шесть недель среднее время ревью снизилось с 2,5 дней до 6 часов, а баги в продакшене за спринт — примерно на 40%. Команда сохранила все три практики»."
+      },
+      "keyPoints": [
+        {
+          "en": "Noticed a problem with data",
+          "ru": "Заметил проблему, опираясь на данные"
+        },
+        {
+          "en": "Involved the team (retro), proposed experiments",
+          "ru": "Вовлёк команду (ретро), предложил эксперименты"
+        },
+        {
+          "en": "Did hands-on work (CI, checklist)",
+          "ru": "Сделал руками (CI, чеклист)"
+        },
+        {
+          "en": "Measured the result",
+          "ru": "Измерил результат"
+        }
+      ],
+      "tags": [
+        "star"
+      ]
+    },
+    {
+      "id": "soft-010",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "The product manager asks you to estimate a vague feature in a meeting right now. What is the most senior response?",
+        "ru": "Продакт просит прямо сейчас на встрече оценить расплывчатую фичу. Какой ответ самый «сеньорный»?"
+      },
+      "options": [
+        {
+          "en": "Give a rough range with assumptions, list unknowns, and offer a refined estimate after a short spike",
+          "ru": "Дать грубую вилку с допущениями, перечислить неизвестные и предложить уточнённую оценку после короткого исследования"
+        },
+        {
+          "en": "Give an exact number of hours to look confident",
+          "ru": "Назвать точное число часов, чтобы выглядеть уверенно"
+        },
+        {
+          "en": "Refuse to estimate until there is a full specification",
+          "ru": "Отказаться оценивать до полной спецификации"
+        },
+        {
+          "en": "Say 'it depends' and change the subject",
+          "ru": "Сказать «зависит от обстоятельств» и сменить тему"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Seniors make uncertainty explicit: 'Roughly 1–3 weeks, assuming we reuse the existing payment flow. The big unknown is the ERP integration — I can give a tighter estimate after a two-day spike.' Break the work down and suggest a smaller first increment.",
+        "ru": "Senior делает неопределённость явной: «Примерно 1–3 недели, если переиспользуем существующий процесс оплаты. Главная неизвестная — интеграция с ERP; после двухдневного исследования дам более точную оценку». Разбейте работу и предложите меньший первый шаг."
+      }
+    }
+  ]
+}

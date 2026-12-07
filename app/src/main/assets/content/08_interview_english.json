@@ -1,0 +1,369 @@
+{
+  "topic": {
+    "id": "english",
+    "title": {
+      "en": "Interview English",
+      "ru": "Английский для собеседования"
+    },
+    "area": "english",
+    "order": 8,
+    "description": {
+      "en": "Self-presentation, clarifying, grammar traps, HR questions",
+      "ru": "Самопрезентация, уточнения, грамматические ловушки, HR-вопросы"
+    }
+  },
+  "questions": [
+    {
+      "id": "eng-001",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "\"Tell me about yourself.\" — Give a 60–90 second answer for a Senior PHP Full Stack role.",
+        "ru": "«Расскажите о себе» — ответ на 60–90 секунд для позиции Senior PHP Full Stack."
+      },
+      "answer": {
+        "en": "Model answer: \"I'm a full-stack developer with about seven years of experience, mostly with PHP and Laravel on the backend and React with TypeScript on the frontend. In my current role at a B2B SaaS company I lead the development of our billing and subscription module — I redesigned it as a separate module with queues and an outbox, which cut failed payments by about 30 percent. I also mentor two junior developers and introduced PHPStan and automated tests into our CI. Before that I worked at an agency, where I built e-commerce projects end to end. Now I'm looking for a product company where I can own larger features and help shape the architecture, and your platform for … really caught my attention because …\"",
+        "ru": "Структура: настоящее → прошлое → будущее (present – past – future). 1) Кто вы сейчас: роль, опыт, стек. 2) Одно-два достижения с цифрами. 3) Что вы делали раньше (кратко). 4) Почему вы ищете работу и почему именно эта компания. Не пересказывайте резюме по годам, не рассказывайте о личной жизни. Перевод модели ответа: «Я full-stack разработчик с опытом около семи лет, в основном PHP и Laravel на бэкенде и React с TypeScript на фронтенде. Сейчас в B2B SaaS-компании я руковожу разработкой модуля биллинга и подписок — переработал его в отдельный модуль с очередями и outbox, что сократило неудачные платежи примерно на 30%. Также менторю двух джуниоров и внедрил PHPStan и автотесты в CI. До этого работал в агентстве, где делал e-commerce проекты целиком. Сейчас ищу продуктовую компанию, где смогу отвечать за крупные функции и влиять на архитектуру, и ваша платформа … привлекла меня тем, что …»"
+      },
+      "keyPoints": [
+        {
+          "en": "Present: role, years, stack",
+          "ru": "Настоящее: роль, опыт, стек"
+        },
+        {
+          "en": "1–2 achievements with numbers",
+          "ru": "1–2 достижения с цифрами"
+        },
+        {
+          "en": "Brief past experience",
+          "ru": "Кратко о прошлом опыте"
+        },
+        {
+          "en": "Why this company / what you look for next",
+          "ru": "Почему эта компания / что ищете дальше"
+        },
+        {
+          "en": "60–90 seconds, no life story",
+          "ru": "60–90 секунд, без биографии"
+        }
+      ],
+      "tags": [
+        "speaking"
+      ]
+    },
+    {
+      "id": "eng-002",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "\"Walk me through the architecture of a project you're proud of.\"",
+        "ru": "«Расскажите об архитектуре проекта, которым вы гордитесь»."
+      },
+      "answer": {
+        "en": "Model answer: \"Sure. One project I'm proud of is a multi-tenant booking platform. At a high level, it's a Laravel modular monolith with a React and Inertia frontend. We had four main modules — Bookings, Payments, Notifications and Reporting — each with its own public interface, and we enforced the boundaries with Deptrac. Data lived in PostgreSQL with row-level tenant scoping, and we used Redis for caching and Horizon-managed queues. The trickiest part was double bookings under load, so we used database constraints plus pessimistic locks on time slots. If I did it again, I would introduce read models for reporting earlier, because the reporting queries started to slow down the main database.\"",
+        "ru": "Структура: 1) Контекст: что за продукт, масштаб (пользователи, RPS, команда). 2) Общая картина: основные компоненты и почему так. 3) Одна интересная техническая проблема и как вы её решили. 4) Ваша роль («I designed…», «I led…»). 5) Что бы сделали иначе — показывает зрелость. Полезные фразы: «At a high level…», «The trickiest part was…», «We chose X over Y because…», «In hindsight, I would…». Перевод модели: «Один проект, которым я горжусь, — мультитенантная платформа бронирования. В целом это модульный монолит на Laravel с фронтендом на React и Inertia. Было четыре модуля — бронирования, платежи, уведомления и отчёты — у каждого свой публичный интерфейс, границы проверялись Deptrac. Данные в PostgreSQL с разделением по тенантам, Redis для кеша и очередей под Horizon. Сложнее всего были двойные бронирования под нагрузкой — использовали ограничения в БД и пессимистичные блокировки слотов. Сейчас я бы раньше ввёл модели чтения для отчётов, потому что отчётные запросы начали замедлять основную БД»."
+      },
+      "keyPoints": [
+        {
+          "en": "Context and scale",
+          "ru": "Контекст и масштаб"
+        },
+        {
+          "en": "High-level components and why",
+          "ru": "Основные компоненты и почему"
+        },
+        {
+          "en": "One hard problem and the solution",
+          "ru": "Одна сложная проблема и решение"
+        },
+        {
+          "en": "Your own role ('I', not only 'we')",
+          "ru": "Ваша роль («I», а не только «we»)"
+        },
+        {
+          "en": "What you would do differently",
+          "ru": "Что бы сделали иначе"
+        }
+      ],
+      "tags": [
+        "speaking"
+      ]
+    },
+    {
+      "id": "eng-003",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "You didn't understand the interviewer's question (accent, bad connection, unknown term). What exactly do you say?",
+        "ru": "Вы не поняли вопрос интервьюера (акцент, плохая связь, незнакомый термин). Что именно вы скажете?"
+      },
+      "answer": {
+        "en": "Useful phrases: \"Sorry, could you repeat the question? The connection broke up a little.\" — \"Just to make sure I understand: you're asking how I would handle X when Y happens, right?\" — \"Could you rephrase that? I'm not sure I understood the part about …\" — \"I haven't worked with that tool specifically. Do you mean something similar to …?\" Clarifying is a strength in interviews: it shows you don't jump to conclusions. Paraphrasing the question also buys you a few seconds to think.",
+        "ru": "Полезные фразы: «Извините, могли бы вы повторить вопрос? Связь немного прерывалась». — «Чтобы убедиться, что я понял: вы спрашиваете, как я поступлю с X, когда происходит Y, верно?» — «Не могли бы вы переформулировать? Я не уверен, что понял часть про …» — «С этим инструментом я не работал. Вы имеете в виду что-то похожее на …?» Уточнять — это сильная сторона на интервью: показывает, что вы не делаете поспешных выводов. Пересказ вопроса своими словами ещё и даёт несколько секунд на размышление."
+      },
+      "keyPoints": [
+        {
+          "en": "Ask to repeat politely",
+          "ru": "Вежливо попросить повторить"
+        },
+        {
+          "en": "Paraphrase to confirm understanding",
+          "ru": "Перефразировать для проверки понимания"
+        },
+        {
+          "en": "Ask to rephrase a specific part",
+          "ru": "Попросить переформулировать конкретную часть"
+        },
+        {
+          "en": "Connect an unknown term to something you know",
+          "ru": "Связать незнакомый термин с известным"
+        }
+      ],
+      "tags": [
+        "speaking"
+      ]
+    },
+    {
+      "id": "eng-004",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "You don't know the answer to a technical question. How do you respond in English without sounding lost?",
+        "ru": "Вы не знаете ответа на технический вопрос. Как ответить по-английски, не выглядя растерянным?"
+      },
+      "answer": {
+        "en": "Be honest and show how you think: \"I haven't used that in production, so I don't want to guess. But here's how I'd approach it: …\" — \"I'm not 100% sure about the exact syntax, but conceptually it works like this: …\" — \"Let me think out loud for a second.\" — \"My first guess would be X, and I'd verify it by checking the docs or writing a quick test.\" Never bluff — experienced interviewers notice. Showing a reasoning process and how you'd find the answer is valued more than memorised facts.",
+        "ru": "Будьте честны и покажите ход мыслей: «Я не использовал это в продакшене, поэтому не хочу гадать. Но вот как я бы подошёл: …» — «Я не уверен на 100% в точном синтаксисе, но концептуально это работает так: …» — «Позвольте подумать вслух». — «Моё первое предположение — X, и я бы проверил его по документации или быстрым тестом». Никогда не блефуйте — опытные интервьюеры это замечают. Ход рассуждений и умение найти ответ ценятся выше заученных фактов."
+      },
+      "keyPoints": [
+        {
+          "en": "Admit it honestly",
+          "ru": "Честно признать"
+        },
+        {
+          "en": "Explain how you would approach/find it",
+          "ru": "Объяснить, как бы подошли/нашли ответ"
+        },
+        {
+          "en": "Think out loud",
+          "ru": "Рассуждать вслух"
+        },
+        {
+          "en": "Never bluff",
+          "ru": "Никогда не блефовать"
+        }
+      ],
+      "tags": [
+        "speaking"
+      ]
+    },
+    {
+      "id": "eng-005",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Which phrasing sounds most professional when you disagree with the interviewer's suggested solution?",
+        "ru": "Какая формулировка звучит наиболее профессионально, когда вы не согласны с решением, предложенным интервьюером?"
+      },
+      "options": [
+        {
+          "en": "\"That could work. My concern is that it might not scale for large tenants — what if we cached it per tenant instead?\"",
+          "ru": "«Это может сработать. Меня беспокоит, что это может не масштабироваться для крупных тенантов — что если кешировать по тенанту?»"
+        },
+        {
+          "en": "\"No, that's wrong.\"",
+          "ru": "«Нет, это неправильно.»"
+        },
+        {
+          "en": "\"I guess you're right.\" (even though you think it's wrong)",
+          "ru": "«Наверное, вы правы.» (хотя вы считаете иначе)"
+        },
+        {
+          "en": "\"In my company we never do it like that.\"",
+          "ru": "«В моей компании так никогда не делают.»"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Acknowledge, state the concern with a reason, and propose an alternative as a question. Senior candidates are expected to push back respectfully with arguments.",
+        "ru": "Признать идею, назвать опасение с причиной и предложить альтернативу в форме вопроса. От senior-кандидатов ждут уважительного, но аргументированного несогласия."
+      }
+    },
+    {
+      "id": "eng-006",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Choose the grammatically correct sentence.",
+        "ru": "Выберите грамматически правильное предложение."
+      },
+      "options": [
+        {
+          "en": "I have been working with Laravel for six years.",
+          "ru": "I have been working with Laravel for six years."
+        },
+        {
+          "en": "I am working with Laravel since six years.",
+          "ru": "I am working with Laravel since six years."
+        },
+        {
+          "en": "I work with Laravel since 2020.",
+          "ru": "I work with Laravel since 2020."
+        },
+        {
+          "en": "I have worked with Laravel since six years.",
+          "ru": "I have worked with Laravel since six years."
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "For an action that started in the past and continues now, use Present Perfect (Continuous): 'have been working' + 'for' + a period, or 'since' + a point in time ('since 2020'). Russian speakers often say 'I am working since…' — a typical mistake.",
+        "ru": "Для действия, начавшегося в прошлом и продолжающегося сейчас, используется Present Perfect (Continuous): 'have been working' + 'for' + период или 'since' + момент ('since 2020'). Русскоязычные часто говорят 'I am working since…' — типичная ошибка."
+      }
+    },
+    {
+      "id": "eng-007",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Which sentence uses articles correctly?",
+        "ru": "В каком предложении артикли употреблены правильно?"
+      },
+      "options": [
+        {
+          "en": "We moved the reporting queries to a read replica, and the main database became much faster.",
+          "ru": "We moved the reporting queries to a read replica, and the main database became much faster."
+        },
+        {
+          "en": "We moved reporting queries to read replica, and main database became much faster.",
+          "ru": "We moved reporting queries to read replica, and main database became much faster."
+        },
+        {
+          "en": "We moved the reporting queries to the read replica, and a main database became much faster.",
+          "ru": "We moved the reporting queries to the read replica, and a main database became much faster."
+        },
+        {
+          "en": "We moved a reporting queries to a read replica, and the main database became much faster.",
+          "ru": "We moved a reporting queries to a read replica, and the main database became much faster."
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "'a read replica' — one of possibly many, mentioned for the first time; 'the main database' — the specific one both speakers know; 'the reporting queries' — specific queries in context. 'a' never goes with plurals. Missing articles are the most noticeable mistake of Russian speakers.",
+        "ru": "'a read replica' — одна из возможных, упомянута впервые; 'the main database' — конкретная, известная обоим собеседникам; 'the reporting queries' — конкретные запросы из контекста. 'a' не ставится перед множественным числом. Пропуск артиклей — самая заметная ошибка русскоязычных."
+      }
+    },
+    {
+      "id": "eng-008",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "\"Why do you want to leave your current job?\" and \"What are your salary expectations?\" — answer both in English.",
+        "ru": "«Почему вы хотите уйти с текущей работы?» и «Каковы ваши зарплатные ожидания?» — ответьте на оба вопроса по-английски."
+      },
+      "answer": {
+        "en": "Leaving: stay positive and future-focused: \"I've learned a lot in my current role, and I'm proud of what we've built. But the product is quite stable now, and I'm looking for bigger technical challenges and more ownership of architecture — which is exactly what this role offers.\" Never criticise your current employer. Salary: research the market for the country and city first, give a range based on your research and mention flexibility: \"Based on my research for senior full-stack roles in Berlin and my experience, I'm looking for a range of 75 to 85 thousand euros gross per year, depending on the overall package.\" Clarify gross/net, bonus, remote and relocation support.",
+        "ru": "Уход: позитивно и с прицелом на будущее: «Я многому научился на текущей работе и горжусь тем, что мы сделали. Но продукт сейчас довольно стабилен, а я ищу более серьёзные технические задачи и больше ответственности за архитектуру — именно это предлагает эта роль». Никогда не критикуйте текущего работодателя. Зарплата: заранее изучите рынок для страны и города, назовите вилку на основе исследования и покажите гибкость: «По моему анализу рынка для senior full-stack в Берлине и с учётом опыта я рассчитываю на 75–85 тысяч евро брутто в год, в зависимости от общего пакета». Уточняйте брутто/нетто, бонусы, удалёнку и помощь с релокацией."
+      },
+      "keyPoints": [
+        {
+          "en": "Leaving: positive, future-focused, no criticism",
+          "ru": "Уход: позитивно, о будущем, без критики"
+        },
+        {
+          "en": "Connect the reason to this role",
+          "ru": "Связать причину с этой ролью"
+        },
+        {
+          "en": "Salary: market research, a range, gross per year",
+          "ru": "Зарплата: анализ рынка, вилка, брутто в год"
+        },
+        {
+          "en": "Mention the whole package / flexibility",
+          "ru": "Упомянуть весь пакет / гибкость"
+        }
+      ],
+      "tags": [
+        "speaking"
+      ]
+    },
+    {
+      "id": "eng-009",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "\"Do you have any questions for us?\" — Prepare 4–5 good questions for the end of a senior interview.",
+        "ru": "«У вас есть вопросы к нам?» — подготовьте 4–5 хороших вопросов для конца senior-интервью."
+      },
+      "answer": {
+        "en": "Good questions: \"What does success look like in this role after the first six months?\" — \"How are technical decisions made here — who is involved, and do you use ADRs or RFCs?\" — \"What's the biggest technical challenge the team is facing right now?\" — \"How do you balance new features and technical debt?\" — \"What does your release process look like, and how often do you deploy?\" — \"How is the team structured, and who would I work with most closely?\" Avoid questions answered on the website, and leave salary/benefits to the HR stage unless they bring it up. Always have questions — 'No, I'm fine' signals low interest.",
+        "ru": "Хорошие вопросы: «Как выглядит успех в этой роли через первые шесть месяцев?» — «Как здесь принимаются технические решения — кто участвует, используете ли вы ADR или RFC?» — «Какая самая большая техническая проблема у команды сейчас?» — «Как вы балансируете новые функции и технический долг?» — «Как устроен процесс релиза и как часто вы деплоите?» — «Как устроена команда и с кем я буду работать теснее всего?» Не задавайте вопросов, ответы на которые есть на сайте, а зарплату и бонусы оставьте для HR-этапа, если их не подняли сами. Вопросы нужны всегда — «Нет, всё понятно» говорит о низком интересе."
+      },
+      "keyPoints": [
+        {
+          "en": "Success criteria for the role",
+          "ru": "Критерии успеха в роли"
+        },
+        {
+          "en": "How technical decisions are made",
+          "ru": "Как принимаются технические решения"
+        },
+        {
+          "en": "Current challenges, tech debt balance",
+          "ru": "Текущие проблемы, баланс с техдолгом"
+        },
+        {
+          "en": "Release process and team structure",
+          "ru": "Процесс релиза и структура команды"
+        },
+        {
+          "en": "Always ask something",
+          "ru": "Всегда задавать вопросы"
+        }
+      ],
+      "tags": [
+        "speaking"
+      ]
+    },
+    {
+      "id": "eng-010",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Which word means 'компромисс' in a technical discussion, as in 'there is always a ___ between consistency and availability'?",
+        "ru": "Какое слово означает «компромисс» в технической дискуссии, как в 'there is always a ___ between consistency and availability'?"
+      },
+      "options": [
+        {
+          "en": "trade-off",
+          "ru": "trade-off"
+        },
+        {
+          "en": "compromise of",
+          "ru": "compromise of"
+        },
+        {
+          "en": "exchange",
+          "ru": "exchange"
+        },
+        {
+          "en": "bargain",
+          "ru": "bargain"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "'Trade-off' is the standard term for balancing two competing qualities. Useful phrases: 'The trade-off here is…', 'We traded some consistency for availability', 'It's a trade-off between speed and safety'.",
+        "ru": "'Trade-off' — стандартный термин для баланса двух конкурирующих качеств. Полезные фразы: 'The trade-off here is…', 'We traded some consistency for availability', 'It's a trade-off between speed and safety'."
+      }
+    }
+  ]
+}

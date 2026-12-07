@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PHP Interview Coach</string>
+
+    <string name="nav_home">Сегодня</string>
+    <string name="nav_topics">Темы</string>
+    <string name="nav_progress">Прогресс</string>
+    <string name="nav_settings">Настройки</string>
+
+    <string name="home_title">Senior PHP Full Stack</string>
+    <string name="home_subtitle">Laravel · React · Английский · Soft skills</string>
+    <string name="home_due">К повторению</string>
+    <string name="home_new">Новых сегодня</string>
+    <string name="home_done_today">Ответов сегодня</string>
+    <string name="home_streak">Дней подряд</string>
+    <string name="home_start_daily">Начать ежедневную сессию</string>
+    <string name="home_nothing_due">Повторять нечего. Выберите тему или возвращайтесь завтра.</string>
+    <string name="home_goal">Цель на день: %1$d / %2$d</string>
+    <string name="home_loading">Загружаем вопросы…</string>
+    <string name="home_tip_title">Совет к собеседованию</string>
+
+    <string name="topics_title">Темы</string>
+    <string name="topic_progress">Изучено %1$d из %2$d · к повторению %3$d</string>
+    <string name="topic_practice">Тренировать</string>
+    <string name="area_tech">Техника</string>
+    <string name="area_english">Английский</string>
+    <string name="area_soft">Soft skills</string>
+
+    <string name="session_title_daily">Ежедневная сессия</string>
+    <string name="session_counter">%1$d / %2$d</string>
+    <string name="session_show_answer">Показать ответ</string>
+    <string name="session_check">Проверить</string>
+    <string name="session_next">Дальше</string>
+    <string name="session_your_answer">Ваш ответ (необязательно, на английском)</string>
+    <string name="session_reference_answer">Эталонный ответ</string>
+    <string name="session_key_points">Ключевые пункты — отметьте, что вы раскрыли</string>
+    <string name="session_covered">Раскрыто %1$d из %2$d</string>
+    <string name="session_rate">Насколько хорошо вы ответили?</string>
+    <string name="rating_again">Снова</string>
+    <string name="rating_hard">Трудно</string>
+    <string name="rating_good">Хорошо</string>
+    <string name="rating_easy">Легко</string>
+    <string name="session_correct">Верно</string>
+    <string name="session_wrong">Не совсем</string>
+    <string name="session_explanation">Объяснение</string>
+    <string name="session_translate">Перевод</string>
+    <string name="session_original">Оригинал</string>
+    <string name="session_tap_bug">Нажмите на строку(и) с ошибкой</string>
+    <string name="session_select_multiple">Выберите все верные варианты</string>
+    <string name="session_finished_title">Сессия завершена</string>
+    <string name="session_finished_stats">Ответов: %1$d · Верно или «Хорошо»+: %2$d</string>
+    <string name="session_back_home">Назад</string>
+    <string name="session_empty">Сейчас нечего тренировать.</string>
+    <string name="session_close">Закрыть сессию</string>
+    <string name="session_bug_lines">Ошибка в строке(ах): %1$s</string>
+
+    <string name="level_middle">Middle</string>
+    <string name="level_senior">Senior</string>
+    <string name="type_card">Открытый вопрос</string>
+    <string name="type_quiz">Тест</string>
+    <string name="type_code_output">Вывод кода</string>
+    <string name="type_find_bug">Найди баг</string>
+
+    <string name="progress_title">Прогресс</string>
+    <string name="progress_total">Вопросов в банке</string>
+    <string name="progress_studied">Изучено</string>
+    <string name="progress_mastered">Усвоено (интервал ≥ 21 дня)</string>
+    <string name="progress_accuracy">Точность за 14 дней</string>
+    <string name="progress_by_topic">По темам</string>
+    <string name="progress_activity">Ответов в день за 14 дней</string>
+
+    <string name="settings_title">Настройки</string>
+    <string name="settings_ui_language">Язык интерфейса</string>
+    <string name="settings_lang_system">Системный</string>
+    <string name="settings_content_language">Язык вопросов</string>
+    <string name="settings_content_language_hint">Собеседования идут на английском — оставьте EN и используйте «Перевод», если трудно.</string>
+    <string name="settings_new_per_day">Новых вопросов в день</string>
+    <string name="settings_session_size">Вопросов в сессии</string>
+    <string name="settings_reset">Сбросить весь прогресс</string>
+    <string name="settings_reset_confirm">Удалить всю историю повторений и расписание? Это нельзя отменить.</string>
+    <string name="settings_reset_done">Прогресс сброшен</string>
+    <string name="settings_about">Работает полностью офлайн. Версия %1$s · %2$d вопросов</string>
+    <string name="cancel">Отмена</string>
+    <string name="confirm">Удалить</string>
+
+    <string name="interval_minutes">%1$d мин</string>
+    <string name="interval_days">%1$d дн</string>
+    <string name="interval_months">%1$.1f мес</string>
+</resources>

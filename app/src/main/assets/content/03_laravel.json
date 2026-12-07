@@ -1,0 +1,893 @@
+{
+  "topic": {
+    "id": "laravel",
+    "title": {
+      "en": "Laravel in Depth",
+      "ru": "Laravel углублённо"
+    },
+    "area": "tech",
+    "order": 3,
+    "description": {
+      "en": "Container, Eloquent, queues, auth, Octane, Inertia, testing, performance",
+      "ru": "Контейнер, Eloquent, очереди, auth, Octane, Inertia, тестирование, производительность"
+    }
+  },
+  "questions": [
+    {
+      "id": "lar-001",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Explain Laravel's service container: bind vs singleton vs scoped, contextual binding, and when you need to register anything at all.",
+        "ru": "Объясните сервис-контейнер Laravel: bind, singleton и scoped, contextual binding, и когда вообще нужно что-то регистрировать."
+      },
+      "answer": {
+        "en": "The container resolves classes and their constructor dependencies via reflection (autowiring), so concrete classes without config need no registration. You register when binding an interface to an implementation, when construction needs config values, or to control lifetime. `bind` creates a new instance on each resolve; `singleton` creates one per application lifetime (careful under Octane — it lives across requests); `scoped` is one per request/job lifecycle and is reset by Octane and queue workers. Contextual binding (`$this->app->when(PhotoController::class)->needs(Filesystem::class)->give(...)`) injects different implementations into different consumers. `extend()` decorates a resolved service.",
+        "ru": "Контейнер создаёт классы и их зависимости через рефлексию (autowiring), поэтому конкретные классы без конфигурации регистрировать не нужно. Регистрация нужна для привязки интерфейса к реализации, когда для создания нужны значения конфигурации, или для управления временем жизни. `bind` создаёт новый экземпляр при каждом разрешении; `singleton` — один на всё время жизни приложения (осторожно с Octane — живёт между запросами); `scoped` — один на запрос/задачу, Octane и воркеры очередей его сбрасывают. Contextual binding (`$this->app->when(PhotoController::class)->needs(Filesystem::class)->give(...)`) внедряет разные реализации разным потребителям. `extend()` декорирует разрешённый сервис."
+      },
+      "keyPoints": [
+        {
+          "en": "Autowiring: concrete classes need no binding",
+          "ru": "Autowiring: конкретные классы привязывать не нужно"
+        },
+        {
+          "en": "bind = new each time; singleton = one per app",
+          "ru": "bind — новый каждый раз; singleton — один на приложение"
+        },
+        {
+          "en": "scoped = one per request/job (Octane-safe)",
+          "ru": "scoped — один на запрос/задачу (безопасно для Octane)"
+        },
+        {
+          "en": "Contextual binding for different consumers",
+          "ru": "Contextual binding для разных потребителей"
+        },
+        {
+          "en": "extend() to decorate",
+          "ru": "extend() для декорирования"
+        }
+      ]
+    },
+    {
+      "id": "lar-002",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What happens during a Laravel HTTP request, from `public/index.php` to the response?",
+        "ru": "Что происходит во время HTTP-запроса в Laravel — от `public/index.php` до ответа?"
+      },
+      "answer": {
+        "en": "`index.php` loads Composer's autoloader and bootstraps the application (`bootstrap/app.php`), which creates the container and configures routing, middleware and exceptions. The HTTP kernel runs bootstrappers: load environment and config, register the exception handler, register facades, then register all service providers (`register()`) and boot them (`boot()`). The request passes through global middleware, then the router matches a route, runs route/group middleware (session, CSRF, auth, throttle), resolves the controller with dependency injection, and model binding loads route models. The controller returns a response (view, JSON resource, redirect), which travels back through middleware. Finally `terminate()` runs terminable middleware and after-response callbacks.",
+        "ru": "`index.php` подключает автозагрузчик Composer и поднимает приложение (`bootstrap/app.php`), которое создаёт контейнер и настраивает маршрутизацию, middleware и исключения. HTTP-ядро выполняет загрузчики: окружение и конфигурация, обработчик исключений, фасады, затем регистрация всех сервис-провайдеров (`register()`) и их загрузка (`boot()`). Запрос проходит глобальные middleware, роутер находит маршрут, выполняются middleware маршрута/группы (сессия, CSRF, auth, throttle), контроллер создаётся с внедрением зависимостей, route model binding загружает модели. Контроллер возвращает ответ (view, JSON-ресурс, редирект), который проходит обратно через middleware. В конце `terminate()` запускает terminable middleware и колбэки после ответа."
+      },
+      "keyPoints": [
+        {
+          "en": "Bootstrap app and container",
+          "ru": "Загрузка приложения и контейнера"
+        },
+        {
+          "en": "Providers: register() then boot()",
+          "ru": "Провайдеры: сначала register(), затем boot()"
+        },
+        {
+          "en": "Global → route middleware pipeline",
+          "ru": "Конвейер middleware: глобальные → маршрута"
+        },
+        {
+          "en": "Router, DI into controller, model binding",
+          "ru": "Роутер, DI в контроллер, model binding"
+        },
+        {
+          "en": "Response back through middleware; terminate()",
+          "ru": "Ответ обратно через middleware; terminate()"
+        }
+      ]
+    },
+    {
+      "id": "lar-003",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "What is the N+1 query problem in Eloquent and how do you detect and prevent it?",
+        "ru": "Что такое проблема N+1 в Eloquent и как её обнаружить и предотвратить?"
+      },
+      "answer": {
+        "en": "Loading a list of N models and then accessing a relation on each one inside a loop triggers 1 query for the list plus N queries for the relation. Fix it with eager loading: `Post::with('author', 'comments.user')->get()`, `load()` for already-loaded collections, `withCount()`/`withSum()` for aggregates, and constrained eager loads `with(['comments' => fn ($q) => $q->latest()->limit(5)])`. Detect it with `Model::preventLazyLoading(! app()->isProduction())` (throws on lazy loading in dev/tests), Laravel Debugbar/Telescope query counts, and tests asserting query counts. In API resources use `whenLoaded()` so serialization never triggers lazy loads.",
+        "ru": "Загрузка списка из N моделей и обращение к связи у каждой в цикле даёт 1 запрос на список плюс N запросов на связь. Решение — жадная загрузка: `Post::with('author', 'comments.user')->get()`, `load()` для уже загруженных коллекций, `withCount()`/`withSum()` для агрегатов, ограниченная жадная загрузка `with(['comments' => fn ($q) => $q->latest()->limit(5)])`. Обнаружение: `Model::preventLazyLoading(! app()->isProduction())` (бросает исключение при ленивой загрузке в dev/тестах), счётчики запросов в Debugbar/Telescope, тесты на количество запросов. В API Resources используйте `whenLoaded()`, чтобы сериализация не вызывала ленивую загрузку."
+      },
+      "keyPoints": [
+        {
+          "en": "1 + N queries from lazy relations in a loop",
+          "ru": "1 + N запросов из-за ленивых связей в цикле"
+        },
+        {
+          "en": "with(), load(), withCount()",
+          "ru": "with(), load(), withCount()"
+        },
+        {
+          "en": "preventLazyLoading in non-production",
+          "ru": "preventLazyLoading вне продакшена"
+        },
+        {
+          "en": "Debugbar/Telescope, query-count tests",
+          "ru": "Debugbar/Telescope, тесты на число запросов"
+        },
+        {
+          "en": "whenLoaded() in API resources",
+          "ru": "whenLoaded() в API Resources"
+        }
+      ]
+    },
+    {
+      "id": "lar-004",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "This endpoint becomes slow as the number of orders grows. Which line causes extra queries?",
+        "ru": "Этот эндпоинт замедляется с ростом числа заказов. Какая строка вызывает лишние запросы?"
+      },
+      "code": "<?php\npublic function index()\n{\n    $orders = Order::query()\n        ->where('status', 'paid')\n        ->latest()\n        ->paginate(50);\n\n    return $orders->through(fn (Order $o) => [\n        'id' => $o->id,\n        'customer' => $o->customer->name,\n        'total' => $o->total,\n    ]);\n}",
+      "lang": "php",
+      "bugLines": [
+        11
+      ],
+      "explanation": {
+        "en": "`$o->customer` lazy-loads the relation for each of the 50 orders (N+1). Add `->with('customer:id,name')` to the query.",
+        "ru": "`$o->customer` лениво загружает связь для каждого из 50 заказов (N+1). Добавьте `->with('customer:id,name')` в запрос."
+      }
+    },
+    {
+      "id": "lar-005",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "Eloquent vs Query Builder vs raw SQL: when do you use each?",
+        "ru": "Eloquent, Query Builder или сырой SQL: когда что использовать?"
+      },
+      "answer": {
+        "en": "Eloquent for domain-level work with models: relations, casts, events, mass-assignment protection, scopes — the default for CRUD and business logic. Query Builder (`DB::table()`) when you need performance on large data sets or reports without model hydration overhead, bulk updates/inserts, or complex joins and aggregates. Raw SQL (`DB::select` with bindings, `selectRaw`, `whereRaw` with parameters) for database-specific features: window functions, CTEs, JSON operators, full-text search, or carefully tuned queries — always with bindings, never interpolation. Remember that bulk Query Builder updates skip model events and observers.",
+        "ru": "Eloquent — для работы на уровне домена с моделями: связи, casts, события, защита от mass assignment, scopes; вариант по умолчанию для CRUD и бизнес-логики. Query Builder (`DB::table()`) — когда важна производительность на больших объёмах или отчётах без затрат на гидрацию моделей, для массовых update/insert, сложных JOIN и агрегатов. Сырой SQL (`DB::select` с привязками, `selectRaw`, `whereRaw` с параметрами) — для специфичных возможностей БД: оконные функции, CTE, JSON-операторы, полнотекстовый поиск, тонко настроенные запросы; всегда с привязками, никогда с подстановкой строк. Помните, что массовые обновления через Query Builder не вызывают события моделей и observers."
+      },
+      "keyPoints": [
+        {
+          "en": "Eloquent: domain logic, relations, events",
+          "ru": "Eloquent: доменная логика, связи, события"
+        },
+        {
+          "en": "Query Builder: bulk ops, reports, no hydration",
+          "ru": "Query Builder: массовые операции, отчёты, без гидрации"
+        },
+        {
+          "en": "Raw SQL: window functions, CTEs — with bindings",
+          "ru": "Сырой SQL: оконные функции, CTE — с привязками"
+        },
+        {
+          "en": "Bulk updates skip model events",
+          "ru": "Массовые обновления не вызывают события моделей"
+        }
+      ]
+    },
+    {
+      "id": "lar-006",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do you process millions of rows in Laravel without running out of memory? Compare `chunk`, `chunkById`, `lazy`, `cursor`.",
+        "ru": "Как обработать миллионы строк в Laravel без нехватки памяти? Сравните `chunk`, `chunkById`, `lazy`, `cursor`."
+      },
+      "answer": {
+        "en": "`chunk(1000)` runs paginated queries with OFFSET; if you update the column you filter on, rows get skipped, and large offsets get slow. `chunkById(1000)` paginates by `WHERE id > last_id`, which is stable and uses the index — prefer it when modifying rows. `lazy()` returns a LazyCollection backed by chunked queries, so you can stream with collection methods (`lazyById()` is the safe variant). `cursor()` runs one query and hydrates one model at a time via a generator — low PHP memory, but the driver may buffer the whole result set (MySQL buffered queries) and you cannot eager load. For pure data moves, use Query Builder or SQL `INSERT … SELECT`, and dispatch batched queue jobs for parallelism.",
+        "ru": "`chunk(1000)` выполняет постраничные запросы с OFFSET; если менять колонку, по которой фильтруете, строки пропускаются, а большие OFFSET медленные. `chunkById(1000)` листает через `WHERE id > last_id` — стабильно и по индексу; выбирайте его при изменении строк. `lazy()` возвращает LazyCollection поверх постраничных запросов, позволяя потоково применять методы коллекций (`lazyById()` — безопасный вариант). `cursor()` выполняет один запрос и создаёт по одной модели через генератор — мало памяти PHP, но драйвер может буферизовать весь результат (buffered queries в MySQL), и жадная загрузка невозможна. Для простого переноса данных используйте Query Builder или SQL `INSERT … SELECT`, а для параллелизма — пакеты задач в очереди."
+      },
+      "keyPoints": [
+        {
+          "en": "chunk uses OFFSET — skips rows when modifying",
+          "ru": "chunk использует OFFSET — пропускает строки при изменении"
+        },
+        {
+          "en": "chunkById: keyset pagination, safe",
+          "ru": "chunkById: keyset-пагинация, безопасно"
+        },
+        {
+          "en": "lazy()/lazyById(): LazyCollection streaming",
+          "ru": "lazy()/lazyById(): потоковая LazyCollection"
+        },
+        {
+          "en": "cursor(): one query, no eager loading, driver buffering",
+          "ru": "cursor(): один запрос, без eager loading, буферизация драйвера"
+        },
+        {
+          "en": "Queue batches for parallel processing",
+          "ru": "Пакеты задач в очереди для параллельной обработки"
+        }
+      ]
+    },
+    {
+      "id": "lar-007",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Explain Laravel queues in production: retries, backoff, timeouts, failed jobs, unique jobs, and how you deploy workers safely.",
+        "ru": "Расскажите об очередях Laravel в продакшене: повторы, backoff, таймауты, упавшие задачи, уникальные задачи и безопасный деплой воркеров."
+      },
+      "answer": {
+        "en": "Jobs define `$tries` or `retryUntil()`, `$backoff` (e.g. [10, 60, 300] for exponential-ish delays), `$timeout` (must be shorter than the connection's `retry_after`, otherwise a job can run twice), and `$maxExceptions`. Failed jobs go to the `failed_jobs` table, with a `failed()` method for cleanup/alerts and `queue:retry`. `ShouldBeUnique` prevents duplicates via a cache lock; `WithoutOverlapping` and `RateLimited` middleware control concurrency. Jobs must be idempotent because delivery is at-least-once. Dispatch with `afterCommit()` so the job does not run before the DB transaction commits. Run workers under Supervisor or Horizon (Redis), with `--max-jobs`/`--max-time`/memory limits, and run `queue:restart`/`horizon:terminate` on deploy so workers load new code gracefully.",
+        "ru": "Задача задаёт `$tries` или `retryUntil()`, `$backoff` (например, [10, 60, 300] для нарастающих задержек), `$timeout` (должен быть меньше `retry_after` соединения, иначе задача выполнится дважды) и `$maxExceptions`. Упавшие задачи попадают в таблицу `failed_jobs`, метод `failed()` — для очистки и оповещений, повтор — через `queue:retry`. `ShouldBeUnique` предотвращает дубли через cache lock; middleware `WithoutOverlapping` и `RateLimited` управляют параллелизмом. Задачи должны быть идемпотентными, так как доставка at-least-once. Отправляйте с `afterCommit()`, чтобы задача не выполнилась до коммита транзакции. Воркеры запускаются под Supervisor или Horizon (Redis) с `--max-jobs`/`--max-time`/лимитом памяти, а при деплое выполняется `queue:restart`/`horizon:terminate`, чтобы воркеры мягко подхватили новый код."
+      },
+      "keyPoints": [
+        {
+          "en": "tries / backoff / timeout < retry_after",
+          "ru": "tries / backoff / timeout < retry_after"
+        },
+        {
+          "en": "failed_jobs, failed(), queue:retry",
+          "ru": "failed_jobs, failed(), queue:retry"
+        },
+        {
+          "en": "ShouldBeUnique, WithoutOverlapping, RateLimited",
+          "ru": "ShouldBeUnique, WithoutOverlapping, RateLimited"
+        },
+        {
+          "en": "Idempotent jobs, afterCommit()",
+          "ru": "Идемпотентные задачи, afterCommit()"
+        },
+        {
+          "en": "Supervisor/Horizon, queue:restart on deploy",
+          "ru": "Supervisor/Horizon, queue:restart при деплое"
+        }
+      ]
+    },
+    {
+      "id": "lar-008",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "Sometimes customers receive a 'Your order is confirmed' email for an order that does not exist in the database. Why?",
+        "ru": "Иногда клиенты получают письмо «Заказ подтверждён» для заказа, которого нет в БД. Почему?"
+      },
+      "code": "<?php\npublic function store(StoreOrderRequest $request)\n{\n    return DB::transaction(function () use ($request) {\n        $order = Order::create($request->validated());\n        $order->lines()->createMany($request->lines());\n        SendOrderConfirmation::dispatch($order);\n        $this->inventory->reserve($order);\n        return new OrderResource($order);\n    });\n}",
+      "lang": "php",
+      "bugLines": [
+        7
+      ],
+      "explanation": {
+        "en": "The job is dispatched inside the transaction. A worker can pick it up before commit, or the transaction can roll back later (e.g. `reserve()` throws) while the job still runs. Use `->afterCommit()` (or `after_commit => true` on the queue connection) so the job is only queued after a successful commit.",
+        "ru": "Задача отправляется внутри транзакции. Воркер может взять её до коммита, или транзакция позже откатится (например, `reserve()` бросит исключение), а задача всё равно выполнится. Используйте `->afterCommit()` (или `after_commit => true` в соединении очереди), чтобы задача попадала в очередь только после успешного коммита."
+      }
+    },
+    {
+      "id": "lar-009",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "What is mass assignment, and how does Laravel protect against it? What is the risk of `$guarded = []`?",
+        "ru": "Что такое mass assignment и как Laravel от него защищает? Чем опасен `$guarded = []`?"
+      },
+      "answer": {
+        "en": "Mass assignment is filling a model from an array (`User::create($request->all())`). If the request contains extra fields like `is_admin` or `balance`, an attacker can set them. Laravel only allows attributes listed in `$fillable` (or not in `$guarded`). With `$guarded = []` every column is assignable, so the only protection is to never pass unfiltered input — always use `$request->validated()` or `safe()->only([...])`. `Model::preventSilentlyDiscardingAttributes()` in development exposes attributes being dropped.",
+        "ru": "Mass assignment — заполнение модели из массива (`User::create($request->all())`). Если в запросе есть лишние поля вроде `is_admin` или `balance`, злоумышленник может их установить. Laravel разрешает только атрибуты из `$fillable` (или не входящие в `$guarded`). При `$guarded = []` назначается любая колонка, и единственная защита — никогда не передавать нефильтрованный ввод: всегда `$request->validated()` или `safe()->only([...])`. `Model::preventSilentlyDiscardingAttributes()` в разработке показывает отбрасываемые атрибуты."
+      },
+      "keyPoints": [
+        {
+          "en": "Filling models from request arrays",
+          "ru": "Заполнение моделей из массивов запроса"
+        },
+        {
+          "en": "$fillable / $guarded",
+          "ru": "$fillable / $guarded"
+        },
+        {
+          "en": "$guarded = [] makes every column assignable",
+          "ru": "$guarded = [] делает назначаемой любую колонку"
+        },
+        {
+          "en": "Always pass validated() data",
+          "ru": "Всегда передавать validated()"
+        }
+      ]
+    },
+    {
+      "id": "lar-010",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "Find the security bug in this profile update.",
+        "ru": "Найдите уязвимость в обновлении профиля."
+      },
+      "code": "<?php\nclass User extends Model\n{\n    protected $guarded = [];\n}\n\npublic function update(Request $request)\n{\n    $request->validate(['name' => 'required|string|max:100']);\n    $request->user()->update($request->all());\n    return back();\n}",
+      "lang": "php",
+      "bugLines": [
+        9
+      ],
+      "explanation": {
+        "en": "`$request->all()` includes every input field, not just the validated `name`. With `$guarded = []`, a user can send `is_admin=1` or `email_verified_at`. Use `$request->validated()`.",
+        "ru": "`$request->all()` содержит все поля запроса, а не только проверенное `name`. При `$guarded = []` пользователь может отправить `is_admin=1` или `email_verified_at`. Используйте `$request->validated()`."
+      }
+    },
+    {
+      "id": "lar-011",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Policies vs Gates — how do you structure authorization in a Laravel app with multi-tenancy (teams)?",
+        "ru": "Policies или Gates — как организовать авторизацию в Laravel-приложении с мультитенантностью (команды)?"
+      },
+      "answer": {
+        "en": "Gates are closures for actions not tied to a model ('view-dashboard'); Policies group authorization rules per model (`ProjectPolicy@update`) and are auto-discovered. Use `$this->authorize()`, `Gate::authorize()`, `can` middleware, `@can` in Blade and pass abilities to the frontend for UI. For multi-tenancy, scope data first: a global scope or a `BelongsToTeam` trait that filters by the current team, plus route model binding that resolves models only within the tenant; policies then check role/permission within the team. `Gate::before()` can grant super-admins everything. Test policies directly with unit tests, and add feature tests that a user from team A gets 403/404 on team B's resources.",
+        "ru": "Gates — замыкания для действий, не связанных с моделью ('view-dashboard'); Policies группируют правила по модели (`ProjectPolicy@update`) и находятся автоматически. Используются через `$this->authorize()`, `Gate::authorize()`, middleware `can`, `@can` в Blade, а права передаются во фронтенд для интерфейса. При мультитенантности сначала ограничивают данные: глобальный scope или трейт `BelongsToTeam`, фильтрующий по текущей команде, и route model binding, находящий модели только внутри тенанта; затем policies проверяют роль/право внутри команды. `Gate::before()` даёт суперадминам всё. Policies тестируют модульно, а feature-тестами проверяют, что пользователь команды A получает 403/404 на ресурсы команды B."
+      },
+      "keyPoints": [
+        {
+          "en": "Gates: model-less abilities; Policies: per model",
+          "ru": "Gates — действия без модели; Policies — по модели"
+        },
+        {
+          "en": "authorize(), can middleware, @can",
+          "ru": "authorize(), middleware can, @can"
+        },
+        {
+          "en": "Tenant scoping via global scope / binding",
+          "ru": "Ограничение тенанта через global scope / binding"
+        },
+        {
+          "en": "Gate::before for super-admin",
+          "ru": "Gate::before для суперадмина"
+        },
+        {
+          "en": "Tests for cross-tenant access",
+          "ru": "Тесты на доступ между тенантами"
+        }
+      ]
+    },
+    {
+      "id": "lar-012",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What changes when you run Laravel on Octane (Swoole/RoadRunner/FrankenPHP)? What bugs typically appear?",
+        "ru": "Что меняется при запуске Laravel на Octane (Swoole/RoadRunner/FrankenPHP)? Какие баги обычно появляются?"
+      },
+      "answer": {
+        "en": "Octane boots the application once and keeps it in memory, serving many requests per worker — big gains because bootstrapping is skipped. But the shared-nothing guarantee is gone: singletons and static properties survive between requests. Typical bugs: injecting the Request, config or authenticated user into a singleton's constructor (stale data from a previous request — data leaks between users), static caches growing forever (memory leaks), services keeping per-request state. Fixes: use `scoped` bindings, resolve request-specific data at call time (`request()` or method injection), avoid statics, use Octane's listeners to flush state, and configure `max_requests` so workers recycle.",
+        "ru": "Octane загружает приложение один раз и держит его в памяти, обслуживая много запросов одним воркером — большой выигрыш, потому что загрузка пропускается. Но гарантия shared-nothing исчезает: синглтоны и статические свойства переживают запросы. Типичные баги: внедрение Request, config или текущего пользователя в конструктор синглтона (устаревшие данные предыдущего запроса — утечка данных между пользователями), бесконечно растущие статические кеши (утечки памяти), сервисы, хранящие состояние запроса. Решения: `scoped`-привязки, получение данных запроса в момент вызова (`request()` или внедрение в метод), отказ от статики, слушатели Octane для сброса состояния и `max_requests` для перезапуска воркеров."
+      },
+      "keyPoints": [
+        {
+          "en": "App booted once, kept in memory",
+          "ru": "Приложение загружается один раз и живёт в памяти"
+        },
+        {
+          "en": "Singletons/statics persist across requests",
+          "ru": "Синглтоны и статика сохраняются между запросами"
+        },
+        {
+          "en": "Stale request/user injected into singletons → data leaks",
+          "ru": "Устаревший request/user в синглтоне → утечка данных"
+        },
+        {
+          "en": "Use scoped bindings, method injection, max_requests",
+          "ru": "scoped-привязки, внедрение в метод, max_requests"
+        }
+      ]
+    },
+    {
+      "id": "lar-013",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Which binding should you use for a service that holds the current tenant and must be fresh for every request and every queued job, including under Octane?",
+        "ru": "Какую привязку выбрать для сервиса с текущим тенантом, который должен быть новым для каждого запроса и задачи очереди, в том числе под Octane?"
+      },
+      "options": [
+        {
+          "en": "$this->app->scoped()",
+          "ru": "$this->app->scoped()"
+        },
+        {
+          "en": "$this->app->singleton()",
+          "ru": "$this->app->singleton()"
+        },
+        {
+          "en": "$this->app->instance() in a service provider",
+          "ru": "$this->app->instance() в сервис-провайдере"
+        },
+        {
+          "en": "A static property on the class",
+          "ru": "Статическое свойство класса"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Scoped instances are shared within one request or job lifecycle and flushed when Octane starts a new request or a worker processes a new job. Singletons would leak tenant state between requests.",
+        "ru": "Scoped-экземпляры общие в пределах одного запроса или задачи и сбрасываются, когда Octane начинает новый запрос или воркер берёт новую задачу. Синглтон передал бы тенанта между запросами."
+      }
+    },
+    {
+      "id": "lar-014",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How does Laravel's cache work in a high-traffic app? Explain cache stampede and how `Cache::flexible()`, locks or tags help.",
+        "ru": "Как работает кеш Laravel в высоконагруженном приложении? Что такое cache stampede и как помогают `Cache::flexible()`, блокировки и теги?"
+      },
+      "answer": {
+        "en": "`Cache::remember($key, $ttl, fn)` returns cached data or computes and stores it. A cache stampede happens when a popular key expires and hundreds of concurrent requests recompute it at once, hammering the DB. Mitigations: `Cache::flexible($key, [fresh, stale], fn)` serves stale data while refreshing in the background (stale-while-revalidate); an atomic lock (`Cache::lock($key)->block(5, fn)`) so only one process recomputes; random TTL jitter; and proactive warming via scheduled jobs. Tags (`Cache::tags(['products'])`, Redis/Memcached only) allow invalidating groups. Event-driven invalidation (on model updated) plus versioned keys avoids serving outdated data.",
+        "ru": "`Cache::remember($key, $ttl, fn)` возвращает данные из кеша или вычисляет и сохраняет их. Cache stampede возникает, когда популярный ключ истекает и сотни параллельных запросов одновременно его пересчитывают, нагружая БД. Решения: `Cache::flexible($key, [fresh, stale], fn)` отдаёт устаревшие данные, обновляя их в фоне (stale-while-revalidate); атомарная блокировка (`Cache::lock($key)->block(5, fn)`), чтобы пересчитывал один процесс; случайный разброс TTL; заранее прогревать кеш задачами по расписанию. Теги (`Cache::tags(['products'])`, только Redis/Memcached) позволяют сбрасывать группы. Инвалидация по событиям (при обновлении модели) и версионированные ключи защищают от устаревших данных."
+      },
+      "keyPoints": [
+        {
+          "en": "remember(): compute on miss",
+          "ru": "remember(): вычисление при промахе"
+        },
+        {
+          "en": "Stampede: many concurrent recomputes on expiry",
+          "ru": "Stampede: много одновременных пересчётов при истечении"
+        },
+        {
+          "en": "flexible(): stale-while-revalidate",
+          "ru": "flexible(): stale-while-revalidate"
+        },
+        {
+          "en": "Atomic locks, TTL jitter, warming",
+          "ru": "Атомарные блокировки, разброс TTL, прогрев"
+        },
+        {
+          "en": "Tags / event-driven invalidation",
+          "ru": "Теги / инвалидация по событиям"
+        }
+      ]
+    },
+    {
+      "id": "lar-015",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Events, listeners, observers and model events — when do you use them, and what are the risks?",
+        "ru": "События, слушатели, observers и события моделей — когда их использовать и какие риски?"
+      },
+      "answer": {
+        "en": "Domain events (`OrderPlaced`) with listeners decouple side effects — emails, analytics, cache invalidation — from the main use case; listeners implementing `ShouldQueue` run asynchronously. Observers hook into Eloquent lifecycle events (creating, updated, deleted) for model-level concerns like generating slugs or audit logs. Risks: hidden control flow (hard to see what happens on save), ordering and transaction issues (use `ShouldHandleEventsAfterCommit`/`afterCommit`), events not firing on bulk Query Builder updates, and performance surprises. I keep core business rules explicit in the action/service and use events for secondary, independent reactions.",
+        "ru": "Доменные события (`OrderPlaced`) со слушателями отделяют побочные эффекты — письма, аналитику, инвалидацию кеша — от основного сценария; слушатели с `ShouldQueue` выполняются асинхронно. Observers подключаются к жизненному циклу Eloquent (creating, updated, deleted) для задач уровня модели, например генерации slug или журнала аудита. Риски: скрытый поток управления (трудно понять, что происходит при save), порядок и транзакции (используйте `ShouldHandleEventsAfterCommit`/`afterCommit`), события не срабатывают при массовых обновлениях через Query Builder, неожиданные проблемы с производительностью. Основные бизнес-правила я держу явно в action/сервисе, а события использую для второстепенных независимых реакций."
+      },
+      "keyPoints": [
+        {
+          "en": "Decouple side effects with events/listeners",
+          "ru": "События/слушатели отделяют побочные эффекты"
+        },
+        {
+          "en": "ShouldQueue listeners for async",
+          "ru": "Слушатели ShouldQueue для асинхронности"
+        },
+        {
+          "en": "Observers for model lifecycle",
+          "ru": "Observers для жизненного цикла модели"
+        },
+        {
+          "en": "Risks: hidden flow, transactions, bulk updates skip events",
+          "ru": "Риски: скрытый поток, транзакции, массовые обновления без событий"
+        },
+        {
+          "en": "Keep core rules explicit",
+          "ru": "Основные правила — явно"
+        }
+      ]
+    },
+    {
+      "id": "lar-016",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do you design and version a JSON API in Laravel? Mention resources, validation, errors and pagination.",
+        "ru": "Как спроектировать и версионировать JSON API в Laravel? Расскажите о ресурсах, валидации, ошибках и пагинации."
+      },
+      "answer": {
+        "en": "Validate input with FormRequests (rules, `authorize()`, `prepareForValidation()`), map models to output with API Resources (`JsonResource`, `whenLoaded`, conditional fields) so the DB schema is not leaked. Return consistent errors: 422 with field errors from validation, 401/403/404 via exceptions, and a uniform error shape (e.g. RFC 9457 problem details) configured in the exception handler. Paginate with `cursorPaginate()` for large or infinite lists and `paginate()` when page numbers are needed. Version via URL prefix (`/api/v1`) or header, keeping separate route files/controllers/resources per version and deprecating with Sunset headers. Authenticate with Sanctum tokens or SPA cookie auth, rate limit with `RateLimiter::for()`, and document with OpenAPI (e.g. Scribe, Scramble).",
+        "ru": "Вход проверяется FormRequest (правила, `authorize()`, `prepareForValidation()`), выход формируется через API Resources (`JsonResource`, `whenLoaded`, условные поля), чтобы не раскрывать схему БД. Ошибки единообразны: 422 с ошибками полей при валидации, 401/403/404 через исключения, единая форма ошибки (например, RFC 9457 problem details), настроенная в обработчике исключений. Пагинация: `cursorPaginate()` для больших и бесконечных списков, `paginate()`, когда нужны номера страниц. Версионирование — через префикс URL (`/api/v1`) или заголовок, с отдельными файлами маршрутов/контроллерами/ресурсами на версию и объявлением устаревания через заголовок Sunset. Аутентификация — токены Sanctum или cookie-аутентификация SPA, ограничение частоты — `RateLimiter::for()`, документация — OpenAPI (Scribe, Scramble)."
+      },
+      "keyPoints": [
+        {
+          "en": "FormRequest validation",
+          "ru": "Валидация через FormRequest"
+        },
+        {
+          "en": "API Resources hide schema",
+          "ru": "API Resources скрывают схему"
+        },
+        {
+          "en": "Consistent error format, correct status codes",
+          "ru": "Единый формат ошибок, правильные коды"
+        },
+        {
+          "en": "cursorPaginate vs paginate",
+          "ru": "cursorPaginate или paginate"
+        },
+        {
+          "en": "Versioning, rate limiting, OpenAPI docs",
+          "ru": "Версионирование, rate limiting, документация OpenAPI"
+        }
+      ]
+    },
+    {
+      "id": "lar-017",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Sanctum vs Passport: which would you choose for (a) a React SPA on the same domain, (b) a mobile app, (c) third-party API clients?",
+        "ru": "Sanctum или Passport: что выбрать для (а) React SPA на том же домене, (б) мобильного приложения, (в) сторонних клиентов API?"
+      },
+      "answer": {
+        "en": "(a) SPA on the same top-level domain: Sanctum's cookie-based session authentication — the SPA calls `/sanctum/csrf-cookie`, then logs in; requests use the session cookie with CSRF protection, no tokens stored in JavaScript (safer against XSS token theft). (b) Mobile app: Sanctum personal access tokens with abilities, stored in the device's secure storage, revocable per device. (c) Third parties needing delegated access, scopes, authorization-code flow with PKCE, client credentials: a full OAuth2 server — Passport. Sanctum is simpler and enough for first-party clients; Passport only when you truly need OAuth2.",
+        "ru": "(а) SPA на том же домене верхнего уровня: cookie-аутентификация Sanctum через сессию — SPA вызывает `/sanctum/csrf-cookie`, затем логинится; запросы идут с сессионной cookie и CSRF-защитой, токены в JavaScript не хранятся (безопаснее при XSS). (б) Мобильное приложение: personal access tokens Sanctum с abilities, хранящиеся в защищённом хранилище устройства и отзываемые по устройству. (в) Сторонним клиентам с делегированным доступом, scopes, authorization code + PKCE, client credentials нужен полноценный OAuth2-сервер — Passport. Sanctum проще и достаточен для собственных клиентов; Passport — только когда действительно нужен OAuth2."
+      },
+      "keyPoints": [
+        {
+          "en": "SPA: Sanctum cookie/session auth + CSRF",
+          "ru": "SPA: cookie/сессия Sanctum + CSRF"
+        },
+        {
+          "en": "Mobile: Sanctum tokens with abilities",
+          "ru": "Мобильное: токены Sanctum с abilities"
+        },
+        {
+          "en": "Third parties: Passport (OAuth2, scopes, PKCE)",
+          "ru": "Сторонние клиенты: Passport (OAuth2, scopes, PKCE)"
+        },
+        {
+          "en": "Avoid storing tokens in JS for SPAs",
+          "ru": "Не хранить токены в JS для SPA"
+        }
+      ]
+    },
+    {
+      "id": "lar-018",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "A long-running job sometimes runs twice in parallel. The job takes up to 120 s; the Redis connection has `retry_after = 90`. What is the fix?",
+        "ru": "Долгая задача иногда выполняется дважды параллельно. Она идёт до 120 с; у соединения Redis `retry_after = 90`. Как исправить?"
+      },
+      "options": [
+        {
+          "en": "Set retry_after greater than the job timeout (e.g. timeout 150, retry_after 180)",
+          "ru": "Сделать retry_after больше таймаута задачи (например, timeout 150, retry_after 180)"
+        },
+        {
+          "en": "Increase $tries",
+          "ru": "Увеличить $tries"
+        },
+        {
+          "en": "Run only one worker forever",
+          "ru": "Навсегда оставить один воркер"
+        },
+        {
+          "en": "Lower $timeout to 60",
+          "ru": "Уменьшить $timeout до 60"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "If a job is still running when `retry_after` elapses, the queue assumes it died and releases it to another worker. `retry_after` must always exceed the job's `$timeout`. The job should also be idempotent or use `WithoutOverlapping`.",
+        "ru": "Если задача ещё выполняется, когда истёк `retry_after`, очередь считает её погибшей и отдаёт другому воркеру. `retry_after` всегда должен быть больше `$timeout` задачи. Задача также должна быть идемпотентной или использовать `WithoutOverlapping`."
+      }
+    },
+    {
+      "id": "lar-019",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Which statements about Laravel route model binding are true?",
+        "ru": "Какие утверждения о route model binding в Laravel верны?"
+      },
+      "options": [
+        {
+          "en": "It automatically returns 404 when the model is not found",
+          "ru": "Автоматически возвращает 404, если модель не найдена"
+        },
+        {
+          "en": "You can bind by a column other than id, e.g. {post:slug}",
+          "ru": "Можно связывать не по id, например {post:slug}"
+        },
+        {
+          "en": "Scoped bindings ({user}/{post}) can ensure the post belongs to the user",
+          "ru": "Scoped bindings ({user}/{post}) проверяют, что пост принадлежит пользователю"
+        },
+        {
+          "en": "It performs authorization checks automatically",
+          "ru": "Автоматически выполняет проверку прав"
+        }
+      ],
+      "correct": [
+        0,
+        1,
+        2
+      ],
+      "explanation": {
+        "en": "Binding resolves the model or throws ModelNotFoundException (404), supports custom keys and scoped child bindings, but it does not authorize — you still need policies.",
+        "ru": "Binding находит модель или бросает ModelNotFoundException (404), поддерживает свои ключи и scoped-связи для дочерних моделей, но права не проверяет — нужны policies."
+      }
+    },
+    {
+      "id": "lar-020",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do you test a Laravel application? What goes into unit vs feature tests, and which fakes do you use?",
+        "ru": "Как вы тестируете Laravel-приложение? Что идёт в unit-, а что в feature-тесты, и какие фейки вы используете?"
+      },
+      "answer": {
+        "en": "Unit tests cover pure domain logic, value objects and services with mocked/faked collaborators — fast, no framework boot. Feature tests hit HTTP endpoints or console commands with the full stack and a real test database (`RefreshDatabase`, or `LazilyRefreshDatabase`), using factories with states and sequences. Laravel fakes isolate side effects: `Queue::fake()`, `Bus::fake()` (batches/chains), `Event::fake()`, `Mail::fake()`, `Notification::fake()`, `Storage::fake()`, `Http::fake()` with `preventStrayRequests()`, and `$this->travelTo()` for time. Assert DB state (`assertDatabaseHas`), JSON structure (`assertJsonPath`, `AssertableJson`), authorization (403s). I use Pest for readability, run tests in parallel, and add architecture tests (`arch()->expect('App\\Domain')->not->toUse('Illuminate\\Http')`).",
+        "ru": "Unit-тесты покрывают чистую доменную логику, value objects и сервисы с моками/фейками — быстро, без загрузки фреймворка. Feature-тесты обращаются к HTTP-эндпоинтам или консольным командам со всем стеком и реальной тестовой БД (`RefreshDatabase` или `LazilyRefreshDatabase`), с фабриками, состояниями и sequences. Фейки Laravel изолируют побочные эффекты: `Queue::fake()`, `Bus::fake()` (пакеты/цепочки), `Event::fake()`, `Mail::fake()`, `Notification::fake()`, `Storage::fake()`, `Http::fake()` с `preventStrayRequests()`, `$this->travelTo()` для времени. Проверяю состояние БД (`assertDatabaseHas`), структуру JSON (`assertJsonPath`, `AssertableJson`), авторизацию (403). Использую Pest для читаемости, запускаю тесты параллельно и добавляю архитектурные тесты (`arch()->expect('App\\Domain')->not->toUse('Illuminate\\Http')`)."
+      },
+      "keyPoints": [
+        {
+          "en": "Unit: domain logic without framework",
+          "ru": "Unit: доменная логика без фреймворка"
+        },
+        {
+          "en": "Feature: HTTP with RefreshDatabase and factories",
+          "ru": "Feature: HTTP с RefreshDatabase и фабриками"
+        },
+        {
+          "en": "Fakes: Queue, Bus, Event, Mail, Http, Storage",
+          "ru": "Фейки: Queue, Bus, Event, Mail, Http, Storage"
+        },
+        {
+          "en": "Http::preventStrayRequests(), time travel",
+          "ru": "Http::preventStrayRequests(), путешествия во времени"
+        },
+        {
+          "en": "Pest, parallel runs, arch tests",
+          "ru": "Pest, параллельный запуск, архитектурные тесты"
+        }
+      ]
+    },
+    {
+      "id": "lar-021",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "This scheduled command runs on 3 servers behind a load balancer. Customers get the monthly invoice three times. Which line needs to change?",
+        "ru": "Эта команда по расписанию запускается на 3 серверах за балансировщиком. Клиенты получают ежемесячный счёт трижды. Какую строку нужно изменить?"
+      },
+      "code": "<?php\n// routes/console.php\nuse Illuminate\\Support\\Facades\\Schedule;\n\nSchedule::command('invoices:send-monthly')\n    ->monthlyOn(1, '06:00')\n    ->withoutOverlapping();\n\nSchedule::command('cache:prune-stale-tags')->hourly();",
+      "lang": "php",
+      "bugLines": [
+        7
+      ],
+      "explanation": {
+        "en": "`withoutOverlapping()` only prevents overlap on the same server. Add `->onOneServer()` (requires a shared cache driver like Redis/database) so only one server runs the task. The command itself should also be idempotent (mark invoices as sent).",
+        "ru": "`withoutOverlapping()` предотвращает наложение только на одном сервере. Добавьте `->onOneServer()` (нужен общий драйвер кеша, например Redis/database), чтобы задачу выполнял один сервер. Сама команда тоже должна быть идемпотентной (помечать счета отправленными)."
+      }
+    },
+    {
+      "id": "lar-022",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do you run database migrations with zero downtime on a large production table?",
+        "ru": "Как выполнять миграции БД без простоя на большой продакшен-таблице?"
+      },
+      "answer": {
+        "en": "Use the expand/contract pattern: first deploy an additive, backward-compatible migration (new nullable column or new table), deploy code that writes to both old and new structures, backfill data in batches via a queued job (`chunkById`), switch reads to the new structure, and only in a later release drop the old column. Avoid locking operations on big tables: in MySQL 8 use `ALGORITHM=INSTANT/INPLACE` where possible or online schema change tools (gh-ost, pt-online-schema-change); in PostgreSQL create indexes `CONCURRENTLY` and add NOT NULL via a CHECK constraint `NOT VALID` then `VALIDATE`. Never rename/drop a column that running code still uses; keep migrations small and test them on a production-size copy.",
+        "ru": "Используйте паттерн expand/contract: сначала выкатить добавляющую обратно совместимую миграцию (новая nullable-колонка или таблица), затем код, пишущий в старую и новую структуру, перенести данные пачками в задаче очереди (`chunkById`), переключить чтение на новую структуру и только в следующем релизе удалить старую колонку. Избегайте блокирующих операций на больших таблицах: в MySQL 8 по возможности `ALGORITHM=INSTANT/INPLACE` или онлайн-инструменты (gh-ost, pt-online-schema-change); в PostgreSQL индексы `CONCURRENTLY`, NOT NULL через CHECK-ограничение `NOT VALID` и затем `VALIDATE`. Никогда не переименовывайте и не удаляйте колонку, которую использует работающий код; делайте миграции маленькими и проверяйте на копии размером с продакшен."
+      },
+      "keyPoints": [
+        {
+          "en": "Expand/contract in several releases",
+          "ru": "Expand/contract за несколько релизов"
+        },
+        {
+          "en": "Backfill in batches via queue",
+          "ru": "Перенос данных пачками через очередь"
+        },
+        {
+          "en": "Online DDL: INSTANT/INPLACE, gh-ost, CONCURRENTLY",
+          "ru": "Онлайн DDL: INSTANT/INPLACE, gh-ost, CONCURRENTLY"
+        },
+        {
+          "en": "Never drop/rename columns still in use",
+          "ru": "Не удалять/переименовывать используемые колонки"
+        },
+        {
+          "en": "Test on production-sized data",
+          "ru": "Проверка на данных размером с продакшен"
+        }
+      ]
+    },
+    {
+      "id": "lar-023",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Your admin panel needs CRUD for 30 models, filters, bulk actions and charts, built by a small backend team. What is the most pragmatic choice in a Laravel + React product?",
+        "ru": "Админке нужен CRUD для 30 моделей, фильтры, массовые действия и графики, а делает её небольшая backend-команда. Какой выбор самый прагматичный в продукте на Laravel + React?"
+      },
+      "options": [
+        {
+          "en": "Filament (or Nova) for the internal admin; React for the customer-facing app",
+          "ru": "Filament (или Nova) для внутренней админки; React для клиентской части"
+        },
+        {
+          "en": "Hand-write every admin screen in React",
+          "ru": "Написать каждый экран админки на React вручную"
+        },
+        {
+          "en": "Give admins direct database access",
+          "ru": "Дать администраторам прямой доступ к БД"
+        },
+        {
+          "en": "Build a separate microservice for the admin",
+          "ru": "Сделать отдельный микросервис для админки"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Filament/Nova generate panels from resources (tables, forms, filters, actions, widgets) with policies for authorization, so internal tools take days instead of weeks while the React app stays focused on customers.",
+        "ru": "Filament/Nova генерируют панели из ресурсов (таблицы, формы, фильтры, действия, виджеты) с policies для авторизации, поэтому внутренние инструменты делаются за дни, а не недели, а React-приложение остаётся для клиентов."
+      }
+    },
+    {
+      "id": "lar-024",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What is Inertia.js and when would you choose Laravel + Inertia + React over a separate React SPA with an API?",
+        "ru": "Что такое Inertia.js и когда выбирать Laravel + Inertia + React вместо отдельного React SPA с API?"
+      },
+      "answer": {
+        "en": "Inertia is an adapter that lets server-side routing and controllers return page components with props (`Inertia::render('Orders/Index', ['orders' => ...])`) instead of HTML or a JSON API. The React app renders the page and Inertia handles navigation via XHR, keeping SPA-like UX. You keep Laravel's routing, session auth, middleware, validation (errors arrive as props), and authorization — no API layer, no token auth, no client-side router. Choose it for a product where the web app is the main client and one full-stack team owns both sides. Choose a separate SPA + API when the API has multiple consumers (mobile, partners), frontend and backend teams deploy independently, or you need a CDN-hosted static frontend. Inertia supports SSR, partial reloads, deferred props and prefetching.",
+        "ru": "Inertia — адаптер, позволяющий серверной маршрутизации и контроллерам возвращать компоненты страниц с props (`Inertia::render('Orders/Index', ['orders' => ...])`) вместо HTML или JSON API. React-приложение рендерит страницу, а Inertia выполняет навигацию через XHR, сохраняя UX как у SPA. Остаются маршрутизация Laravel, сессионная аутентификация, middleware, валидация (ошибки приходят как props) и авторизация — без отдельного API, токенов и клиентского роутера. Выбирайте его, когда веб-приложение — основной клиент и одна full-stack команда владеет обеими сторонами. Отдельный SPA + API — когда у API несколько потребителей (мобильные, партнёры), фронтенд и бэкенд деплоятся независимо или нужен статический фронтенд на CDN. Inertia поддерживает SSR, partial reloads, deferred props и prefetching."
+      },
+      "keyPoints": [
+        {
+          "en": "Controllers return page components + props",
+          "ru": "Контроллеры возвращают компоненты страниц + props"
+        },
+        {
+          "en": "No separate API/token auth/client router",
+          "ru": "Без отдельного API, токенов и клиентского роутера"
+        },
+        {
+          "en": "Reuse Laravel validation, auth, middleware",
+          "ru": "Переиспользование валидации, auth, middleware Laravel"
+        },
+        {
+          "en": "Separate API when multiple consumers/teams",
+          "ru": "Отдельный API при нескольких потребителях/командах"
+        },
+        {
+          "en": "SSR, partial reloads, deferred props",
+          "ru": "SSR, partial reloads, deferred props"
+        }
+      ]
+    },
+    {
+      "id": "lar-025",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "This Inertia controller leaks sensitive data to the browser. Which line?",
+        "ru": "Этот Inertia-контроллер раскрывает конфиденциальные данные в браузер. Какая строка?"
+      },
+      "code": "<?php\npublic function show(User $user)\n{\n    $this->authorize('view', $user);\n\n    return Inertia::render('Users/Show', [\n        'user' => $user,\n        'canEdit' => request()->user()->can('update', $user),\n    ]);\n}",
+      "lang": "php",
+      "bugLines": [
+        7
+      ],
+      "explanation": {
+        "en": "Inertia props are serialized into the page as JSON and visible to anyone who opens dev tools. Passing the whole model can expose columns like `two_factor_secret`, internal flags or notes if they are not in `$hidden`. Pass an explicit array or an API Resource with only the needed fields.",
+        "ru": "Props Inertia сериализуются в страницу как JSON и видны любому в инструментах разработчика. Передача всей модели может раскрыть колонки вроде `two_factor_secret`, внутренние флаги или заметки, если их нет в `$hidden`. Передавайте явный массив или API Resource только с нужными полями."
+      }
+    },
+    {
+      "id": "lar-026",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do you make a Laravel app fast? Walk me through your performance checklist.",
+        "ru": "Как сделать Laravel-приложение быстрым? Расскажите ваш чеклист производительности."
+      },
+      "answer": {
+        "en": "Measure first: APM/tracing (Sentry, New Relic, OpenTelemetry), Telescope/Debugbar locally, slow query log. Database: kill N+1, select only needed columns, proper indexes, avoid loading large collections, paginate with cursor, cache heavy aggregates. Framework: in deploy run `config:cache`, `route:cache`, `event:cache`, `view:cache` (or `optimize`), `composer install --no-dev -o`, OPcache with `validate_timestamps=0`. Move slow work to queues (emails, PDFs, webhooks, imports). Cache expensive computations and HTTP responses; use Redis for cache/sessions/queues. Consider Octane for high request rates. Frontend: code-splitting, compressed assets via Vite, CDN, HTTP caching headers. Then load-test (k6) and set performance budgets.",
+        "ru": "Сначала измерения: APM/трассировка (Sentry, New Relic, OpenTelemetry), локально Telescope/Debugbar, slow query log. База: убрать N+1, выбирать только нужные колонки, правильные индексы, не загружать большие коллекции, курсорная пагинация, кешировать тяжёлые агрегаты. Фреймворк: при деплое `config:cache`, `route:cache`, `event:cache`, `view:cache` (или `optimize`), `composer install --no-dev -o`, OPcache с `validate_timestamps=0`. Медленную работу — в очереди (письма, PDF, вебхуки, импорты). Кешировать дорогие вычисления и HTTP-ответы; Redis для кеша/сессий/очередей. При высоком RPS — Octane. Фронтенд: code splitting, сжатые ассеты через Vite, CDN, HTTP-заголовки кеширования. Затем нагрузочное тестирование (k6) и бюджеты производительности."
+      },
+      "keyPoints": [
+        {
+          "en": "Measure first: APM, slow query log",
+          "ru": "Сначала измерения: APM, slow query log"
+        },
+        {
+          "en": "DB: N+1, indexes, selected columns",
+          "ru": "БД: N+1, индексы, нужные колонки"
+        },
+        {
+          "en": "optimize/config:cache/route:cache, OPcache",
+          "ru": "optimize/config:cache/route:cache, OPcache"
+        },
+        {
+          "en": "Queues for slow work, Redis cache",
+          "ru": "Очереди для медленной работы, кеш Redis"
+        },
+        {
+          "en": "Octane, CDN, load testing",
+          "ru": "Octane, CDN, нагрузочное тестирование"
+        }
+      ]
+    },
+    {
+      "id": "lar-027",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Which is the correct way to protect a public 'contact us' form endpoint from abuse in Laravel?",
+        "ru": "Как правильно защитить публичную форму «Свяжитесь с нами» от злоупотреблений в Laravel?"
+      },
+      "options": [
+        {
+          "en": "Named rate limiter with RateLimiter::for() + throttle middleware, validation, CSRF, optional captcha",
+          "ru": "Именованный rate limiter через RateLimiter::for() + middleware throttle, валидация, CSRF, по желанию капча"
+        },
+        {
+          "en": "Only hide the form URL",
+          "ru": "Только спрятать URL формы"
+        },
+        {
+          "en": "Disable CSRF for this route to simplify it",
+          "ru": "Отключить CSRF на этом маршруте для простоты"
+        },
+        {
+          "en": "Validate on the frontend only",
+          "ru": "Проверять только на фронтенде"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Rate limiting per IP/email, server-side validation and CSRF are the baseline; add a captcha/honeypot and queue the email so attackers cannot slow the app down.",
+        "ru": "Ограничение частоты по IP/email, серверная валидация и CSRF — базовый уровень; добавьте капчу/honeypot и отправляйте письмо через очередь, чтобы атакующий не замедлял приложение."
+      }
+    },
+    {
+      "id": "lar-028",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How would you upgrade a large application across several Laravel major versions?",
+        "ru": "Как бы вы обновляли большое приложение на несколько мажорных версий Laravel?"
+      },
+      "answer": {
+        "en": "Go one major version at a time. Before starting: good test coverage of critical paths, PHPStan/Larastan, and a list of dependencies with their supported versions (`composer outdated`, `composer why-not`). For each step read the official upgrade guide, use Rector (rector-laravel sets) or Laravel Shift for mechanical changes, update packages, fix deprecations (enable deprecation logging), run the test suite and smoke-test in staging. Upgrade PHP separately when possible. Ship each step to production before the next to keep diffs small and rollbacks easy. Watch for config/skeleton changes and behaviour changes that tests might miss — e.g. defaults for queues, casting, hashing.",
+        "ru": "Переходите по одной мажорной версии за раз. Перед началом: хорошее покрытие тестами критических сценариев, PHPStan/Larastan и список зависимостей с поддерживаемыми версиями (`composer outdated`, `composer why-not`). На каждом шаге читать официальный upgrade guide, применять Rector (наборы rector-laravel) или Laravel Shift для механических изменений, обновить пакеты, исправить deprecation (включить их логирование), прогнать тесты и проверить на staging. PHP по возможности обновлять отдельно. Каждый шаг выкатывать в продакшен до следующего, чтобы diff был маленьким, а откат — простым. Следить за изменениями конфигурации и скелета и за изменениями поведения, которые тесты могут не заметить: значения по умолчанию для очередей, casts, хеширования."
+      },
+      "keyPoints": [
+        {
+          "en": "One major version at a time",
+          "ru": "По одной мажорной версии"
+        },
+        {
+          "en": "Tests + static analysis first",
+          "ru": "Сначала тесты и статический анализ"
+        },
+        {
+          "en": "Upgrade guide, Rector/Shift",
+          "ru": "Upgrade guide, Rector/Shift"
+        },
+        {
+          "en": "Check dependencies, fix deprecations",
+          "ru": "Проверка зависимостей, исправление deprecation"
+        },
+        {
+          "en": "Ship each step separately",
+          "ru": "Выкатывать каждый шаг отдельно"
+        }
+      ]
+    }
+  ]
+}

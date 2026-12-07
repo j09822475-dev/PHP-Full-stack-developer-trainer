@@ -1,0 +1,580 @@
+{
+  "topic": {
+    "id": "databases",
+    "title": {
+      "en": "Databases & Redis",
+      "ru": "Базы данных и Redis"
+    },
+    "area": "tech",
+    "order": 5,
+    "description": {
+      "en": "Indexes, EXPLAIN, transactions, locking, pagination, scaling, Redis",
+      "ru": "Индексы, EXPLAIN, транзакции, блокировки, пагинация, масштабирование, Redis"
+    }
+  },
+  "questions": [
+    {
+      "id": "db-001",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How does a B-tree index work, and how do you design a composite index? Explain the leftmost-prefix rule.",
+        "ru": "Как работает B-tree индекс и как спроектировать составной индекс? Объясните правило левого префикса."
+      },
+      "answer": {
+        "en": "A B-tree index keeps keys sorted in a balanced tree, so lookups, range scans and ORDER BY on the indexed columns are O(log n) instead of a full table scan. A composite index (a, b, c) is sorted by a, then b, then c, so it can be used for conditions on a, (a, b) or (a, b, c) — the leftmost prefix — but not for b alone. Put equality columns first, then the range or sort column: for `WHERE tenant_id = ? AND status = ? ORDER BY created_at DESC` use (tenant_id, status, created_at). A range condition stops the use of later columns for seeking. A covering index includes all selected columns, so the table is not touched ('Using index'). Each index costs write performance and storage, so index based on real query patterns.",
+        "ru": "B-tree индекс хранит ключи отсортированными в сбалансированном дереве, поэтому поиск, диапазоны и ORDER BY по индексированным колонкам выполняются за O(log n), а не полным сканированием. Составной индекс (a, b, c) отсортирован по a, затем по b, затем по c, поэтому применим к условиям на a, (a, b) или (a, b, c) — левый префикс, — но не к одному b. Сначала колонки с равенством, затем колонка диапазона или сортировки: для `WHERE tenant_id = ? AND status = ? ORDER BY created_at DESC` — (tenant_id, status, created_at). Условие-диапазон прекращает использование следующих колонок для поиска. Покрывающий индекс содержит все выбираемые колонки, и к таблице обращаться не нужно ('Using index'). Каждый индекс замедляет запись и занимает место, поэтому индексы строят по реальным запросам."
+      },
+      "keyPoints": [
+        {
+          "en": "Sorted balanced tree, O(log n)",
+          "ru": "Отсортированное сбалансированное дерево, O(log n)"
+        },
+        {
+          "en": "Leftmost prefix rule",
+          "ru": "Правило левого префикса"
+        },
+        {
+          "en": "Equality columns first, then range/sort",
+          "ru": "Сначала равенство, затем диапазон/сортировка"
+        },
+        {
+          "en": "Covering index avoids table lookups",
+          "ru": "Покрывающий индекс без обращения к таблице"
+        },
+        {
+          "en": "Indexes slow down writes",
+          "ru": "Индексы замедляют запись"
+        }
+      ]
+    },
+    {
+      "id": "db-002",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Table `orders` has an index on (customer_id, created_at). Which query can NOT use this index to seek efficiently?",
+        "ru": "У таблицы `orders` есть индекс (customer_id, created_at). Какой запрос НЕ сможет эффективно использовать этот индекс для поиска?"
+      },
+      "options": [
+        {
+          "en": "SELECT * FROM orders WHERE created_at > '2026-01-01'",
+          "ru": "SELECT * FROM orders WHERE created_at > '2026-01-01'"
+        },
+        {
+          "en": "SELECT * FROM orders WHERE customer_id = 7",
+          "ru": "SELECT * FROM orders WHERE customer_id = 7"
+        },
+        {
+          "en": "SELECT * FROM orders WHERE customer_id = 7 ORDER BY created_at DESC LIMIT 10",
+          "ru": "SELECT * FROM orders WHERE customer_id = 7 ORDER BY created_at DESC LIMIT 10"
+        },
+        {
+          "en": "SELECT * FROM orders WHERE customer_id = 7 AND created_at > '2026-01-01'",
+          "ru": "SELECT * FROM orders WHERE customer_id = 7 AND created_at > '2026-01-01'"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Without a condition on the leftmost column (customer_id), the B-tree cannot be searched by created_at alone (MySQL 8 skip-scan helps only in narrow cases). The others match the leftmost prefix, and the third also avoids a filesort.",
+        "ru": "Без условия на левую колонку (customer_id) по одному created_at искать в B-tree нельзя (skip-scan в MySQL 8 помогает лишь в узких случаях). Остальные запросы используют левый префикс, а третий ещё и обходится без filesort."
+      }
+    },
+    {
+      "id": "db-003",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do you read an EXPLAIN plan in MySQL/PostgreSQL? Which warning signs do you look for?",
+        "ru": "Как читать план EXPLAIN в MySQL/PostgreSQL? На какие тревожные признаки вы смотрите?"
+      },
+      "answer": {
+        "en": "In MySQL check `type` (ALL = full scan is bad; ref/range/eq_ref/const are good), `key` (which index is used), `rows` (estimated rows examined vs returned), and `Extra`: 'Using filesort' or 'Using temporary' on large sets are red flags, 'Using index' (covering) is good. `EXPLAIN ANALYZE` shows real timings. In PostgreSQL, `EXPLAIN (ANALYZE, BUFFERS)` shows nodes like Seq Scan vs Index Scan/Index Only Scan, estimated vs actual rows (big differences mean stale statistics — run ANALYZE), loops in nested loops, sort spilling to disk, and buffer reads. Then fix with indexes, rewriting the query (avoid functions on indexed columns, OR → UNION, avoid SELECT *), or changing pagination.",
+        "ru": "В MySQL смотрим `type` (ALL — полное сканирование, плохо; ref/range/eq_ref/const — хорошо), `key` (какой индекс используется), `rows` (сколько строк просматривается по оценке против возвращаемых) и `Extra`: 'Using filesort' или 'Using temporary' на больших объёмах — тревожный знак, 'Using index' (покрывающий) — хорошо. `EXPLAIN ANALYZE` показывает реальное время. В PostgreSQL `EXPLAIN (ANALYZE, BUFFERS)` показывает узлы Seq Scan против Index Scan/Index Only Scan, оценку против фактического числа строк (большая разница — устаревшая статистика, нужен ANALYZE), циклы во вложенных циклах, сортировку с выгрузкой на диск и чтения буферов. Исправления: индексы, переписывание запроса (не применять функции к индексированным колонкам, OR → UNION, не использовать SELECT *), смена пагинации."
+      },
+      "keyPoints": [
+        {
+          "en": "type ALL / Seq Scan = full scan",
+          "ru": "type ALL / Seq Scan — полное сканирование"
+        },
+        {
+          "en": "Rows examined vs returned",
+          "ru": "Просмотрено строк против возвращённых"
+        },
+        {
+          "en": "Using filesort / temporary",
+          "ru": "Using filesort / temporary"
+        },
+        {
+          "en": "EXPLAIN ANALYZE: estimates vs actual",
+          "ru": "EXPLAIN ANALYZE: оценка против факта"
+        },
+        {
+          "en": "Fix: indexes, query rewrite, sargable conditions",
+          "ru": "Исправление: индексы, переписывание, sargable-условия"
+        }
+      ]
+    },
+    {
+      "id": "db-004",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "This query is slow even though `created_at` is indexed. Which line prevents index use?",
+        "ru": "Запрос медленный, хотя на `created_at` есть индекс. Какая строка мешает использовать индекс?"
+      },
+      "code": "SELECT id, total\nFROM orders\nWHERE status = 'paid'\n  AND YEAR(created_at) = 2026\nORDER BY created_at DESC\nLIMIT 50;",
+      "lang": "sql",
+      "bugLines": [
+        4
+      ],
+      "explanation": {
+        "en": "Wrapping the indexed column in a function makes the condition non-sargable. Use a range: `created_at >= '2026-01-01' AND created_at < '2027-01-01'`, ideally with an index (status, created_at).",
+        "ru": "Функция над индексированной колонкой делает условие несаргабельным (индекс не используется). Используйте диапазон: `created_at >= '2026-01-01' AND created_at < '2027-01-01'`, лучше с индексом (status, created_at)."
+      }
+    },
+    {
+      "id": "db-005",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Explain transaction isolation levels and the anomalies they prevent. What are the defaults in MySQL InnoDB and PostgreSQL?",
+        "ru": "Объясните уровни изоляции транзакций и аномалии, которые они предотвращают. Какие уровни по умолчанию в MySQL InnoDB и PostgreSQL?"
+      },
+      "answer": {
+        "en": "Anomalies: dirty read (seeing uncommitted data), non-repeatable read (a row changes between two reads), phantom read (new rows appear in a range), and lost update / write skew. READ UNCOMMITTED allows dirty reads; READ COMMITTED prevents them; REPEATABLE READ also gives a stable snapshot for rows already read; SERIALIZABLE makes transactions behave as if run one after another. MySQL InnoDB defaults to REPEATABLE READ (MVCC snapshot plus next-key/gap locks for locking reads); PostgreSQL defaults to READ COMMITTED (its REPEATABLE READ is snapshot isolation, SERIALIZABLE uses SSI and may abort with serialization failures you must retry). Lost updates still need explicit locking (`SELECT … FOR UPDATE`) or optimistic versioning.",
+        "ru": "Аномалии: грязное чтение (видны незакоммиченные данные), неповторяемое чтение (строка меняется между двумя чтениями), фантомы (в диапазоне появляются новые строки), потерянное обновление / write skew. READ UNCOMMITTED допускает грязное чтение; READ COMMITTED его предотвращает; REPEATABLE READ также даёт стабильный снимок уже прочитанных строк; SERIALIZABLE заставляет транзакции вести себя как выполненные по очереди. В MySQL InnoDB по умолчанию REPEATABLE READ (снимок MVCC плюс next-key/gap-блокировки для блокирующих чтений); в PostgreSQL — READ COMMITTED (его REPEATABLE READ — snapshot isolation, SERIALIZABLE использует SSI и может откатить транзакцию с ошибкой сериализации, которую нужно повторить). От потерянных обновлений всё равно защищают явные блокировки (`SELECT … FOR UPDATE`) или оптимистичное версионирование."
+      },
+      "keyPoints": [
+        {
+          "en": "Dirty, non-repeatable, phantom reads, lost update",
+          "ru": "Грязное, неповторяемое чтение, фантомы, потерянное обновление"
+        },
+        {
+          "en": "Four levels and what each prevents",
+          "ru": "Четыре уровня и что каждый предотвращает"
+        },
+        {
+          "en": "MySQL default REPEATABLE READ, PostgreSQL READ COMMITTED",
+          "ru": "По умолчанию MySQL — REPEATABLE READ, PostgreSQL — READ COMMITTED"
+        },
+        {
+          "en": "MVCC snapshots",
+          "ru": "MVCC-снимки"
+        },
+        {
+          "en": "Lost updates need FOR UPDATE or versioning; retry serialization failures",
+          "ru": "Потерянные обновления — FOR UPDATE или версии; повтор при ошибках сериализации"
+        }
+      ]
+    },
+    {
+      "id": "db-006",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "Two requests buy the last item at the same time and both succeed — stock goes to -1. Which line is the root cause?",
+        "ru": "Два запроса одновременно покупают последний товар, оба успешны — остаток становится -1. Какая строка — первопричина?"
+      },
+      "code": "<?php\nDB::transaction(function () use ($productId, $qty) {\n    $product = Product::find($productId);\n    if ($product->stock < $qty) {\n        throw new OutOfStock();\n    }\n    $product->stock -= $qty;\n    $product->save();\n    Order::create([...]);\n});",
+      "lang": "php",
+      "bugLines": [
+        3
+      ],
+      "explanation": {
+        "en": "Both transactions read the same stock before either writes (check-then-act race). Lock the row: `Product::lockForUpdate()->find($productId)`, or do an atomic conditional update: `UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?` and check affected rows.",
+        "ru": "Обе транзакции читают один и тот же остаток до записи (гонка «проверить, затем действовать»). Заблокируйте строку: `Product::lockForUpdate()->find($productId)` или используйте атомарное условное обновление: `UPDATE products SET stock = stock - ? WHERE id = ? AND stock >= ?` и проверьте число изменённых строк."
+      }
+    },
+    {
+      "id": "db-007",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What is a deadlock, how do you diagnose it and how do you reduce deadlocks in an application?",
+        "ru": "Что такое deadlock, как его диагностировать и как уменьшить количество дедлоков в приложении?"
+      },
+      "answer": {
+        "en": "A deadlock occurs when transactions wait for each other's locks in a cycle (T1 locks row A then wants B; T2 locks B then wants A). The database detects it and rolls back one transaction (MySQL error 1213, PostgreSQL 40P01). Diagnose with `SHOW ENGINE INNODB STATUS` (LATEST DETECTED DEADLOCK) or PostgreSQL logs (`log_lock_waits`). Reduce them by: accessing rows in a consistent order (e.g. sort IDs before locking), keeping transactions short and free of external calls, using appropriate indexes (unindexed WHERE clauses lock more rows and gaps), lowering isolation where safe, and batching big updates. Since deadlocks cannot be fully eliminated, retry the transaction — Laravel's `DB::transaction($callback, attempts: 3)` retries on deadlocks.",
+        "ru": "Deadlock возникает, когда транзакции по кругу ждут блокировок друг друга (T1 заблокировала строку A и хочет B; T2 заблокировала B и хочет A). СУБД обнаруживает его и откатывает одну транзакцию (MySQL ошибка 1213, PostgreSQL 40P01). Диагностика: `SHOW ENGINE INNODB STATUS` (раздел LATEST DETECTED DEADLOCK) или логи PostgreSQL (`log_lock_waits`). Уменьшение: обращаться к строкам в едином порядке (например, сортировать ID перед блокировкой), делать транзакции короткими и без внешних вызовов, иметь нужные индексы (WHERE без индекса блокирует больше строк и промежутков), снижать изоляцию, где это безопасно, разбивать большие обновления на пачки. Полностью исключить дедлоки нельзя, поэтому транзакцию повторяют — `DB::transaction($callback, attempts: 3)` в Laravel повторяет её при дедлоке."
+      },
+      "keyPoints": [
+        {
+          "en": "Cyclic waiting for locks; DB kills one",
+          "ru": "Циклическое ожидание блокировок; СУБД откатывает одну"
+        },
+        {
+          "en": "Diagnose: INNODB STATUS / lock logs",
+          "ru": "Диагностика: INNODB STATUS / логи блокировок"
+        },
+        {
+          "en": "Consistent lock order, short transactions",
+          "ru": "Единый порядок блокировок, короткие транзакции"
+        },
+        {
+          "en": "Indexes reduce locked ranges",
+          "ru": "Индексы сокращают блокируемые диапазоны"
+        },
+        {
+          "en": "Retry: DB::transaction(..., attempts)",
+          "ru": "Повтор: DB::transaction(..., attempts)"
+        }
+      ]
+    },
+    {
+      "id": "db-008",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Optimistic vs pessimistic locking: which statement is correct?",
+        "ru": "Оптимистичная или пессимистичная блокировка: какое утверждение верно?"
+      },
+      "options": [
+        {
+          "en": "Optimistic locking uses a version column and fails the update if it changed; good for low-contention edits",
+          "ru": "Оптимистичная использует колонку версии и отклоняет обновление, если она изменилась; хороша при редких конфликтах"
+        },
+        {
+          "en": "Pessimistic locking never blocks other transactions",
+          "ru": "Пессимистичная никогда не блокирует другие транзакции"
+        },
+        {
+          "en": "Optimistic locking requires SERIALIZABLE isolation",
+          "ru": "Оптимистичная требует уровня SERIALIZABLE"
+        },
+        {
+          "en": "Pessimistic locking is best for long user editing sessions",
+          "ru": "Пессимистичная лучше всего для долгого редактирования пользователем"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Optimistic: `UPDATE … SET …, version = version + 1 WHERE id = ? AND version = ?`; 0 affected rows means a conflict — tell the user or retry. Pessimistic (`SELECT … FOR UPDATE`) blocks competitors and suits short, high-contention critical sections like stock or balances, not long user sessions.",
+        "ru": "Оптимистичная: `UPDATE … SET …, version = version + 1 WHERE id = ? AND version = ?`; 0 изменённых строк — конфликт, сообщаем пользователю или повторяем. Пессимистичная (`SELECT … FOR UPDATE`) блокирует конкурентов и подходит для коротких критических участков с высокой конкуренцией (остатки, балансы), а не для долгого редактирования."
+      }
+    },
+    {
+      "id": "db-009",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Offset pagination vs cursor (keyset) pagination: why does OFFSET get slow and when do you use each?",
+        "ru": "Пагинация через OFFSET или через курсор (keyset): почему OFFSET замедляется и когда что использовать?"
+      },
+      "answer": {
+        "en": "`LIMIT 20 OFFSET 100000` makes the database read and discard 100,000 rows, so deep pages get slower linearly, and results shift if rows are inserted or deleted between requests (duplicates/missed items). Keyset pagination remembers the last seen sort key: `WHERE (created_at, id) < (?, ?) ORDER BY created_at DESC, id DESC LIMIT 20` — it uses the index and is constant-time at any depth, and stable under inserts. Its limits: no jumping to page N and no total count without a separate query, and it needs a unique, indexed sort key (add id as a tie-breaker). Use offset for small admin tables with page numbers; cursor for feeds, infinite scroll, APIs and exports. In Laravel: `paginate()` / `simplePaginate()` vs `cursorPaginate()`.",
+        "ru": "`LIMIT 20 OFFSET 100000` заставляет СУБД прочитать и отбросить 100 000 строк, поэтому дальние страницы замедляются линейно, а при вставках или удалениях между запросами результаты сдвигаются (дубли/пропуски). Keyset-пагинация запоминает последний ключ сортировки: `WHERE (created_at, id) < (?, ?) ORDER BY created_at DESC, id DESC LIMIT 20` — использует индекс, работает за постоянное время на любой глубине и устойчива к вставкам. Ограничения: нельзя перейти на страницу N и нет общего числа без отдельного запроса, нужен уникальный индексированный ключ сортировки (id как разрешение ничьих). OFFSET — для небольших таблиц в админке с номерами страниц; курсор — для лент, бесконечной прокрутки, API и выгрузок. В Laravel: `paginate()` / `simplePaginate()` против `cursorPaginate()`."
+      },
+      "keyPoints": [
+        {
+          "en": "OFFSET reads and discards rows → slow deep pages",
+          "ru": "OFFSET читает и отбрасывает строки → медленные дальние страницы"
+        },
+        {
+          "en": "OFFSET results shift on inserts",
+          "ru": "Результаты OFFSET сдвигаются при вставках"
+        },
+        {
+          "en": "Keyset: WHERE key < last, uses index",
+          "ru": "Keyset: WHERE ключ < последний, использует индекс"
+        },
+        {
+          "en": "Keyset: no page jumps, needs unique sort key",
+          "ru": "Keyset: нет перехода на страницу, нужен уникальный ключ"
+        },
+        {
+          "en": "Laravel cursorPaginate()",
+          "ru": "cursorPaginate() в Laravel"
+        }
+      ]
+    },
+    {
+      "id": "db-010",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "MySQL vs PostgreSQL: what differences matter when you choose or switch between them?",
+        "ru": "MySQL или PostgreSQL: какие различия важны при выборе или переходе?"
+      },
+      "answer": {
+        "en": "Both are mature and fine for most Laravel apps. PostgreSQL strengths: richer SQL (CTEs including writable ones, window functions, LATERAL, partial and expression indexes, CREATE INDEX CONCURRENTLY), strong JSONB with GIN indexes, arrays, ranges, full-text search, extensions (PostGIS, pg_trgm, pgvector), transactional DDL, stricter type handling. MySQL/InnoDB strengths: very common hosting/managed support, simple replication, clustered primary key (rows stored in PK order — choose short, increasing PKs), good read performance for simple queries; its online DDL has improved (INSTANT). Differences to watch when switching: case sensitivity and collations, `GROUP BY` strictness, boolean/enum types, auto-increment vs sequences/identity, upsert syntax, and JSON operators.",
+        "ru": "Обе СУБД зрелые и подходят для большинства Laravel-приложений. Сильные стороны PostgreSQL: богатый SQL (CTE, в том числе изменяющие, оконные функции, LATERAL, частичные индексы и индексы по выражениям, CREATE INDEX CONCURRENTLY), мощный JSONB с GIN-индексами, массивы, диапазоны, полнотекстовый поиск, расширения (PostGIS, pg_trgm, pgvector), транзакционный DDL, строгая работа с типами. Сильные стороны MySQL/InnoDB: очень широкая поддержка хостингами и облаками, простая репликация, кластерный первичный ключ (строки хранятся в порядке PK — выбирайте короткие возрастающие ключи), хорошая скорость чтения простых запросов; онлайн-DDL улучшился (INSTANT). При переходе важны: чувствительность к регистру и collation, строгость `GROUP BY`, типы boolean/enum, auto-increment против sequences/identity, синтаксис upsert и JSON-операторы."
+      },
+      "keyPoints": [
+        {
+          "en": "PostgreSQL: richer SQL, JSONB, extensions, transactional DDL",
+          "ru": "PostgreSQL: богатый SQL, JSONB, расширения, транзакционный DDL"
+        },
+        {
+          "en": "MySQL: ubiquity, clustered PK, simple replication",
+          "ru": "MySQL: распространённость, кластерный PK, простая репликация"
+        },
+        {
+          "en": "Partial/expression indexes, CONCURRENTLY",
+          "ru": "Частичные индексы и по выражениям, CONCURRENTLY"
+        },
+        {
+          "en": "Migration pitfalls: collations, GROUP BY, types, upsert",
+          "ru": "Подводные камни: collation, GROUP BY, типы, upsert"
+        }
+      ]
+    },
+    {
+      "id": "db-011",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do you scale a relational database for a growing product? Discuss read replicas, partitioning and sharding.",
+        "ru": "Как масштабировать реляционную БД для растущего продукта? Расскажите о репликах для чтения, партиционировании и шардировании."
+      },
+      "answer": {
+        "en": "Start with the cheap wins: query and index optimisation, connection pooling (ProxySQL, PgBouncer), caching hot reads in Redis, moving heavy reporting to a replica or analytics store, and vertical scaling. Read replicas take read traffic; Laravel supports separate `read`/`write` connections with the `sticky` option to avoid reading stale data right after a write, but replication lag must be handled for critical reads. Partitioning splits a large table inside one server (by date range or hash), helping pruning and archiving. Archiving cold data keeps tables small. Sharding splits data across servers by a key such as tenant_id — it scales writes but adds complexity: cross-shard queries, rebalancing, global IDs and distributed transactions — so it is the last resort, or delegated to systems like Vitess/Citus.",
+        "ru": "Сначала дешёвые меры: оптимизация запросов и индексов, пул соединений (ProxySQL, PgBouncer), кеширование горячих чтений в Redis, вынос тяжёлой отчётности на реплику или в аналитическое хранилище, вертикальное масштабирование. Реплики для чтения берут на себя чтение; Laravel поддерживает раздельные соединения `read`/`write` с опцией `sticky`, чтобы не читать устаревшие данные сразу после записи, но задержку репликации нужно учитывать для критичных чтений. Партиционирование делит большую таблицу внутри одного сервера (по диапазону дат или хешу), помогая отсекать партиции и архивировать. Архивирование холодных данных сохраняет таблицы небольшими. Шардирование распределяет данные по серверам по ключу, например tenant_id, — масштабирует запись, но добавляет сложность: запросы между шардами, перебалансировка, глобальные ID, распределённые транзакции, поэтому это крайняя мера или задача систем вроде Vitess/Citus."
+      },
+      "keyPoints": [
+        {
+          "en": "Optimise, pool connections, cache first",
+          "ru": "Сначала оптимизация, пул соединений, кеш"
+        },
+        {
+          "en": "Read replicas + sticky, replication lag",
+          "ru": "Реплики для чтения + sticky, задержка репликации"
+        },
+        {
+          "en": "Partitioning and archiving within one server",
+          "ru": "Партиционирование и архивирование в одном сервере"
+        },
+        {
+          "en": "Sharding by tenant: last resort, high complexity",
+          "ru": "Шардирование по тенанту: крайняя мера, высокая сложность"
+        }
+      ]
+    },
+    {
+      "id": "db-012",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "You need 'top 3 most recent orders per customer' in one query on MySQL 8 / PostgreSQL. What is the cleanest tool?",
+        "ru": "Нужно получить «3 последних заказа каждого клиента» одним запросом в MySQL 8 / PostgreSQL. Какой инструмент самый чистый?"
+      },
+      "options": [
+        {
+          "en": "A window function: ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) and filter rn <= 3",
+          "ru": "Оконная функция: ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) и фильтр rn <= 3"
+        },
+        {
+          "en": "GROUP BY customer_id with LIMIT 3",
+          "ru": "GROUP BY customer_id с LIMIT 3"
+        },
+        {
+          "en": "A separate query per customer in a PHP loop",
+          "ru": "Отдельный запрос на каждого клиента в цикле PHP"
+        },
+        {
+          "en": "SELECT DISTINCT customer_id",
+          "ru": "SELECT DISTINCT customer_id"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Window functions compute per-partition rankings without collapsing rows; wrap in a CTE/subquery and keep rn <= 3. GROUP BY cannot return 3 rows per group, and a loop is N+1.",
+        "ru": "Оконные функции вычисляют ранг в каждой группе, не схлопывая строки; оберните в CTE/подзапрос и оставьте rn <= 3. GROUP BY не может вернуть 3 строки на группу, а цикл — это N+1."
+      }
+    },
+    {
+      "id": "db-013",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Redis: which data structures do you use for which problems in a Laravel application?",
+        "ru": "Redis: какие структуры данных для каких задач вы используете в Laravel-приложении?"
+      },
+      "answer": {
+        "en": "Strings for cache values, counters (`INCR` for rate limits and view counts) and distributed locks (`SET key value NX PX`, used by `Cache::lock`). Hashes for objects with fields (sessions, user settings). Lists for simple queues (Laravel's Redis queue uses lists plus sorted sets for delayed jobs). Sets for unique membership (online users, tags) and set operations. Sorted sets for leaderboards, time-ordered feeds, sliding-window rate limiting and delayed tasks. Streams for durable event logs with consumer groups. Also pub/sub for broadcasting, and TTLs everywhere for cache. Keep in mind persistence settings (RDB/AOF), memory limits and eviction policies (allkeys-lru for cache, noeviction for queues — use separate instances or DBs).",
+        "ru": "Строки — для значений кеша, счётчиков (`INCR` для rate limit и просмотров) и распределённых блокировок (`SET key value NX PX`, используется в `Cache::lock`). Хеши — для объектов с полями (сессии, настройки пользователя). Списки — для простых очередей (Redis-очередь Laravel использует списки и sorted sets для отложенных задач). Множества — для уникального членства (пользователи онлайн, теги) и операций над множествами. Упорядоченные множества — для рейтингов, лент по времени, rate limiting со скользящим окном и отложенных задач. Streams — для надёжного журнала событий с группами потребителей. Плюс pub/sub для broadcasting и TTL для кеша. Учитывайте настройки сохранения (RDB/AOF), лимиты памяти и политики вытеснения (allkeys-lru для кеша, noeviction для очередей — лучше разные инстансы или базы)."
+      },
+      "keyPoints": [
+        {
+          "en": "Strings: cache, counters, locks (SET NX PX)",
+          "ru": "Строки: кеш, счётчики, блокировки (SET NX PX)"
+        },
+        {
+          "en": "Hashes, lists, sets",
+          "ru": "Хеши, списки, множества"
+        },
+        {
+          "en": "Sorted sets: leaderboards, rate limiting, delayed jobs",
+          "ru": "Sorted sets: рейтинги, rate limiting, отложенные задачи"
+        },
+        {
+          "en": "Streams / pub-sub",
+          "ru": "Streams / pub-sub"
+        },
+        {
+          "en": "Eviction policy: cache vs queue separation",
+          "ru": "Политика вытеснения: разделять кеш и очереди"
+        }
+      ]
+    },
+    {
+      "id": "db-014",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "When would you denormalize data, and how do you keep denormalized data consistent?",
+        "ru": "Когда вы денормализуете данные и как поддерживаете согласованность денормализованных данных?"
+      },
+      "answer": {
+        "en": "Normalize by default (3NF) to avoid update anomalies. Denormalize when measurements show that reads dominate and joins/aggregates are the bottleneck: counter caches (`comments_count`), storing a snapshot of prices/addresses on an order (that is actually correct domain modelling — historic data must not change), read models for dashboards, or search documents in Elasticsearch/Meilisearch. Keep them consistent by updating in the same transaction where possible, using model events or domain events with queued listeners, periodic reconciliation jobs that recompute and fix drift, and treating the normalized source as the truth. Document which data is derived.",
+        "ru": "По умолчанию нормализуем (3НФ), чтобы избежать аномалий обновления. Денормализуем, когда измерения показывают, что преобладает чтение, а JOIN и агрегаты — узкое место: счётчики (`comments_count`), снимок цен/адресов в заказе (это на самом деле правильное моделирование — исторические данные не должны меняться), модели чтения для дашбордов, документы поиска в Elasticsearch/Meilisearch. Согласованность поддерживаем обновлением в той же транзакции, где возможно, через события моделей или доменные события со слушателями в очереди, периодические задачи сверки, пересчитывающие и исправляющие расхождения, и считая нормализованный источник истиной. Документируем, какие данные производные."
+      },
+      "keyPoints": [
+        {
+          "en": "Normalize by default",
+          "ru": "По умолчанию нормализация"
+        },
+        {
+          "en": "Denormalize for measured read bottlenecks",
+          "ru": "Денормализация при измеренных проблемах чтения"
+        },
+        {
+          "en": "Snapshots of historic data on orders",
+          "ru": "Снимки исторических данных в заказах"
+        },
+        {
+          "en": "Update via transactions/events; reconciliation jobs",
+          "ru": "Обновление через транзакции/события; задачи сверки"
+        },
+        {
+          "en": "Normalized source is the truth",
+          "ru": "Нормализованный источник — истина"
+        }
+      ]
+    },
+    {
+      "id": "db-015",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "This report runs once per night but takes 40 minutes and consumes huge memory. Which line is the main problem?",
+        "ru": "Этот отчёт запускается раз в ночь, но идёт 40 минут и потребляет огромную память. Какая строка — главная проблема?"
+      },
+      "code": "<?php\n$totals = [];\nforeach (Order::with('lines')->get() as $order) {\n    $month = $order->created_at->format('Y-m');\n    $totals[$month] = ($totals[$month] ?? 0)\n        + $order->lines->sum(fn ($l) => $l->price * $l->qty);\n}\nReport::store($totals);",
+      "lang": "php",
+      "bugLines": [
+        3
+      ],
+      "explanation": {
+        "en": "It hydrates every order and line into PHP models to compute an aggregate. Let the database do it: `SELECT DATE_FORMAT(o.created_at, '%Y-%m') m, SUM(l.price * l.qty) FROM orders o JOIN order_lines l ON l.order_id = o.id GROUP BY m` via the Query Builder. If PHP processing is required, stream with `lazyById()`.",
+        "ru": "Код создаёт PHP-модели для каждого заказа и строки, чтобы посчитать агрегат. Пусть это делает БД: `SELECT DATE_FORMAT(o.created_at, '%Y-%m') m, SUM(l.price * l.qty) FROM orders o JOIN order_lines l ON l.order_id = o.id GROUP BY m` через Query Builder. Если обработка в PHP необходима — потоково через `lazyById()`."
+      }
+    },
+    {
+      "id": "db-016",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Which column type should you use to store money amounts?",
+        "ru": "Какой тип колонки использовать для денежных сумм?"
+      },
+      "options": [
+        {
+          "en": "DECIMAL(19,4) or an integer amount in minor units (cents), plus a currency code",
+          "ru": "DECIMAL(19,4) или целое число в минимальных единицах (центах) плюс код валюты"
+        },
+        {
+          "en": "FLOAT",
+          "ru": "FLOAT"
+        },
+        {
+          "en": "DOUBLE",
+          "ru": "DOUBLE"
+        },
+        {
+          "en": "VARCHAR",
+          "ru": "VARCHAR"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Binary floating point cannot represent values like 0.1 exactly, so sums drift. Use exact DECIMAL or integers in minor units, and in PHP a money library (brick/money, moneyphp) instead of floats.",
+        "ru": "Двоичные числа с плавающей точкой не могут точно представить значения вроде 0.1, и суммы «уплывают». Используйте точный DECIMAL или целые в минимальных единицах, а в PHP — денежную библиотеку (brick/money, moneyphp) вместо float."
+      }
+    },
+    {
+      "id": "db-017",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "How would you implement full-text search for a product catalogue in a Laravel app?",
+        "ru": "Как бы вы реализовали полнотекстовый поиск по каталогу товаров в Laravel-приложении?"
+      },
+      "answer": {
+        "en": "For a small catalogue, the database may be enough: MySQL FULLTEXT indexes or PostgreSQL `tsvector` + GIN (or pg_trgm for fuzzy matching), via `whereFullText()`. For relevance tuning, typo tolerance, facets, synonyms and speed at scale, use a search engine — Meilisearch, Typesense, Elasticsearch/OpenSearch or Algolia — with Laravel Scout: models implement `Searchable` and `toSearchableArray()`, indexing is queued, and filters/facets are configured in the engine. Keep the database as the source of truth, reindex with `scout:import`, handle eventual consistency, and monitor index size and query latency.",
+        "ru": "Для небольшого каталога может хватить СУБД: FULLTEXT-индексы в MySQL или `tsvector` + GIN в PostgreSQL (или pg_trgm для нечёткого поиска) через `whereFullText()`. Для настройки релевантности, устойчивости к опечаткам, фасетов, синонимов и скорости на больших объёмах — поисковый движок: Meilisearch, Typesense, Elasticsearch/OpenSearch или Algolia с Laravel Scout: модели реализуют `Searchable` и `toSearchableArray()`, индексация идёт через очередь, фильтры и фасеты настраиваются в движке. БД остаётся источником истины, переиндексация — `scout:import`, учитываем eventual consistency и следим за размером индекса и задержкой запросов."
+      },
+      "keyPoints": [
+        {
+          "en": "DB full-text (FULLTEXT / tsvector) for small cases",
+          "ru": "Полнотекстовый поиск СУБД для простых случаев"
+        },
+        {
+          "en": "Search engine for typos, facets, relevance",
+          "ru": "Поисковый движок для опечаток, фасетов, релевантности"
+        },
+        {
+          "en": "Laravel Scout with queued indexing",
+          "ru": "Laravel Scout с индексацией через очередь"
+        },
+        {
+          "en": "DB remains source of truth; reindexing",
+          "ru": "БД — источник истины; переиндексация"
+        }
+      ]
+    },
+    {
+      "id": "db-018",
+      "type": "code_output",
+      "level": "senior",
+      "prompt": {
+        "en": "What does this query return?",
+        "ru": "Что вернёт этот запрос?"
+      },
+      "code": "-- users: (1, 'Ann'), (2, 'Bob'), (3, 'Eve')\n-- orders: (user_id) = 1, 1, 3\nSELECT COUNT(*)\nFROM users u\nLEFT JOIN orders o ON o.user_id = u.id;",
+      "lang": "sql",
+      "options": [
+        {
+          "en": "4"
+        },
+        {
+          "en": "3"
+        },
+        {
+          "en": "2"
+        },
+        {
+          "en": "5"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "LEFT JOIN keeps every user: Ann matches 2 orders (2 rows), Bob has none (1 row with NULLs), Eve matches 1 (1 row) → 4 rows. `COUNT(o.user_id)` would give 3, because COUNT(column) skips NULLs.",
+        "ru": "LEFT JOIN сохраняет всех пользователей: у Ann 2 заказа (2 строки), у Bob нет заказов (1 строка с NULL), у Eve 1 (1 строка) → 4 строки. `COUNT(o.user_id)` дал бы 3, потому что COUNT(колонка) пропускает NULL."
+      },
+      "tags": [
+        "no-run"
+      ]
+    }
+  ]
+}

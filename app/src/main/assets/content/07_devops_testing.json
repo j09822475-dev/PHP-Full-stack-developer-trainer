@@ -1,0 +1,547 @@
+{
+  "topic": {
+    "id": "devops",
+    "title": {
+      "en": "DevOps, Testing & System Design",
+      "ru": "DevOps, тестирование и system design"
+    },
+    "area": "tech",
+    "order": 7,
+    "description": {
+      "en": "Docker, CI/CD, deploys, observability, incidents, testing, AI tools, system design",
+      "ru": "Docker, CI/CD, деплой, наблюдаемость, инциденты, тесты, AI-инструменты, system design"
+    }
+  },
+  "questions": [
+    {
+      "id": "ops-001",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How would you containerise a Laravel + React application with Docker for production?",
+        "ru": "Как бы вы контейнеризировали приложение на Laravel + React с помощью Docker для продакшена?"
+      },
+      "answer": {
+        "en": "Use a multi-stage Dockerfile: a Node stage builds frontend assets with Vite (`npm ci && npm run build`), a Composer stage installs PHP dependencies with `--no-dev --optimize-autoloader`, and a slim final stage (php-fpm or FrankenPHP/Octane image, pinned versions) copies only the app code, vendor and built assets, enables OPcache with production settings, and runs as a non-root user. The same image runs different roles — web (nginx + php-fpm, or FrankenPHP), queue worker, scheduler — chosen by the command. Configuration and secrets come from environment variables, not the image. Use `.dockerignore`, health checks, read-only filesystem where possible, logs to stdout/stderr, and run migrations as a separate release step, not on container start. Scan images (Trivy) in CI.",
+        "ru": "Используйте многоэтапный Dockerfile: этап Node собирает фронтенд через Vite (`npm ci && npm run build`), этап Composer ставит PHP-зависимости с `--no-dev --optimize-autoloader`, а лёгкий финальный этап (образ php-fpm или FrankenPHP/Octane с зафиксированными версиями) копирует только код, vendor и собранные ассеты, включает OPcache с продакшен-настройками и работает от непривилегированного пользователя. Один и тот же образ выполняет разные роли — веб (nginx + php-fpm или FrankenPHP), воркер очереди, планировщик — в зависимости от команды. Конфигурация и секреты приходят из переменных окружения, а не из образа. `.dockerignore`, health checks, файловая система только для чтения, где возможно, логи в stdout/stderr, миграции — отдельным шагом релиза, а не при старте контейнера. Сканирование образов (Trivy) в CI."
+      },
+      "keyPoints": [
+        {
+          "en": "Multi-stage build: node assets, composer --no-dev, slim runtime",
+          "ru": "Многоэтапная сборка: ассеты, composer --no-dev, лёгкий рантайм"
+        },
+        {
+          "en": "One image, different roles (web, worker, scheduler)",
+          "ru": "Один образ, разные роли (веб, воркер, планировщик)"
+        },
+        {
+          "en": "Config/secrets via env, non-root user",
+          "ru": "Конфигурация/секреты через env, непривилегированный пользователь"
+        },
+        {
+          "en": "OPcache, health checks, logs to stdout",
+          "ru": "OPcache, health checks, логи в stdout"
+        },
+        {
+          "en": "Migrations as a release step; image scanning",
+          "ru": "Миграции — шаг релиза; сканирование образов"
+        }
+      ]
+    },
+    {
+      "id": "ops-002",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "This Dockerfile produces a huge image and has a security problem. Which lines are wrong?",
+        "ru": "Этот Dockerfile создаёт огромный образ и содержит проблему безопасности. Какие строки ошибочны?"
+      },
+      "code": "FROM php:8.4-fpm\nWORKDIR /var/www\nCOPY . .\nRUN composer install\nRUN npm install && npm run build\nENV APP_KEY=base64:Zm9vYmFyYmF6\nCMD [\"php-fpm\"]",
+      "lang": "dockerfile",
+      "bugLines": [
+        4,
+        6
+      ],
+      "explanation": {
+        "en": "Line 4 installs dev dependencies (and the base image doesn't even contain Composer/Node — use separate build stages). Line 6 bakes a secret into the image layers, where anyone who pulls the image can read it; pass APP_KEY at runtime from a secret store. Also add a .dockerignore so `.env`, `node_modules` and `.git` are not copied.",
+        "ru": "Строка 4 ставит dev-зависимости (к тому же в базовом образе нет Composer/Node — нужны отдельные этапы сборки). Строка 6 «запекает» секрет в слои образа, и его прочитает любой, кто скачает образ; передавайте APP_KEY при запуске из хранилища секретов. Также добавьте .dockerignore, чтобы не копировать `.env`, `node_modules` и `.git`."
+      }
+    },
+    {
+      "id": "ops-003",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Describe a CI/CD pipeline you would set up for a Laravel + React project.",
+        "ru": "Опишите CI/CD-пайплайн, который вы бы настроили для проекта на Laravel + React."
+      },
+      "answer": {
+        "en": "On every pull request: install dependencies with caching, run code style (Pint, ESLint/Prettier), static analysis (PHPStan/Larastan, `tsc --noEmit`), backend tests (Pest/PHPUnit in parallel with MySQL/PostgreSQL and Redis service containers), frontend tests (Vitest), build assets, `composer audit`/`npm audit`, and optionally E2E tests (Playwright) on a preview environment. Required checks plus review gate the merge. On merge to main: build an immutable, versioned Docker image once, push to a registry, deploy automatically to staging, run smoke tests, then promote the same image to production (manual approval or automatic) with zero-downtime strategy (rolling/blue-green), running migrations as a release step. Monitor after deploy and keep fast rollback.",
+        "ru": "На каждый pull request: установка зависимостей с кешем, стиль кода (Pint, ESLint/Prettier), статический анализ (PHPStan/Larastan, `tsc --noEmit`), backend-тесты (Pest/PHPUnit параллельно с сервис-контейнерами MySQL/PostgreSQL и Redis), frontend-тесты (Vitest), сборка ассетов, `composer audit`/`npm audit` и, по возможности, E2E-тесты (Playwright) на preview-окружении. Обязательные проверки и ревью блокируют слияние. При слиянии в main: один раз собрать неизменяемый версионированный Docker-образ, отправить в registry, автоматически выкатить на staging, прогнать smoke-тесты, затем продвинуть тот же образ в продакшен (с ручным подтверждением или автоматически) со стратегией без простоя (rolling/blue-green), выполняя миграции как шаг релиза. После деплоя — мониторинг и быстрый откат."
+      },
+      "keyPoints": [
+        {
+          "en": "PR checks: style, static analysis, tests, audit",
+          "ru": "Проверки PR: стиль, статический анализ, тесты, аудит"
+        },
+        {
+          "en": "Service containers for DB/Redis in CI",
+          "ru": "Сервис-контейнеры БД/Redis в CI"
+        },
+        {
+          "en": "Build once, promote the same artifact",
+          "ru": "Собрать один раз, продвигать тот же артефакт"
+        },
+        {
+          "en": "Staging + smoke tests before production",
+          "ru": "Staging и smoke-тесты перед продакшеном"
+        },
+        {
+          "en": "Zero-downtime deploy, migrations step, rollback",
+          "ru": "Деплой без простоя, шаг миграций, откат"
+        }
+      ]
+    },
+    {
+      "id": "ops-004",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do you deploy a Laravel application with zero downtime? What can go wrong?",
+        "ru": "Как деплоить Laravel-приложение без простоя? Что может пойти не так?"
+      },
+      "answer": {
+        "en": "Classic servers: build a new release directory (Deployer, Envoyer-style), install dependencies, build caches (`optimize`), run migrations, then atomically switch a `current` symlink and reload PHP-FPM (to reset OPcache), followed by `queue:restart`/`horizon:terminate`. Containers: rolling or blue-green deployment behind a load balancer with readiness checks, so new pods receive traffic only when healthy and old ones drain connections. Pitfalls: migrations incompatible with the old code still running (use expand/contract), long-running queue workers processing jobs serialized by old code (keep job payloads backward compatible), OPcache serving stale files after a symlink switch, cached config pointing to the old path, frontend asset hashes changing while users have old pages open (keep previous assets), and sessions lost if they are stored locally instead of in Redis/DB.",
+        "ru": "На классических серверах: собрать новую папку релиза (Deployer, в стиле Envoyer), установить зависимости, построить кеши (`optimize`), выполнить миграции, затем атомарно переключить симлинк `current` и перезагрузить PHP-FPM (чтобы сбросить OPcache), после чего `queue:restart`/`horizon:terminate`. В контейнерах: rolling или blue-green деплой за балансировщиком с readiness-проверками, чтобы трафик шёл только на здоровые новые поды, а старые завершали соединения. Подводные камни: миграции, несовместимые со старым кодом, который ещё работает (используйте expand/contract); долгоживущие воркеры, обрабатывающие задачи, сериализованные старым кодом (сохраняйте обратную совместимость payload); OPcache, отдающий старые файлы после переключения симлинка; закешированная конфигурация со старым путём; смена хешей ассетов, пока у пользователей открыты старые страницы (храните предыдущие ассеты); потеря сессий, если они хранятся локально, а не в Redis/БД."
+      },
+      "keyPoints": [
+        {
+          "en": "Atomic symlink switch / rolling or blue-green",
+          "ru": "Атомарное переключение симлинка / rolling или blue-green"
+        },
+        {
+          "en": "Reload FPM (OPcache), restart queue workers",
+          "ru": "Перезагрузка FPM (OPcache), перезапуск воркеров"
+        },
+        {
+          "en": "Backward-compatible migrations (expand/contract)",
+          "ru": "Обратно совместимые миграции (expand/contract)"
+        },
+        {
+          "en": "Backward-compatible job payloads",
+          "ru": "Обратная совместимость payload задач"
+        },
+        {
+          "en": "Shared sessions/storage; keep old assets",
+          "ru": "Общие сессии/хранилище; сохранять старые ассеты"
+        }
+      ]
+    },
+    {
+      "id": "ops-005",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What do logs, metrics and traces each give you? How would you set up observability for a Laravel app?",
+        "ru": "Что дают логи, метрики и трассировки? Как бы вы настроили наблюдаемость Laravel-приложения?"
+      },
+      "answer": {
+        "en": "Logs record discrete events with context — structured JSON to stdout, with request ID, user/tenant ID and trace ID, shipped to a central store (ELK/OpenSearch, Loki, CloudWatch, Datadog); avoid PII. Metrics are aggregated numbers over time — request rate, error rate, latency percentiles (p95/p99), queue length and job wait time, DB connections, CPU/memory — used for dashboards and alerts (Prometheus/Grafana, CloudWatch). Traces follow one request across services and components (HTTP → DB queries → Redis → external APIs → queued jobs) to find where time is spent, via OpenTelemetry. Add error tracking (Sentry, Flare), Laravel Pulse/Horizon dashboards, health check endpoints, and alerts on symptoms users feel (SLOs on error rate and latency) rather than on every CPU spike.",
+        "ru": "Логи записывают отдельные события с контекстом — структурированный JSON в stdout с ID запроса, пользователя/тенанта и трассировки, отправляемый в центральное хранилище (ELK/OpenSearch, Loki, CloudWatch, Datadog); без персональных данных. Метрики — агрегированные числа во времени: частота запросов, доля ошибок, перцентили задержки (p95/p99), длина очереди и время ожидания задач, соединения с БД, CPU/память — для дашбордов и оповещений (Prometheus/Grafana, CloudWatch). Трассировки прослеживают один запрос через сервисы и компоненты (HTTP → запросы к БД → Redis → внешние API → задачи очереди), показывая, где тратится время, — через OpenTelemetry. Плюс трекинг ошибок (Sentry, Flare), дашборды Laravel Pulse/Horizon, эндпоинты health check и оповещения по симптомам, которые чувствуют пользователи (SLO по ошибкам и задержке), а не по каждому всплеску CPU."
+      },
+      "keyPoints": [
+        {
+          "en": "Logs: structured, correlated by request/trace ID",
+          "ru": "Логи: структурированные, связаны ID запроса/трассировки"
+        },
+        {
+          "en": "Metrics: rates, errors, latency percentiles, queues",
+          "ru": "Метрики: частота, ошибки, перцентили задержки, очереди"
+        },
+        {
+          "en": "Traces: OpenTelemetry across components",
+          "ru": "Трассировки: OpenTelemetry через компоненты"
+        },
+        {
+          "en": "Error tracking, Pulse/Horizon, health checks",
+          "ru": "Трекинг ошибок, Pulse/Horizon, health checks"
+        },
+        {
+          "en": "Alert on SLO symptoms",
+          "ru": "Оповещения по симптомам SLO"
+        }
+      ]
+    },
+    {
+      "id": "ops-006",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Production is down after a deploy at 6 pm. Walk me through how you handle the incident.",
+        "ru": "Продакшен упал после деплоя в 18:00. Расскажите, как вы будете действовать."
+      },
+      "answer": {
+        "en": "First, mitigate rather than debug: acknowledge the alert, open an incident channel, assign roles (incident lead, communicator), and since the deploy is the likely cause, roll back immediately to the last known good release or disable the feature flag. Communicate status to stakeholders/customers early and regularly. Once service is restored, verify with metrics and error rates, then investigate the root cause with logs, traces and the deploy diff — and check data integrity (failed jobs, partial writes). Afterwards run a blameless post-mortem: timeline, impact, root cause and contributing factors (why tests/canary didn't catch it), and concrete action items with owners — e.g. better tests, a canary stage, automatic rollback on error rate, migration review.",
+        "ru": "Сначала устранить последствия, а не отлаживать: подтвердить оповещение, открыть канал инцидента, распределить роли (руководитель инцидента, ответственный за коммуникацию) и, поскольку вероятная причина — деплой, сразу откатиться на последний рабочий релиз или выключить feature flag. Рано и регулярно сообщать статус заинтересованным лицам и клиентам. После восстановления проверить метрики и долю ошибок, затем искать первопричину по логам, трассировкам и diff деплоя — и проверить целостность данных (упавшие задачи, частичные записи). Затем провести blameless post-mortem: хронология, влияние, первопричина и способствующие факторы (почему тесты/канарейка не поймали), конкретные действия с ответственными — например, лучшие тесты, канареечный этап, автооткат по доле ошибок, ревью миграций."
+      },
+      "keyPoints": [
+        {
+          "en": "Mitigate first: roll back / disable flag",
+          "ru": "Сначала устранить: откат / выключить флаг"
+        },
+        {
+          "en": "Incident roles and communication",
+          "ru": "Роли в инциденте и коммуникация"
+        },
+        {
+          "en": "Verify recovery, check data integrity",
+          "ru": "Проверить восстановление и целостность данных"
+        },
+        {
+          "en": "Root cause with logs/traces/diff",
+          "ru": "Первопричина по логам/трассировкам/diff"
+        },
+        {
+          "en": "Blameless post-mortem with action items",
+          "ru": "Blameless post-mortem с действиями и ответственными"
+        }
+      ]
+    },
+    {
+      "id": "ops-007",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Which AWS services would you typically combine to run a containerised Laravel app with managed infrastructure?",
+        "ru": "Какие сервисы AWS обычно сочетают для запуска контейнеризованного Laravel-приложения на управляемой инфраструктуре?"
+      },
+      "options": [
+        {
+          "en": "ECS Fargate (web/workers) + RDS + ElastiCache Redis + S3 + ALB + CloudFront + SQS",
+          "ru": "ECS Fargate (веб/воркеры) + RDS + ElastiCache Redis + S3 + ALB + CloudFront + SQS"
+        },
+        {
+          "en": "One EC2 instance with MySQL, Redis and files on local disk",
+          "ru": "Один EC2 с MySQL, Redis и файлами на локальном диске"
+        },
+        {
+          "en": "Lambda only, with the database stored in S3",
+          "ru": "Только Lambda, а база данных в S3"
+        },
+        {
+          "en": "Route 53 only",
+          "ru": "Только Route 53"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Stateless app containers scale horizontally behind a load balancer; state lives in managed services: RDS for the DB, ElastiCache for cache/sessions/queues (or SQS for queues), S3 for uploads (Laravel's s3 disk), CloudFront as CDN. Laravel Vapor or Bref are serverless alternatives on Lambda, but they still use RDS/S3.",
+        "ru": "Stateless-контейнеры приложения масштабируются горизонтально за балансировщиком; состояние — в управляемых сервисах: RDS для БД, ElastiCache для кеша/сессий/очередей (или SQS для очередей), S3 для загрузок (диск s3 в Laravel), CloudFront как CDN. Laravel Vapor или Bref — serverless-альтернативы на Lambda, но они тоже используют RDS/S3."
+      }
+    },
+    {
+      "id": "ops-008",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "What is the testing pyramid, and how do you decide what to test in a feature?",
+        "ru": "Что такое пирамида тестирования и как решить, что тестировать в фиче?"
+      },
+      "answer": {
+        "en": "Many fast unit tests at the base (domain logic, value objects, pure functions), fewer integration/feature tests in the middle (HTTP endpoints with a real database, queue jobs, external API adapters with faked HTTP), and a small number of end-to-end tests at the top (critical user journeys through the real UI: sign up, checkout). Higher tests give more confidence but are slower and flakier. For a feature I test: business rules and edge cases (unit), the endpoint contract including validation errors and authorization (feature), side effects such as dispatched jobs/mails (fakes), and add an E2E test only if it is a critical flow. I test behaviour, not implementation, cover bugs with a regression test before fixing them, and watch for slow or flaky tests in CI.",
+        "ru": "Внизу много быстрых unit-тестов (доменная логика, value objects, чистые функции), в середине меньше интеграционных/feature-тестов (HTTP-эндпоинты с реальной БД, задачи очереди, адаптеры внешних API с подменённым HTTP), наверху немного end-to-end-тестов (критические пользовательские сценарии через реальный UI: регистрация, оформление заказа). Верхние тесты дают больше уверенности, но медленнее и нестабильнее. Для фичи я тестирую: бизнес-правила и граничные случаи (unit), контракт эндпоинта, включая ошибки валидации и авторизацию (feature), побочные эффекты вроде отправленных задач/писем (фейки), а E2E-тест добавляю, только если сценарий критичен. Тестирую поведение, а не реализацию, перед исправлением бага пишу регрессионный тест и слежу за медленными и нестабильными тестами в CI."
+      },
+      "keyPoints": [
+        {
+          "en": "Many unit, fewer integration, few E2E",
+          "ru": "Много unit, меньше интеграционных, мало E2E"
+        },
+        {
+          "en": "Trade-off: confidence vs speed/flakiness",
+          "ru": "Компромисс: уверенность против скорости/нестабильности"
+        },
+        {
+          "en": "Feature tests: validation, auth, side effects",
+          "ru": "Feature-тесты: валидация, права, побочные эффекты"
+        },
+        {
+          "en": "E2E only for critical journeys",
+          "ru": "E2E только для критических сценариев"
+        },
+        {
+          "en": "Regression test before bug fix",
+          "ru": "Регрессионный тест перед исправлением бага"
+        }
+      ]
+    },
+    {
+      "id": "ops-009",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "This test passes on your laptop but fails randomly in CI around midnight. Which line causes the flakiness?",
+        "ru": "Тест проходит на ноутбуке, но случайно падает в CI около полуночи. Какая строка делает его нестабильным?"
+      },
+      "code": "<?php\nit('marks subscription as expiring today', function () {\n    $sub = Subscription::factory()->create([\n        'ends_at' => now()->endOfDay(),\n    ]);\n\n    $this->artisan('subscriptions:notify-expiring');\n\n    expect($sub->fresh()->notified_on)->toEqual(today()->toDateString());\n});",
+      "lang": "php",
+      "bugLines": [
+        4
+      ],
+      "explanation": {
+        "en": "The test depends on the real clock: if the day changes between creating the data and the assertion (or the CI runs in another timezone), it fails. Freeze time with `$this->freezeTime()` or `travelTo(...)` at the start, and make the timezone explicit.",
+        "ru": "Тест зависит от реальных часов: если день сменится между созданием данных и проверкой (или CI работает в другом часовом поясе), он падает. «Заморозьте» время через `$this->freezeTime()` или `travelTo(...)` в начале и задайте часовой пояс явно."
+      }
+    },
+    {
+      "id": "ops-010",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Which git workflow best supports continuous delivery for a product team?",
+        "ru": "Какой git-процесс лучше всего поддерживает непрерывную поставку для продуктовой команды?"
+      },
+      "options": [
+        {
+          "en": "Trunk-based development: short-lived branches, small PRs, feature flags, main always deployable",
+          "ru": "Trunk-based development: короткие ветки, маленькие PR, feature flags, main всегда готов к деплою"
+        },
+        {
+          "en": "Long-lived feature branches merged once per quarter",
+          "ru": "Долгоживущие ветки фич, сливаемые раз в квартал"
+        },
+        {
+          "en": "Everyone commits directly to production without review",
+          "ru": "Все коммитят прямо в продакшен без ревью"
+        },
+        {
+          "en": "A separate branch per developer that is never merged",
+          "ru": "Отдельная ветка для каждого разработчика, которая никогда не сливается"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Small, frequently merged changes reduce merge conflicts and risk; unfinished work hides behind feature flags. GitFlow with long-lived branches suits versioned releases (libraries, mobile apps) more than continuously deployed web apps.",
+        "ru": "Маленькие, часто сливаемые изменения уменьшают конфликты и риск; незавершённая работа прячется за feature flags. GitFlow с долгоживущими ветками больше подходит для версионных релизов (библиотеки, мобильные приложения), чем для постоянно деплоящихся веб-приложений."
+      }
+    },
+    {
+      "id": "ops-011",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do you use AI coding assistants (Claude Code, Copilot, Cursor) in your daily work, and how do you keep quality and security under control?",
+        "ru": "Как вы используете AI-ассистентов (Claude Code, Copilot, Cursor) в ежедневной работе и как контролируете качество и безопасность?"
+      },
+      "answer": {
+        "en": "I use them for well-defined tasks: scaffolding (migrations, tests, factories, API resources), explaining unfamiliar code, writing tests for existing behaviour, refactoring with a clear target, generating boilerplate in React/TypeScript, drafting docs and reviewing diffs. I give them context (conventions, CLAUDE.md/rules files, relevant files) and work in small steps. I treat the output like a junior colleague's pull request: I read every line, run tests and static analysis, check for hallucinated APIs, outdated framework versions, security issues (injection, missing authorization) and licence problems. I don't paste secrets or customer data, I follow company policy on which tools are allowed, and I measure the benefit rather than accepting large unreviewed changes.",
+        "ru": "Я использую их для чётко поставленных задач: каркас (миграции, тесты, фабрики, API Resources), объяснение незнакомого кода, тесты на существующее поведение, рефакторинг с ясной целью, шаблонный код на React/TypeScript, черновики документации и ревью diff. Даю им контекст (соглашения, файлы правил вроде CLAUDE.md, нужные файлы) и работаю маленькими шагами. Отношусь к результату как к pull request джуниора: читаю каждую строку, запускаю тесты и статический анализ, проверяю выдуманные API, устаревшие версии фреймворка, проблемы безопасности (инъекции, отсутствие авторизации) и лицензий. Не вставляю секреты и данные клиентов, следую политике компании о разрешённых инструментах и оцениваю реальную пользу, а не принимаю большие непроверенные изменения."
+      },
+      "keyPoints": [
+        {
+          "en": "Concrete use cases: tests, scaffolding, refactoring, explanation",
+          "ru": "Конкретные применения: тесты, каркас, рефакторинг, объяснения"
+        },
+        {
+          "en": "Provide context, small steps",
+          "ru": "Давать контекст, маленькие шаги"
+        },
+        {
+          "en": "Review like a junior's PR; run tests and static analysis",
+          "ru": "Ревью как PR джуниора; тесты и статический анализ"
+        },
+        {
+          "en": "Watch for hallucinated APIs and security issues",
+          "ru": "Следить за выдуманными API и проблемами безопасности"
+        },
+        {
+          "en": "No secrets/customer data; follow company policy",
+          "ru": "Без секретов и данных клиентов; политика компании"
+        }
+      ]
+    },
+    {
+      "id": "ops-012",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What makes a good code review — as an author and as a reviewer?",
+        "ru": "Каким должно быть хорошее code review — со стороны автора и со стороны ревьюера?"
+      },
+      "answer": {
+        "en": "As an author: small, focused PRs (ideally < 400 lines), a description with context, what and why, screenshots for UI, how to test, self-review first, and green CI before asking. As a reviewer: review promptly (within hours, not days), focus on correctness, security, data integrity, design and maintainability, test coverage, and naming — leave style to automated tools. Ask questions instead of giving orders ('What happens if the payment times out here?'), explain the reasoning, distinguish blocking issues from nits ('nit:', 'optional:'), and praise good solutions. Big disagreements move to a call. The goal is shared ownership and knowledge sharing, not gatekeeping.",
+        "ru": "Автор: маленькие сфокусированные PR (лучше < 400 строк), описание с контекстом — что и зачем, скриншоты для UI, как проверить, сначала саморевью и зелёный CI до запроса ревью. Ревьюер: смотреть быстро (часы, а не дни), фокусироваться на корректности, безопасности, целостности данных, дизайне и сопровождаемости, покрытии тестами и именовании, оставляя стиль автоматическим инструментам. Задавать вопросы вместо приказов («Что будет, если здесь истечёт таймаут оплаты?»), объяснять причины, отделять блокирующие замечания от мелочей ('nit:', 'optional:'), хвалить удачные решения. Серьёзные разногласия — в созвон. Цель — общее владение кодом и обмен знаниями, а не контроль ради контроля."
+      },
+      "keyPoints": [
+        {
+          "en": "Author: small PR, context, self-review, green CI",
+          "ru": "Автор: маленький PR, контекст, саморевью, зелёный CI"
+        },
+        {
+          "en": "Reviewer: fast turnaround",
+          "ru": "Ревьюер: быстрый ответ"
+        },
+        {
+          "en": "Focus on correctness/security/design; automate style",
+          "ru": "Фокус на корректности/безопасности/дизайне; стиль — автоматически"
+        },
+        {
+          "en": "Questions, reasoning, nit vs blocking",
+          "ru": "Вопросы, объяснения, nit или блокирующее"
+        },
+        {
+          "en": "Knowledge sharing, not gatekeeping",
+          "ru": "Обмен знаниями, а не контроль"
+        }
+      ]
+    },
+    {
+      "id": "ops-013",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "A queue backlog grows to 200k jobs during a marketing campaign. Which actions help most? (choose all that apply)",
+        "ru": "Во время маркетинговой кампании очередь выросла до 200 тыс. задач. Что поможет больше всего? (выберите все подходящие)"
+      },
+      "options": [
+        {
+          "en": "Scale workers horizontally (Horizon auto-balancing / more containers) if downstream resources allow",
+          "ru": "Масштабировать воркеры горизонтально (автобалансировка Horizon / больше контейнеров), если позволяют нижележащие ресурсы"
+        },
+        {
+          "en": "Split critical and bulk jobs into separate queues with priorities",
+          "ru": "Разделить критичные и массовые задачи по отдельным очередям с приоритетами"
+        },
+        {
+          "en": "Find the slow job with metrics and optimise it (batch DB writes, avoid N+1)",
+          "ru": "Найти медленную задачу по метрикам и оптимизировать её (пакетная запись в БД, без N+1)"
+        },
+        {
+          "en": "Delete the failed_jobs table",
+          "ru": "Удалить таблицу failed_jobs"
+        }
+      ],
+      "correct": [
+        0,
+        1,
+        2
+      ],
+      "explanation": {
+        "en": "More workers help only until the DB or a third-party API becomes the bottleneck. Separate queues keep password resets fast while newsletters wait. Optimising the job itself often gives the biggest win. Deleting failed jobs only hides problems.",
+        "ru": "Больше воркеров помогает, пока узким местом не станет БД или стороннее API. Отдельные очереди сохраняют скорость сброса паролей, пока рассылки ждут. Оптимизация самой задачи часто даёт наибольший выигрыш. Удаление упавших задач лишь скрывает проблемы."
+      }
+    },
+    {
+      "id": "ops-014",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "System design: design an order processing flow for an e-commerce platform built with Laravel that must handle flash sales.",
+        "ru": "System design: спроектируйте обработку заказов для интернет-магазина на Laravel, выдерживающую флеш-распродажи."
+      },
+      "answer": {
+        "en": "Clarify requirements: peak RPS, inventory accuracy (no overselling), payment provider, latency targets. Frontend and catalogue are cached aggressively (CDN, Redis), so the database only sees writes. Checkout: validate the cart, reserve stock atomically (`UPDATE … SET stock = stock - ? WHERE id = ? AND stock >= ?`, or a Redis counter with a Lua script for extreme peaks, reconciled with the DB), create the order as 'pending' in one transaction with an outbox record, and return quickly. Payment via the provider's hosted page/intent with an idempotency key; the webhook (signature-verified, idempotent) marks the order paid. Reservations expire via a scheduled/delayed job that releases stock for unpaid orders. Asynchronous work (emails, invoices, ERP sync) goes through queues with separate priorities. Add rate limiting and a virtual waiting room for the sale start, horizontal scaling of stateless web/worker containers, read replicas for reads, and monitoring on order success rate, queue lag and DB locks. Discuss trade-offs: Redis reservation speed vs consistency, and sagas for cancellations/refunds.",
+        "ru": "Уточнить требования: пиковый RPS, точность остатков (без перепродаж), платёжный провайдер, требования к задержке. Фронтенд и каталог агрессивно кешируются (CDN, Redis), поэтому БД видит в основном запись. Оформление: проверить корзину, атомарно зарезервировать товар (`UPDATE … SET stock = stock - ? WHERE id = ? AND stock >= ?` или счётчик в Redis со скриптом Lua для экстремальных пиков с последующей сверкой с БД), создать заказ в статусе 'pending' в одной транзакции с записью outbox и быстро ответить. Оплата через страницу/intent провайдера с ключом идемпотентности; вебхук (с проверкой подписи, идемпотентный) помечает заказ оплаченным. Резервы истекают через отложенную задачу или задачу по расписанию, возвращающую товар неоплаченных заказов. Асинхронная работа (письма, счета, синхронизация с ERP) — через очереди с разными приоритетами. Плюс rate limiting и виртуальная очередь ожидания на старте распродажи, горизонтальное масштабирование stateless веб- и воркер-контейнеров, реплики для чтения и мониторинг доли успешных заказов, задержки очередей и блокировок в БД. Обсудить компромиссы: скорость резервирования в Redis против согласованности, саги для отмен/возвратов."
+      },
+      "keyPoints": [
+        {
+          "en": "Clarify requirements and peak load",
+          "ru": "Уточнить требования и пиковую нагрузку"
+        },
+        {
+          "en": "Cache reads (CDN/Redis); DB for writes",
+          "ru": "Кешировать чтение (CDN/Redis); БД для записи"
+        },
+        {
+          "en": "Atomic stock reservation, no overselling",
+          "ru": "Атомарное резервирование, без перепродаж"
+        },
+        {
+          "en": "Pending order + outbox; idempotent payment webhook",
+          "ru": "Заказ pending + outbox; идемпотентный вебхук оплаты"
+        },
+        {
+          "en": "Reservation expiry, queues with priorities, waiting room",
+          "ru": "Истечение резерва, очереди с приоритетами, очередь ожидания"
+        },
+        {
+          "en": "Monitoring and trade-offs",
+          "ru": "Мониторинг и компромиссы"
+        }
+      ]
+    },
+    {
+      "id": "ops-015",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "System design: design a notification system (email, SMS, push, in-app) for a multi-tenant SaaS.",
+        "ru": "System design: спроектируйте систему уведомлений (email, SMS, push, in-app) для мультитенантного SaaS."
+      },
+      "answer": {
+        "en": "Requirements: channels, volume, user preferences, delivery guarantees, templates per tenant/language, rate limits of providers. Producers raise domain events; a Notification service (Laravel Notifications fits) decides recipients and channels based on preferences and quiet hours, renders templates (localised, per tenant branding) and enqueues one job per channel/recipient. Channel workers send through provider adapters (SES/Postmark, Twilio, FCM/APNs) with retries, backoff, failover provider and per-provider rate limiting. Store each notification with status (queued, sent, delivered, failed) and provider message IDs; delivery/bounce webhooks update it. In-app notifications in the database with real-time push via WebSockets (Laravel Reverb/Echo). Idempotency keys prevent duplicates, digests batch low-priority messages, unsubscribe links and consent handling for GDPR, and dashboards for failure rates.",
+        "ru": "Требования: каналы, объём, предпочтения пользователей, гарантии доставки, шаблоны по тенантам и языкам, лимиты провайдеров. Источники генерируют доменные события; сервис уведомлений (подходят Laravel Notifications) определяет получателей и каналы с учётом предпочтений и «тихих часов», рендерит шаблоны (локализованные, с брендингом тенанта) и ставит в очередь по задаче на канал/получателя. Воркеры каналов отправляют через адаптеры провайдеров (SES/Postmark, Twilio, FCM/APNs) с повторами, backoff, резервным провайдером и ограничением частоты на провайдера. Каждое уведомление хранится со статусом (queued, sent, delivered, failed) и ID сообщения у провайдера; вебхуки доставки и отказов обновляют его. In-app уведомления — в БД с доставкой в реальном времени через WebSockets (Laravel Reverb/Echo). Ключи идемпотентности защищают от дублей, дайджесты объединяют низкоприоритетные сообщения, ссылки отписки и учёт согласий — для GDPR, дашборды — для доли сбоев."
+      },
+      "keyPoints": [
+        {
+          "en": "Requirements: channels, preferences, volume",
+          "ru": "Требования: каналы, предпочтения, объём"
+        },
+        {
+          "en": "Event → notification service → per-channel queued jobs",
+          "ru": "Событие → сервис уведомлений → задачи по каналам"
+        },
+        {
+          "en": "Provider adapters, retries, failover, rate limits",
+          "ru": "Адаптеры провайдеров, повторы, резерв, лимиты"
+        },
+        {
+          "en": "Status tracking via provider webhooks",
+          "ru": "Отслеживание статусов через вебхуки провайдеров"
+        },
+        {
+          "en": "In-app via WebSockets (Reverb); idempotency, digests, unsubscribe",
+          "ru": "In-app через WebSockets (Reverb); идемпотентность, дайджесты, отписка"
+        }
+      ]
+    },
+    {
+      "id": "ops-016",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "System design: users upload CSV files with up to 1 million rows to import products. How do you design it?",
+        "ru": "System design: пользователи загружают CSV до 1 млн строк для импорта товаров. Как это спроектировать?"
+      },
+      "answer": {
+        "en": "Upload directly to S3 with a pre-signed URL (the app server doesn't hold the file), create an Import record with status 'pending', and dispatch a job. The job streams the file (generator/`LazyCollection`, never loading it fully), validates rows, and dispatches a `Bus::batch()` of chunk jobs (e.g. 1,000 rows each) that upsert in bulk (`upsert()` with unique keys) inside transactions, collecting row-level errors into an errors table/file. Progress is tracked from the batch (`progress()`), shown in the UI via polling or WebSockets; `then/catch/finally` callbacks finalise the import and notify the user with a downloadable error report. Make it idempotent (re-running a chunk is safe), limit concurrency so the DB isn't overloaded, validate encoding/headers first, and keep the original file for audit.",
+        "ru": "Загрузка напрямую в S3 по pre-signed URL (сервер приложения не держит файл), создание записи Import со статусом 'pending' и отправка задачи. Задача читает файл потоково (генератор/`LazyCollection`, никогда целиком), проверяет строки и отправляет `Bus::batch()` из задач-чанков (например, по 1000 строк), которые массово делают upsert (`upsert()` по уникальным ключам) в транзакциях и собирают ошибки по строкам в таблицу/файл ошибок. Прогресс берётся из пакета (`progress()`) и показывается в UI через polling или WebSockets; колбэки `then/catch/finally` завершают импорт и уведомляют пользователя со ссылкой на отчёт об ошибках. Обработка идемпотентна (повтор чанка безопасен), параллелизм ограничен, чтобы не перегружать БД, кодировка и заголовки проверяются заранее, исходный файл сохраняется для аудита."
+      },
+      "keyPoints": [
+        {
+          "en": "Direct-to-S3 upload with pre-signed URL",
+          "ru": "Загрузка напрямую в S3 по pre-signed URL"
+        },
+        {
+          "en": "Stream the file, never load fully",
+          "ru": "Потоковое чтение файла"
+        },
+        {
+          "en": "Bus::batch of chunk jobs with bulk upsert",
+          "ru": "Bus::batch из задач-чанков с массовым upsert"
+        },
+        {
+          "en": "Progress tracking and error report",
+          "ru": "Отслеживание прогресса и отчёт об ошибках"
+        },
+        {
+          "en": "Idempotent chunks, limited concurrency",
+          "ru": "Идемпотентные чанки, ограниченный параллелизм"
+        }
+      ]
+    }
+  ]
+}

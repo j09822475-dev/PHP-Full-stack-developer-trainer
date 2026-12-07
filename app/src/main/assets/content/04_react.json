@@ -1,0 +1,755 @@
+{
+  "topic": {
+    "id": "react",
+    "title": {
+      "en": "React & TypeScript",
+      "ru": "React и TypeScript"
+    },
+    "area": "tech",
+    "order": 4,
+    "description": {
+      "en": "Rendering, hooks, state, TypeScript, forms, performance, testing, security",
+      "ru": "Рендеринг, хуки, состояние, TypeScript, формы, производительность, тесты, безопасность"
+    }
+  },
+  "questions": [
+    {
+      "id": "fe-001",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "Explain how React renders and re-renders. What triggers a re-render and what is reconciliation?",
+        "ru": "Объясните, как React рендерит и перерендеривает. Что вызывает повторный рендер и что такое reconciliation?"
+      },
+      "answer": {
+        "en": "A component re-renders when its state changes, its parent re-renders, or a context it consumes changes (props changing is a consequence of the parent re-rendering). Rendering means calling the component function to produce a new element tree; React then reconciles it with the previous tree — comparing element types and keys — and commits only the necessary DOM changes. Same type → update props; different type → unmount and remount the subtree, losing state. Keys identify list items so React can reorder instead of recreating them. State updates are batched and applied asynchronously. Re-rendering is usually cheap; optimise only measured hot spots with memo, useMemo, useCallback or by moving state down.",
+        "ru": "Компонент перерендеривается, когда меняется его состояние, перерендеривается родитель или меняется контекст, который он использует (изменение props — следствие рендера родителя). Рендер — это вызов функции компонента для получения нового дерева элементов; затем React сравнивает его с предыдущим (reconciliation) по типам элементов и ключам и применяет к DOM только необходимые изменения (commit). Тот же тип — обновить props; другой тип — размонтировать и смонтировать поддерево заново, теряя состояние. Ключи идентифицируют элементы списка, чтобы React переставлял их, а не создавал заново. Обновления состояния группируются (batching) и применяются асинхронно. Перерендер обычно дешёвый; оптимизируйте только измеренные узкие места через memo, useMemo, useCallback или опуская состояние ниже по дереву."
+      },
+      "keyPoints": [
+        {
+          "en": "Triggers: state, parent render, context",
+          "ru": "Причины: состояние, рендер родителя, контекст"
+        },
+        {
+          "en": "Render = call component; commit = DOM changes",
+          "ru": "Render — вызов компонента; commit — изменения DOM"
+        },
+        {
+          "en": "Reconciliation by type and key",
+          "ru": "Reconciliation по типу и ключу"
+        },
+        {
+          "en": "Batched state updates",
+          "ru": "Группировка обновлений состояния"
+        },
+        {
+          "en": "Optimise only measured hot spots",
+          "ru": "Оптимизировать только измеренные узкие места"
+        }
+      ]
+    },
+    {
+      "id": "fe-002",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "When do you actually need `useEffect`? Give examples of effects that should not be effects.",
+        "ru": "Когда действительно нужен `useEffect`? Приведите примеры эффектов, которые не должны быть эффектами."
+      },
+      "answer": {
+        "en": "useEffect synchronises a component with an external system: subscriptions (WebSocket, Echo channels), browser APIs (event listeners, IntersectionObserver), timers, third-party widgets, and data fetching if no library is used — always with cleanup. Not effects: deriving data from props/state (compute during render, useMemo if expensive), resetting state when a prop changes (use a `key`), handling user events (do it in the event handler, e.g. POST on submit), chaining state updates, or notifying the parent about changes (call the callback in the handler). For server data prefer TanStack Query or Inertia props over hand-written fetch effects, which need race-condition handling (AbortController/ignore flag).",
+        "ru": "useEffect синхронизирует компонент с внешней системой: подписки (WebSocket, каналы Echo), API браузера (слушатели событий, IntersectionObserver), таймеры, сторонние виджеты и загрузка данных без библиотеки — всегда с очисткой. Не эффекты: вычисление данных из props/state (считать при рендере, useMemo если дорого), сброс состояния при смене prop (использовать `key`), обработка действий пользователя (в обработчике события, например POST при submit), цепочки обновлений состояния, уведомление родителя об изменениях (вызывать колбэк в обработчике). Для серверных данных лучше TanStack Query или props Inertia, а не ручные fetch-эффекты, которым нужна защита от гонок (AbortController/флаг ignore)."
+      },
+      "keyPoints": [
+        {
+          "en": "Effects sync with external systems + cleanup",
+          "ru": "Эффекты синхронизируют с внешними системами + очистка"
+        },
+        {
+          "en": "Derived data: compute during render",
+          "ru": "Производные данные — вычислять при рендере"
+        },
+        {
+          "en": "User actions belong in event handlers",
+          "ru": "Действия пользователя — в обработчиках событий"
+        },
+        {
+          "en": "Reset state with key",
+          "ru": "Сброс состояния через key"
+        },
+        {
+          "en": "Fetch races: AbortController or a data library",
+          "ru": "Гонки при fetch: AbortController или библиотека данных"
+        }
+      ]
+    },
+    {
+      "id": "fe-003",
+      "type": "code_output",
+      "level": "senior",
+      "prompt": {
+        "en": "What does this code print?",
+        "ru": "Что выведет этот код?"
+      },
+      "code": "console.log('1');\nsetTimeout(() => console.log('2'), 0);\nPromise.resolve().then(() => console.log('3'));\nqueueMicrotask(() => console.log('4'));\nconsole.log('5');",
+      "lang": "js",
+      "options": [
+        {
+          "en": "1\n5\n3\n4\n2"
+        },
+        {
+          "en": "1\n2\n3\n4\n5"
+        },
+        {
+          "en": "1\n5\n2\n3\n4"
+        },
+        {
+          "en": "1\n3\n4\n5\n2"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Synchronous code runs first (1, 5). Then the microtask queue is drained in order (promise callback 3, queueMicrotask 4). Only then the next macrotask — the timeout — runs (2).",
+        "ru": "Сначала выполняется синхронный код (1, 5). Затем по порядку очищается очередь микрозадач (колбэк промиса 3, queueMicrotask 4). Только потом выполняется следующая макрозадача — таймер (2)."
+      }
+    },
+    {
+      "id": "fe-004",
+      "type": "code_output",
+      "level": "senior",
+      "prompt": {
+        "en": "What does this code print?",
+        "ru": "Что выведет этот код?"
+      },
+      "code": "for (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(i), 0);\n}",
+      "lang": "js",
+      "options": [
+        {
+          "en": "3\n3\n3"
+        },
+        {
+          "en": "0\n1\n2"
+        },
+        {
+          "en": "undefined\nundefined\nundefined"
+        },
+        {
+          "en": "2\n2\n2"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "`var` is function-scoped, so all three closures share one `i`, which is 3 when the timeouts run. With `let` each iteration gets its own binding and you get 0, 1, 2.",
+        "ru": "`var` имеет функциональную область видимости, поэтому все три замыкания разделяют один `i`, равный 3 к моменту срабатывания таймеров. С `let` у каждой итерации своя переменная, и вывод будет 0, 1, 2."
+      }
+    },
+    {
+      "id": "fe-005",
+      "type": "code_output",
+      "level": "senior",
+      "prompt": {
+        "en": "What does this code print?",
+        "ru": "Что выведет этот код?"
+      },
+      "code": "const a = [3, 20, 100];\nconsole.log(a.sort().join(','));\nconsole.log([1, 2, 3].map(parseInt).join(','));",
+      "lang": "js",
+      "options": [
+        {
+          "en": "100,20,3\n1,NaN,NaN"
+        },
+        {
+          "en": "3,20,100\n1,2,3"
+        },
+        {
+          "en": "100,20,3\n1,2,3"
+        },
+        {
+          "en": "3,20,100\n1,NaN,NaN"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Default `sort()` compares strings, so '100' < '20' < '3'. `map(parseInt)` passes (value, index): parseInt('1', 0) = 1, parseInt('2', 1) = NaN (invalid radix), parseInt('3', 2) = NaN.",
+        "ru": "`sort()` по умолчанию сравнивает строки, поэтому '100' < '20' < '3'. `map(parseInt)` передаёт (значение, индекс): parseInt('1', 0) = 1, parseInt('2', 1) = NaN (недопустимое основание), parseInt('3', 2) = NaN."
+      }
+    },
+    {
+      "id": "fe-006",
+      "type": "code_output",
+      "level": "senior",
+      "prompt": {
+        "en": "What does this code print?",
+        "ru": "Что выведет этот код?"
+      },
+      "code": "const obj = { count: 0 };\nconst copy = { ...obj, nested: { v: 1 } };\nconst copy2 = { ...copy };\ncopy2.nested.v = 2;\ncopy2.count = 5;\nconsole.log(copy.count, copy.nested.v);",
+      "lang": "js",
+      "options": [
+        {
+          "en": "0 2"
+        },
+        {
+          "en": "5 2"
+        },
+        {
+          "en": "0 1"
+        },
+        {
+          "en": "5 1"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Spread makes a shallow copy: `count` is copied by value, but `nested` is the same object in `copy` and `copy2`. This is why React state updates of nested data must copy every level (or use Immer/structuredClone).",
+        "ru": "Spread делает поверхностную копию: `count` копируется по значению, но `nested` — один и тот же объект в `copy` и `copy2`. Поэтому при обновлении вложенного состояния в React нужно копировать каждый уровень (или использовать Immer/structuredClone)."
+      }
+    },
+    {
+      "id": "fe-007",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "Clicking the button 3 times quickly (while requests are in flight) should give 3, but the counter ends at 1. Which line is wrong?",
+        "ru": "Три быстрых клика (пока идут запросы) должны дать 3, но счётчик показывает 1. Какая строка ошибочна?"
+      },
+      "code": "function Counter() {\n  const [count, setCount] = useState(0);\n\n  async function handleClick() {\n    await api.post('/clicks');\n    setCount(count + 1);\n  }\n\n  return <button onClick={handleClick}>{count}</button>;\n}",
+      "lang": "tsx",
+      "bugLines": [
+        6
+      ],
+      "explanation": {
+        "en": "`count` is captured from the render in which the handler was created (stale closure). Several clicks during the request all compute `0 + 1`. Use the updater form: `setCount(c => c + 1)`.",
+        "ru": "`count` захвачен из того рендера, в котором создан обработчик (устаревшее замыкание). Несколько кликов во время запроса все вычисляют `0 + 1`. Используйте функцию-обновитель: `setCount(c => c + 1)`."
+      }
+    },
+    {
+      "id": "fe-008",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "Search results sometimes show data for an old query when the user types fast. Which line causes the bug?",
+        "ru": "При быстром вводе результаты поиска иногда показывают данные старого запроса. Какая строка вызывает баг?"
+      },
+      "code": "function Search({ query }: { query: string }) {\n  const [results, setResults] = useState<Item[]>([]);\n\n  useEffect(() => {\n    fetch(`/api/search?q=${encodeURIComponent(query)}`)\n      .then(r => r.json())\n      .then(data => setResults(data));\n  }, [query]);\n\n  return <ResultList items={results} />;\n}",
+      "lang": "tsx",
+      "bugLines": [
+        7
+      ],
+      "explanation": {
+        "en": "Responses can arrive out of order, and the last `setResults` wins even if it belongs to an older query. Add cleanup: an `AbortController` aborted in the effect's cleanup, or an `ignore` flag checked before `setResults` — or use TanStack Query, which keys data by query.",
+        "ru": "Ответы могут приходить не по порядку, и побеждает последний `setResults`, даже если он относится к старому запросу. Добавьте очистку: `AbortController`, отменяемый в cleanup эффекта, или флаг `ignore`, проверяемый перед `setResults`, либо используйте TanStack Query, где данные привязаны к ключу запроса."
+      }
+    },
+    {
+      "id": "fe-009",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "Deleting the first todo makes the input text appear next to the wrong item. Which line?",
+        "ru": "После удаления первой задачи текст в полях ввода оказывается рядом не с теми задачами. Какая строка?"
+      },
+      "code": "function TodoList({ todos, onDelete }: Props) {\n  return (\n    <ul>\n      {todos.map((todo, index) => (\n        <li key={index}>\n          <input defaultValue={todo.title} />\n          <button onClick={() => onDelete(todo.id)}>×</button>\n        </li>\n      ))}\n    </ul>\n  );\n}",
+      "lang": "tsx",
+      "bugLines": [
+        5
+      ],
+      "explanation": {
+        "en": "Using the array index as a key breaks identity when items are removed or reordered: React reuses the DOM/state of index 0 for what used to be item 1. Use a stable unique id: `key={todo.id}`.",
+        "ru": "Индекс массива как ключ ломает идентичность при удалении или перестановке: React переиспользует DOM/состояние индекса 0 для бывшего элемента 1. Используйте стабильный уникальный id: `key={todo.id}`."
+      }
+    },
+    {
+      "id": "fe-010",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "useMemo, useCallback and React.memo — what do they do and when are they worth it? How does the React Compiler change this?",
+        "ru": "useMemo, useCallback и React.memo — что они делают и когда оправданы? Как это меняет React Compiler?"
+      },
+      "answer": {
+        "en": "`React.memo(Component)` skips re-rendering when props are shallowly equal. `useMemo` caches a computed value between renders; `useCallback` caches a function identity. They matter when (1) a computation is genuinely expensive, or (2) you pass objects/functions to a memoized child or into a hook dependency array, where a new identity each render would defeat memoization or re-run effects. They have a cost (memory, comparison, complexity) and are useless if any prop changes every render anyway. The React Compiler (React 19 era) memoizes components and values automatically at build time, so manual memoization becomes mostly unnecessary in compiled code — but you still need to follow the Rules of React (pure render, no mutation).",
+        "ru": "`React.memo(Component)` пропускает рендер, если props поверхностно равны. `useMemo` кеширует вычисленное значение между рендерами; `useCallback` сохраняет идентичность функции. Они важны, когда (1) вычисление действительно дорогое или (2) объекты/функции передаются в мемоизированный дочерний компонент или в массив зависимостей хука, где новая ссылка на каждом рендере сломала бы мемоизацию или перезапускала эффекты. У них есть цена (память, сравнение, сложность), и они бесполезны, если какой-то prop всё равно меняется на каждом рендере. React Compiler (эпоха React 19) автоматически мемоизирует компоненты и значения при сборке, поэтому ручная мемоизация в скомпилированном коде почти не нужна, но правила React (чистый рендер, без мутаций) соблюдать по-прежнему необходимо."
+      },
+      "keyPoints": [
+        {
+          "en": "memo skips render on equal props",
+          "ru": "memo пропускает рендер при равных props"
+        },
+        {
+          "en": "useMemo = value, useCallback = function identity",
+          "ru": "useMemo — значение, useCallback — идентичность функции"
+        },
+        {
+          "en": "Worth it: expensive work, stable identities for memoized children/deps",
+          "ru": "Оправдано: дорогие вычисления, стабильные ссылки для memo/зависимостей"
+        },
+        {
+          "en": "Has a cost; measure first",
+          "ru": "Имеет цену; сначала измерить"
+        },
+        {
+          "en": "React Compiler memoizes automatically",
+          "ru": "React Compiler мемоизирует автоматически"
+        }
+      ]
+    },
+    {
+      "id": "fe-011",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do you manage state in a large React application? Distinguish server state, global client state and local state.",
+        "ru": "Как управлять состоянием в большом React-приложении? Разделите серверное состояние, глобальное клиентское и локальное."
+      },
+      "answer": {
+        "en": "Server state (data owned by the backend) belongs in a data-fetching cache like TanStack Query (or Inertia props/partial reloads): caching, deduplication, background refetch, invalidation after mutations, optimistic updates. Global client state that is truly app-wide (auth user, theme, feature flags, a shopping cart before checkout) can use Context for rarely changing values or Zustand/Redux Toolkit for frequently updated state with selectors to avoid re-renders. Local UI state (inputs, open/closed) stays in useState/useReducer close to where it is used. URL state (filters, pagination, tabs) goes into the query string so it is shareable. Forms: React Hook Form + Zod. The main mistake is copying server data into global stores and keeping it in sync manually.",
+        "ru": "Серверное состояние (данные, которыми владеет бэкенд) — в кеше загрузки данных вроде TanStack Query (или props/partial reloads Inertia): кеширование, дедупликация, фоновое обновление, инвалидация после мутаций, оптимистичные обновления. Глобальное клиентское состояние, действительно общее для приложения (текущий пользователь, тема, feature flags, корзина до оформления), — Context для редко меняющихся значений или Zustand/Redux Toolkit для часто обновляемых с селекторами, чтобы избежать лишних рендеров. Локальное состояние UI (поля ввода, открыто/закрыто) — в useState/useReducer рядом с местом использования. Состояние URL (фильтры, пагинация, вкладки) — в query string, чтобы им можно было поделиться. Формы — React Hook Form + Zod. Главная ошибка — копировать серверные данные в глобальные хранилища и вручную синхронизировать."
+      },
+      "keyPoints": [
+        {
+          "en": "Server state: TanStack Query / Inertia props",
+          "ru": "Серверное состояние: TanStack Query / props Inertia"
+        },
+        {
+          "en": "Global client state: Context (rare changes) or Zustand/RTK",
+          "ru": "Глобальное клиентское: Context (редко меняется) или Zustand/RTK"
+        },
+        {
+          "en": "Local state stays local",
+          "ru": "Локальное состояние остаётся локальным"
+        },
+        {
+          "en": "URL state for filters/pagination",
+          "ru": "Состояние URL для фильтров/пагинации"
+        },
+        {
+          "en": "Don't duplicate server data in global stores",
+          "ru": "Не дублировать серверные данные в глобальных хранилищах"
+        }
+      ]
+    },
+    {
+      "id": "fe-012",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "A Context provides `{ user, setUser }` created inline in the provider's render. Many components consume it and re-render on every provider render. What is the best fix?",
+        "ru": "Context отдаёт `{ user, setUser }`, создаваемый прямо в рендере провайдера. Многие потребители перерендериваются при каждом рендере провайдера. Как лучше исправить?"
+      },
+      "options": [
+        {
+          "en": "Memoize the value with useMemo (and/or split state and setter into separate contexts)",
+          "ru": "Мемоизировать значение через useMemo (и/или разделить состояние и сеттер на разные контексты)"
+        },
+        {
+          "en": "Wrap every consumer in React.memo",
+          "ru": "Обернуть каждого потребителя в React.memo"
+        },
+        {
+          "en": "Use a global variable instead",
+          "ru": "Использовать глобальную переменную"
+        },
+        {
+          "en": "Call forceUpdate less often",
+          "ru": "Реже вызывать forceUpdate"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "A new object literal each render changes the context value identity, so all consumers re-render. `useMemo(() => ({ user, setUser }), [user])` keeps it stable; splitting rarely-changing setters into their own context avoids re-rendering components that only dispatch. React.memo does not help because context bypasses props.",
+        "ru": "Новый литерал объекта на каждом рендере меняет ссылку значения контекста, и все потребители перерендериваются. `useMemo(() => ({ user, setUser }), [user])` делает его стабильным; вынесение сеттеров в отдельный контекст избавляет от рендеров компонентов, которые только вызывают действия. React.memo не поможет: контекст обходит props."
+      }
+    },
+    {
+      "id": "fe-013",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What TypeScript features do you rely on in a React codebase? Explain generics, discriminated unions and `unknown` vs `any`.",
+        "ru": "Какими возможностями TypeScript вы пользуетесь в React-проекте? Объясните generics, discriminated unions и `unknown` против `any`."
+      },
+      "answer": {
+        "en": "Generics let components and hooks stay type-safe across data types: `function Table<T>({ rows, columns }: { rows: T[]; columns: Column<T>[] })`, `useQuery<Order[]>`. Discriminated unions model states explicitly: `type State = { status: 'loading' } | { status: 'error'; error: string } | { status: 'success'; data: Order[] }` — narrowing on `status` makes impossible states unrepresentable and the compiler checks exhaustiveness (with `never`). `any` turns off type checking; `unknown` forces you to narrow before use, so use it for external data (API responses, JSON.parse) and validate with Zod to get a typed result. Also: `strict` mode, utility types (Pick, Omit, Partial, Record), `satisfies`, `as const`, and generating API types from OpenAPI or sharing them via tools like Laravel Wayfinder/typescript-transformer.",
+        "ru": "Generics позволяют компонентам и хукам оставаться типобезопасными для разных данных: `function Table<T>({ rows, columns }: { rows: T[]; columns: Column<T>[] })`, `useQuery<Order[]>`. Discriminated unions явно описывают состояния: `type State = { status: 'loading' } | { status: 'error'; error: string } | { status: 'success'; data: Order[] }` — сужение по `status` делает невозможные состояния непредставимыми, а компилятор проверяет полноту (через `never`). `any` отключает проверку типов; `unknown` заставляет сузить тип перед использованием, поэтому его применяют для внешних данных (ответы API, JSON.parse) с проверкой через Zod. Также: режим `strict`, служебные типы (Pick, Omit, Partial, Record), `satisfies`, `as const`, генерация типов API из OpenAPI или общие типы через Laravel Wayfinder/typescript-transformer."
+      },
+      "keyPoints": [
+        {
+          "en": "Generics for reusable typed components/hooks",
+          "ru": "Generics для переиспользуемых типизированных компонентов/хуков"
+        },
+        {
+          "en": "Discriminated unions + exhaustive checks",
+          "ru": "Discriminated unions + проверка полноты"
+        },
+        {
+          "en": "unknown + runtime validation (Zod) for external data",
+          "ru": "unknown + проверка во время выполнения (Zod) для внешних данных"
+        },
+        {
+          "en": "strict mode, utility types, satisfies",
+          "ru": "strict, служебные типы, satisfies"
+        },
+        {
+          "en": "Shared/generated API types",
+          "ru": "Общие/сгенерированные типы API"
+        }
+      ]
+    },
+    {
+      "id": "fe-014",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Which TypeScript type best models a fetch result so that `data` can only be accessed when the request succeeded?",
+        "ru": "Какой тип TypeScript лучше всего описывает результат запроса, чтобы `data` был доступен только при успехе?"
+      },
+      "options": [
+        {
+          "en": "{ status: 'success'; data: T } | { status: 'error'; error: string } | { status: 'loading' }",
+          "ru": "{ status: 'success'; data: T } | { status: 'error'; error: string } | { status: 'loading' }"
+        },
+        {
+          "en": "{ loading: boolean; error?: string; data?: T }",
+          "ru": "{ loading: boolean; error?: string; data?: T }"
+        },
+        {
+          "en": "any",
+          "ru": "any"
+        },
+        {
+          "en": "{ data: T | null }",
+          "ru": "{ data: T | null }"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "A discriminated union ties `data` to `status: 'success'`; after `if (r.status === 'success')` TypeScript knows `data` exists. The boolean-flags version allows impossible combinations like loading + error + data.",
+        "ru": "Discriminated union привязывает `data` к `status: 'success'`; после `if (r.status === 'success')` TypeScript знает, что `data` есть. Вариант с булевыми флагами допускает невозможные сочетания вроде loading + error + data."
+      }
+    },
+    {
+      "id": "fe-015",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "How do you handle forms in React with a Laravel backend? Include validation on both sides.",
+        "ru": "Как вы работаете с формами в React с бэкендом на Laravel? Включая валидацию с обеих сторон."
+      },
+      "answer": {
+        "en": "Client-side validation improves UX but is never trusted; the server is the source of truth. With Inertia, `useForm` (or the `<Form>` component) submits to a Laravel route, FormRequest validates, and validation errors come back as `errors` props mapped to fields; `processing`, `isDirty` and `reset` are built in. With a separate API, I use React Hook Form with a Zod schema for instant feedback, send the request, and on a 422 response map Laravel's `errors` object (`{ field: [messages] }`) back with `setError`. Handle loading/disabled states, prevent double submit, show a general error for 500s, and keep schemas consistent (e.g. generate TS types from PHP DTOs).",
+        "ru": "Клиентская валидация улучшает UX, но ей никогда не доверяют; источник истины — сервер. С Inertia `useForm` (или компонент `<Form>`) отправляет данные на маршрут Laravel, FormRequest проверяет их, а ошибки валидации возвращаются как props `errors`, привязанные к полям; `processing`, `isDirty` и `reset` уже встроены. С отдельным API я использую React Hook Form со схемой Zod для мгновенной обратной связи, отправляю запрос и при ответе 422 переношу объект `errors` из Laravel (`{ field: [messages] }`) в форму через `setError`. Обрабатываю состояния загрузки/блокировки, защищаю от двойной отправки, показываю общую ошибку при 500 и держу схемы согласованными (например, генерирую TS-типы из PHP DTO)."
+      },
+      "keyPoints": [
+        {
+          "en": "Server validation is the source of truth",
+          "ru": "Серверная валидация — источник истины"
+        },
+        {
+          "en": "Inertia useForm with errors props",
+          "ru": "Inertia useForm с props errors"
+        },
+        {
+          "en": "React Hook Form + Zod for instant feedback",
+          "ru": "React Hook Form + Zod для мгновенной обратной связи"
+        },
+        {
+          "en": "Map 422 errors to fields with setError",
+          "ru": "Перенос ошибок 422 в поля через setError"
+        },
+        {
+          "en": "Loading state, prevent double submit",
+          "ru": "Состояние загрузки, защита от двойной отправки"
+        }
+      ]
+    },
+    {
+      "id": "fe-016",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do you improve the performance of a slow React page? Name tools and techniques.",
+        "ru": "Как ускорить медленную страницу на React? Назовите инструменты и техники."
+      },
+      "answer": {
+        "en": "Measure first: React DevTools Profiler (which components render and why), Chrome Performance panel, Lighthouse and Core Web Vitals (LCP, INP, CLS), bundle analysers. Techniques: avoid unnecessary renders (move state down, split contexts, memoization or the React Compiler), virtualise long lists (TanStack Virtual), code-split routes and heavy components with `lazy` + Suspense, defer non-urgent updates with `useTransition`/`useDeferredValue`, debounce inputs, optimise images (sizes, lazy loading, modern formats), cache server data (TanStack Query) and prefetch, reduce bundle size (tree-shaking, removing heavy libraries), and use SSR for faster first paint where SEO or LCP matters.",
+        "ru": "Сначала измерения: React DevTools Profiler (какие компоненты рендерятся и почему), панель Performance в Chrome, Lighthouse и Core Web Vitals (LCP, INP, CLS), анализаторы бандла. Техники: избегать лишних рендеров (опустить состояние, разделить контексты, мемоизация или React Compiler), виртуализировать длинные списки (TanStack Virtual), разделять код маршрутов и тяжёлых компонентов через `lazy` + Suspense, откладывать несрочные обновления через `useTransition`/`useDeferredValue`, debounce ввода, оптимизировать изображения (размеры, ленивая загрузка, современные форматы), кешировать серверные данные (TanStack Query) и делать prefetch, уменьшать бандл (tree-shaking, отказ от тяжёлых библиотек), SSR для быстрого первого отображения, где важны SEO или LCP."
+      },
+      "keyPoints": [
+        {
+          "en": "Profile first: React Profiler, Web Vitals",
+          "ru": "Сначала профилирование: React Profiler, Web Vitals"
+        },
+        {
+          "en": "Avoid unnecessary renders",
+          "ru": "Избегать лишних рендеров"
+        },
+        {
+          "en": "Virtualise long lists",
+          "ru": "Виртуализация длинных списков"
+        },
+        {
+          "en": "Code splitting with lazy/Suspense",
+          "ru": "Разделение кода через lazy/Suspense"
+        },
+        {
+          "en": "useTransition/useDeferredValue, images, bundle size",
+          "ru": "useTransition/useDeferredValue, изображения, размер бандла"
+        }
+      ]
+    },
+    {
+      "id": "fe-017",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "How do you test React components? What do you test and what do you avoid testing?",
+        "ru": "Как вы тестируете React-компоненты? Что тестируете, а чего избегаете?"
+      },
+      "answer": {
+        "en": "I test behaviour from the user's perspective with React Testing Library and Vitest/Jest: render the component, query by role/label/text (`getByRole('button', { name: /save/i })`), interact with `user-event`, and assert what the user sees. Network calls are mocked at the HTTP layer with MSW so components are tested with realistic data and error states. Custom hooks get `renderHook` tests; pure utilities get plain unit tests. Critical user journeys are covered end-to-end with Playwright (or Laravel Dusk) against a real backend. I avoid testing implementation details (internal state, which hook was called, CSS classes) and huge snapshot tests, because they break on refactoring without catching real bugs. Accessibility checks (axe) can be added cheaply.",
+        "ru": "Я тестирую поведение с точки зрения пользователя через React Testing Library и Vitest/Jest: рендерю компонент, ищу элементы по роли/подписи/тексту (`getByRole('button', { name: /save/i })`), взаимодействую через `user-event` и проверяю то, что видит пользователь. Сетевые запросы мокаются на уровне HTTP через MSW, чтобы компоненты проверялись на реалистичных данных и ошибках. Кастомные хуки — через `renderHook`, чистые утилиты — обычными unit-тестами. Критические пользовательские сценарии покрываются end-to-end в Playwright (или Laravel Dusk) с реальным бэкендом. Избегаю тестирования деталей реализации (внутреннее состояние, какой хук вызван, CSS-классы) и огромных snapshot-тестов: они ломаются при рефакторинге и не ловят реальные баги. Проверки доступности (axe) добавляются дёшево."
+      },
+      "keyPoints": [
+        {
+          "en": "Test behaviour via Testing Library queries by role",
+          "ru": "Тестировать поведение через запросы по роли"
+        },
+        {
+          "en": "user-event for interactions",
+          "ru": "user-event для взаимодействий"
+        },
+        {
+          "en": "MSW for network mocking",
+          "ru": "MSW для моков сети"
+        },
+        {
+          "en": "Playwright E2E for critical journeys",
+          "ru": "Playwright E2E для критических сценариев"
+        },
+        {
+          "en": "Avoid implementation details and big snapshots",
+          "ru": "Избегать деталей реализации и больших snapshot"
+        }
+      ]
+    },
+    {
+      "id": "fe-018",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What is new in React 19 that matters for a full-stack developer? (Actions, use, Server Components)",
+        "ru": "Что нового в React 19 важно для full-stack разработчика? (Actions, use, Server Components)"
+      },
+      "answer": {
+        "en": "Actions: async functions passed to `<form action={...}>` or run in `startTransition`, with built-in pending/error handling; hooks `useActionState` (state + pending for a form action), `useFormStatus` (pending state inside a form) and `useOptimistic` (optimistic UI while a mutation runs). The `use()` API reads a promise (with Suspense) or context, even conditionally. `ref` is a normal prop for function components (no forwardRef). Document metadata (`<title>`, `<meta>`) can be rendered from components, and stylesheets/scripts get better loading support. Server Components and Server Actions run on the server in frameworks like Next.js — not directly relevant with a Laravel backend, where Inertia or an API plays that role. The React Compiler is a separate build-time tool for automatic memoization.",
+        "ru": "Actions: асинхронные функции, передаваемые в `<form action={...}>` или выполняемые в `startTransition`, со встроенной обработкой ожидания/ошибок; хуки `useActionState` (состояние + pending для действия формы), `useFormStatus` (pending внутри формы) и `useOptimistic` (оптимистичный UI во время мутации). API `use()` читает промис (с Suspense) или контекст, даже условно. `ref` — обычный prop у функциональных компонентов (без forwardRef). Метаданные документа (`<title>`, `<meta>`) можно рендерить из компонентов, улучшена загрузка стилей и скриптов. Server Components и Server Actions выполняются на сервере во фреймворках вроде Next.js — с бэкендом на Laravel это напрямую не нужно, эту роль играет Inertia или API. React Compiler — отдельный инструмент сборки для автоматической мемоизации."
+      },
+      "keyPoints": [
+        {
+          "en": "Actions with useActionState / useFormStatus / useOptimistic",
+          "ru": "Actions с useActionState / useFormStatus / useOptimistic"
+        },
+        {
+          "en": "use() for promises and context",
+          "ru": "use() для промисов и контекста"
+        },
+        {
+          "en": "ref as a prop, metadata in components",
+          "ru": "ref как prop, метаданные в компонентах"
+        },
+        {
+          "en": "Server Components need a framework like Next.js",
+          "ru": "Server Components требуют фреймворк вроде Next.js"
+        },
+        {
+          "en": "With Laravel: Inertia/API play the server role",
+          "ru": "С Laravel серверную роль играет Inertia/API"
+        }
+      ]
+    },
+    {
+      "id": "fe-019",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "This component leaks memory and keeps receiving events after it is unmounted. Which line is missing a fix?",
+        "ru": "Компонент вызывает утечку памяти и продолжает получать события после размонтирования. В какой строке нужно исправление?"
+      },
+      "code": "function OrderStatus({ orderId }: { orderId: number }) {\n  const [status, setStatus] = useState('pending');\n\n  useEffect(() => {\n    const channel = window.Echo.private(`orders.${orderId}`);\n    channel.listen('OrderStatusUpdated', (e: { status: string }) => setStatus(e.status));\n  }, [orderId]);\n\n  return <Badge>{status}</Badge>;\n}",
+      "lang": "tsx",
+      "bugLines": [
+        7
+      ],
+      "explanation": {
+        "en": "The effect subscribes but never unsubscribes. Return a cleanup: `return () => window.Echo.leave(`orders.${orderId}`);` — it also runs when `orderId` changes, so you don't stay subscribed to the old channel.",
+        "ru": "Эффект подписывается, но не отписывается. Верните функцию очистки: `return () => window.Echo.leave(`orders.${orderId}`);` — она также выполнится при смене `orderId`, и подписка на старый канал не останется."
+      }
+    },
+    {
+      "id": "fe-020",
+      "type": "card",
+      "level": "senior",
+      "prompt": {
+        "en": "What does accessibility (a11y) mean in practice for a React app? What do you check in code review?",
+        "ru": "Что на практике означает доступность (a11y) в React-приложении? Что вы проверяете на code review?"
+      },
+      "answer": {
+        "en": "Semantic HTML first: real `<button>` and `<a>` instead of clickable divs, headings in order, lists, `<label>` linked to inputs, `<form>` submit behaviour. Keyboard support: everything reachable with Tab, visible focus, focus management in modals (trap and return focus), Escape to close. ARIA only when semantics are missing (aria-expanded, aria-live for async messages), and correct names for icon buttons (`aria-label`). Sufficient colour contrast, not using colour alone, alt text for images, respecting `prefers-reduced-motion`. Tooling: eslint-plugin-jsx-a11y, axe in tests, Lighthouse, and testing with a screen reader. In the EU the European Accessibility Act (applies since June 2025) makes this a legal requirement for many digital products.",
+        "ru": "Сначала семантический HTML: настоящие `<button>` и `<a>` вместо кликабельных div, заголовки по порядку, списки, `<label>`, связанные с полями, поведение `<form>` при отправке. Клавиатура: всё доступно через Tab, видимый фокус, управление фокусом в модальных окнах (удержание и возврат фокуса), закрытие по Escape. ARIA — только когда не хватает семантики (aria-expanded, aria-live для асинхронных сообщений), понятные имена у кнопок-иконок (`aria-label`). Достаточный контраст, не только цвет как сигнал, alt у изображений, учёт `prefers-reduced-motion`. Инструменты: eslint-plugin-jsx-a11y, axe в тестах, Lighthouse, проверка скринридером. В ЕС Европейский акт о доступности (действует с июня 2025) делает это юридическим требованием для многих цифровых продуктов."
+      },
+      "keyPoints": [
+        {
+          "en": "Semantic HTML, labels, real buttons",
+          "ru": "Семантический HTML, label, настоящие кнопки"
+        },
+        {
+          "en": "Keyboard navigation and focus management",
+          "ru": "Навигация с клавиатуры и управление фокусом"
+        },
+        {
+          "en": "ARIA only when needed, names for icon buttons",
+          "ru": "ARIA только при необходимости, имена у кнопок-иконок"
+        },
+        {
+          "en": "Contrast, alt text, reduced motion",
+          "ru": "Контраст, alt, reduced motion"
+        },
+        {
+          "en": "Tooling: jsx-a11y, axe; EU Accessibility Act",
+          "ru": "Инструменты: jsx-a11y, axe; European Accessibility Act"
+        }
+      ]
+    },
+    {
+      "id": "fe-021",
+      "type": "quiz",
+      "level": "senior",
+      "prompt": {
+        "en": "Where is the safest place to keep an authentication token for a React SPA served from the same domain as the Laravel API?",
+        "ru": "Где безопаснее всего хранить токен аутентификации для React SPA на том же домене, что и Laravel API?"
+      },
+      "options": [
+        {
+          "en": "Nowhere in JS: use Sanctum session cookies (HttpOnly, Secure, SameSite) with CSRF protection",
+          "ru": "Нигде в JS: использовать сессионные cookie Sanctum (HttpOnly, Secure, SameSite) с CSRF-защитой"
+        },
+        {
+          "en": "localStorage",
+          "ru": "localStorage"
+        },
+        {
+          "en": "A global JS variable",
+          "ru": "Глобальная переменная JS"
+        },
+        {
+          "en": "In the URL query string",
+          "ru": "В query string URL"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "Any token readable by JavaScript can be stolen by an XSS bug. HttpOnly cookies cannot be read by scripts; SameSite plus CSRF tokens protect against cross-site requests. Tokens in URLs leak via logs and Referer headers.",
+        "ru": "Любой токен, доступный JavaScript, может быть украден через XSS. HttpOnly-cookie нельзя прочитать скриптом; SameSite и CSRF-токены защищают от межсайтовых запросов. Токены в URL утекают через логи и заголовок Referer."
+      }
+    },
+    {
+      "id": "fe-022",
+      "type": "find_bug",
+      "level": "senior",
+      "prompt": {
+        "en": "This component is vulnerable to XSS. Which line?",
+        "ru": "Этот компонент уязвим к XSS. Какая строка?"
+      },
+      "code": "function Comment({ comment }: { comment: CommentDto }) {\n  return (\n    <article>\n      <h4>{comment.author}</h4>\n      <div dangerouslySetInnerHTML={{ __html: comment.body }} />\n      <a href={comment.website}>website</a>\n    </article>\n  );\n}",
+      "lang": "tsx",
+      "bugLines": [
+        5,
+        6
+      ],
+      "explanation": {
+        "en": "`dangerouslySetInnerHTML` renders user HTML unescaped — sanitize it with DOMPurify (or render Markdown safely). `href={comment.website}` allows `javascript:` URLs; validate that it starts with http(s) on the server and client. Plain `{comment.author}` is escaped by React and safe.",
+        "ru": "`dangerouslySetInnerHTML` выводит HTML пользователя без экранирования — очищайте его через DOMPurify (или безопасно рендерите Markdown). `href={comment.website}` допускает URL `javascript:`; проверяйте на сервере и клиенте, что ссылка начинается с http(s). Обычный `{comment.author}` React экранирует, это безопасно."
+      }
+    },
+    {
+      "id": "fe-023",
+      "type": "card",
+      "level": "middle",
+      "prompt": {
+        "en": "How do you structure a medium/large React + TypeScript frontend project?",
+        "ru": "Как вы структурируете средний/большой фронтенд-проект на React + TypeScript?"
+      },
+      "answer": {
+        "en": "Group by feature rather than by file type: `features/orders/{components,hooks,api,types}` with a small public index, plus `shared/` for UI kit, utilities and generic hooks, and `pages/` (or Inertia `Pages/`) for route-level components that compose features. Keep API access in one layer (typed client, query keys, Zod parsing), keep components presentational where possible, and colocate tests and stories. Enforce boundaries with ESLint rules (no deep imports between features), absolute import aliases, strict TypeScript, and a design system (e.g. shadcn/ui + Tailwind) for consistency. Document conventions in the README and use Storybook for shared components.",
+        "ru": "Группировать по функциональности, а не по типу файла: `features/orders/{components,hooks,api,types}` с небольшим публичным index, плюс `shared/` для UI-кита, утилит и общих хуков и `pages/` (или `Pages/` в Inertia) для компонентов уровня маршрута, собирающих фичи. Доступ к API держать в одном слое (типизированный клиент, ключи запросов, разбор через Zod), компоненты по возможности делать презентационными, тесты и stories класть рядом. Границы — через правила ESLint (без глубоких импортов между фичами), алиасы абсолютных импортов, строгий TypeScript и дизайн-систему (например, shadcn/ui + Tailwind) для единообразия. Соглашения описать в README, общие компоненты — в Storybook."
+      },
+      "keyPoints": [
+        {
+          "en": "Feature-based folders with public index",
+          "ru": "Папки по фичам с публичным index"
+        },
+        {
+          "en": "shared/ UI kit and utilities",
+          "ru": "shared/ для UI-кита и утилит"
+        },
+        {
+          "en": "Single typed API layer",
+          "ru": "Единый типизированный слой API"
+        },
+        {
+          "en": "ESLint boundaries, aliases, strict TS",
+          "ru": "Границы через ESLint, алиасы, строгий TS"
+        },
+        {
+          "en": "Design system, Storybook, colocated tests",
+          "ru": "Дизайн-система, Storybook, тесты рядом"
+        }
+      ]
+    },
+    {
+      "id": "fe-024",
+      "type": "code_output",
+      "level": "senior",
+      "prompt": {
+        "en": "What does this code print?",
+        "ru": "Что выведет этот код?"
+      },
+      "code": "async function f() {\n  console.log('a');\n  await null;\n  console.log('b');\n}\nf();\nconsole.log('c');",
+      "lang": "js",
+      "options": [
+        {
+          "en": "a\nc\nb"
+        },
+        {
+          "en": "a\nb\nc"
+        },
+        {
+          "en": "c\na\nb"
+        },
+        {
+          "en": "a\nc"
+        }
+      ],
+      "correct": [
+        0
+      ],
+      "explanation": {
+        "en": "An async function runs synchronously until the first `await` (prints 'a'), then returns a pending promise. The rest continues as a microtask after the current synchronous code ('c'), so 'b' is last.",
+        "ru": "Async-функция выполняется синхронно до первого `await` (печатает 'a'), затем возвращает ожидающий промис. Остаток продолжается как микрозадача после текущего синхронного кода ('c'), поэтому 'b' — последнее."
+      }
+    }
+  ]
+}
