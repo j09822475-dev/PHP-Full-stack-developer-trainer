@@ -60,6 +60,7 @@ import kotlinx.serialization.Serializable
 @Serializable object EnglishRoute
 @Serializable data class StudioRoute(val questionId: String)
 @Serializable data class StoryRoute(val id: Long = 0)
+@Serializable object VacancyRoute
 @Serializable object SettingsRoute
 @Serializable data class SessionRoute(val topicId: String? = null, val mock: Boolean = false)
 
@@ -94,7 +95,7 @@ private fun TrainerNavHost(container: AppContainer) {
     val scope = rememberCoroutineScope()
     val backStack by nav.currentBackStackEntryAsState()
     val destination = backStack?.destination
-    val inSession = listOf(SessionRoute::class, StudioRoute::class, StoryRoute::class).any { destination?.hasRoute(it) == true }
+    val inSession = listOf(SessionRoute::class, StudioRoute::class, StoryRoute::class, VacancyRoute::class).any { destination?.hasRoute(it) == true }
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -130,6 +131,7 @@ private fun TrainerNavHost(container: AppContainer) {
                     contentRu = lang == ContentLang.RU,
                     onStartDaily = { nav.navigate(SessionRoute()) },
                     onStartMock = { nav.navigate(SessionRoute(mock = true)) },
+                    onVacancy = { nav.navigate(VacancyRoute) },
                 )
             }
             composable<TopicsRoute> {
@@ -154,6 +156,15 @@ private fun TrainerNavHost(container: AppContainer) {
                     factory = viewModelFactory { initializer { StudioViewModel(container, route.questionId) } },
                 )
                 StudioScreen(vm, lang, onClose = { nav.popBackStack() })
+            }
+            composable<VacancyRoute> {
+                com.phptrainer.app.ui.vacancy.VacancyScreen(
+                    overview,
+                    lang,
+                    container.settings,
+                    onPractice = { nav.navigate(SessionRoute(it)) },
+                    onClose = { nav.popBackStack() },
+                )
             }
             composable<StoryRoute> { entry ->
                 val route = entry.toRoute<StoryRoute>()

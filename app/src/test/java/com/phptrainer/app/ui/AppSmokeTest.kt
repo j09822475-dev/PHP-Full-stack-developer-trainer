@@ -255,6 +255,21 @@ class AppSmokeTest {
     }
 
     @Test
+    fun vacancyAnalysis() {
+        waitFor("Start daily session")
+        rule.onNodeWithText("Prepare for a job posting").performClick()
+        rule.waitUntilAtLeastOneExists(hasTestTag("vacancy_text"), 10_000)
+        rule.onNodeWithTag("vacancy_text").performTextInput(
+            "Senior PHP Developer (remote). Laravel, React, TypeScript, PostgreSQL, Redis, Docker, AWS, " +
+                "GraphQL, Vue is a plus, code reviews, mentoring. Fluent English, German is a plus.",
+        )
+        rule.onNodeWithText("Analyse").performClick()
+        waitFor("Skills found")
+        waitFor("Focus topics")
+        shot("80_vacancy")
+    }
+
+    @Test
     fun englishTabAndStudio() {
         waitFor("Start daily session")
         rule.onAllNodes(hasText("Speak")).onFirst().performClick()

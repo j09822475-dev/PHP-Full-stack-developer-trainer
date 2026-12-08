@@ -222,4 +222,16 @@
     <string name="reminder_channel">Daily practice</string>
     <string name="reminder_title">Time to practise</string>
     <string name="reminder_text">Your daily interview session is ready — 15 minutes keeps the streak.</string>
+    <string name="vacancy_title">Prepare for a job posting</string>
+    <string name="vacancy_hint">Paste the text of a job posting. The app finds the skills it asks for and shows which topics to practise first. Everything stays on your phone.</string>
+    <string name="vacancy_paste">Job posting text</string>
+    <string name="vacancy_analyze">Analyse</string>
+    <string name="vacancy_nothing">No known skills found. Paste the full posting, including requirements.</string>
+    <string name="vacancy_remote">remote/hybrid</string>
+    <string name="vacancy_language">%1$s mentioned</string>
+    <string name="vacancy_language_note">Another language is mentioned — check whether it is required or a plus, and prepare a sentence about your level.</string>
+    <string name="vacancy_skills">Skills found: %1$d</string>
+    <string name="vacancy_gaps">Little or no content in the app for: %1$s. Prepare these from other sources.</string>
+    <string name="vacancy_plan">Focus topics (most important and least known first)</string>
+    <string name="vacancy_mastery">Mastered %1$d%% (%2$d of %3$d)</string>
 </resources>

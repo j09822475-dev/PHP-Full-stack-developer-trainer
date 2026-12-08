@@ -26,7 +26,7 @@ import com.phptrainer.app.ui.Overview
 import com.phptrainer.app.ui.components.SectionCard
 
 @Composable
-fun HomeScreen(overview: Overview, contentRu: Boolean, onStartDaily: () -> Unit, onStartMock: () -> Unit = {}) {
+fun HomeScreen(overview: Overview, contentRu: Boolean, onStartDaily: () -> Unit, onStartMock: () -> Unit = {}, onVacancy: () -> Unit = {}) {
     if (overview.loading) {
         Box(Modifier.fillMaxSize()) { CircularProgressIndicator(Modifier.align(Alignment.Center)) }
         return
@@ -65,6 +65,9 @@ fun HomeScreen(overview: Overview, contentRu: Boolean, onStartDaily: () -> Unit,
         }
         androidx.compose.material3.OutlinedButton(onClick = onStartMock, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.mock_start))
+        }
+        androidx.compose.material3.OutlinedButton(onClick = onVacancy, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.vacancy_title))
         }
         Text(
             stringResource(R.string.mock_start_hint),

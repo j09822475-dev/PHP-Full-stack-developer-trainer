@@ -30,6 +30,7 @@ class SettingsRepository(private val context: Context) {
         val sessionSize = intPreferencesKey("session_size")
         val speechRate = floatPreferencesKey("speech_rate")
         val reminderHour = intPreferencesKey("reminder_hour")
+        val vacancyText = stringPreferencesKey("vacancy_text")
     }
 
     val settings: Flow<Settings> = context.dataStore.data.map { it.toSettings() }
@@ -53,6 +54,13 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setSessionSize(value: Int) {
         context.dataStore.edit { it[Keys.sessionSize] = value }
+    }
+
+    /** Last job posting pasted into the analyzer. */
+    val vacancyText: Flow<String> = context.dataStore.data.map { it[Keys.vacancyText].orEmpty() }
+
+    suspend fun setVacancyText(text: String) {
+        context.dataStore.edit { it[Keys.vacancyText] = text }
     }
 
     suspend fun setReminderHour(hour: Int?) {

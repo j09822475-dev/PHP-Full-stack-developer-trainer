@@ -214,4 +214,16 @@
     <string name="reminder_channel">Ежедневная практика</string>
     <string name="reminder_title">Время потренироваться</string>
     <string name="reminder_text">Ежедневная сессия готова — 15 минут, чтобы не прерывать серию.</string>
+    <string name="vacancy_title">Подготовка к вакансии</string>
+    <string name="vacancy_hint">Вставьте текст вакансии. Приложение найдёт нужные навыки и покажет, какие темы тренировать в первую очередь. Всё остаётся на телефоне.</string>
+    <string name="vacancy_paste">Текст вакансии</string>
+    <string name="vacancy_analyze">Разобрать</string>
+    <string name="vacancy_nothing">Известных навыков не найдено. Вставьте вакансию целиком, вместе с требованиями.</string>
+    <string name="vacancy_remote">удалёнка/гибрид</string>
+    <string name="vacancy_language">упомянут %1$s</string>
+    <string name="vacancy_language_note">Упомянут ещё один язык — уточните, обязателен ли он, и подготовьте фразу о своём уровне.</string>
+    <string name="vacancy_skills">Найдено навыков: %1$d</string>
+    <string name="vacancy_gaps">В приложении мало материала или его нет по: %1$s. Подготовьте эти темы по другим источникам.</string>
+    <string name="vacancy_plan">Темы для упора (сначала самые важные и наименее изученные)</string>
+    <string name="vacancy_mastery">Освоено %1$d%% (%2$d из %3$d)</string>
 </resources>
