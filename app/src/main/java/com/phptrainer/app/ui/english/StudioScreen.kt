@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.phptrainer.app.R
 import com.phptrainer.app.data.content.ContentLang
+import com.phptrainer.app.ui.components.Bilingual
 import com.phptrainer.app.ui.components.SpeakButton
 import com.phptrainer.app.ui.components.rememberMicPermission
 import java.text.DateFormat
@@ -159,7 +160,7 @@ fun StudioScreen(vm: StudioViewModel, lang: ContentLang, onClose: () -> Unit) {
                 Text(stringResource(R.string.studio_shadowing), style = MaterialTheme.typography.bodySmall)
                 if (q.keyPoints.isNotEmpty()) {
                     Text(stringResource(R.string.studio_key_points), style = MaterialTheme.typography.labelLarge)
-                    q.keyPoints.forEach { Text("• " + it.text.get(lang), style = MaterialTheme.typography.bodyMedium) }
+                    q.keyPoints.forEach { Bilingual(it.text, ContentLang.EN, prefix = "• ") }
                 }
             }
         }

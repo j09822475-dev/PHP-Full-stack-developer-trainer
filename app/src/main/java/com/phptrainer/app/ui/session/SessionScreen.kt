@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.phptrainer.app.R
 import com.phptrainer.app.data.content.ContentLang
+import com.phptrainer.app.data.content.LocalizedText
 import com.phptrainer.app.data.MockReport
 import com.phptrainer.app.data.RoundKind
 import com.phptrainer.app.data.content.KeyPoint
@@ -62,6 +63,7 @@ import com.phptrainer.app.data.star.StarAnalyzer
 import com.phptrainer.app.data.star.StarStory
 import com.phptrainer.app.data.star.competencies
 import com.phptrainer.app.ui.stories.labelRes
+import com.phptrainer.app.ui.components.Bilingual
 import com.phptrainer.app.ui.components.CodeBlock
 import com.phptrainer.app.ui.components.DictationErrorText
 import com.phptrainer.app.ui.components.FluencyPanel
@@ -237,16 +239,9 @@ private fun CardContent(state: SessionUiState, vm: SessionViewModel) {
                 SmallChip(stringResource(q.level.labelRes()))
             }
             Row(verticalAlignment = Alignment.Top) {
-                Text(q.prompt.get(lang), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                Bilingual(q.prompt, lang, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 // Interviews are in English, so the prompt is always read in English.
                 SpeakButton(speaking == "prompt:${q.id}", onClick = { vm.speak("prompt:${q.id}", q.prompt.en) })
-            }
-            if (lang == ContentLang.EN && q.prompt.hasTranslation && card.phase == Phase.REVEALED) {
-                Text(
-                    q.prompt.get(ContentLang.RU),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
             when (q.type) {
                 QuestionType.CARD -> {
@@ -259,7 +254,7 @@ private fun CardContent(state: SessionUiState, vm: SessionViewModel) {
                 QuestionType.SYSTEM_DESIGN -> SystemDesign(card, lang, vm, speaking)
             }
             if (card.phase == Phase.REVEALED) {
-                q.explanation?.let { Explanation(it.get(lang)) }
+                q.explanation?.let { Explanation(it, lang) }
             }
         }
         BottomBar(card, vm)
@@ -293,7 +288,7 @@ private fun OpenQuestion(card: Card, lang: ContentLang, vm: SessionViewModel, sp
                         SpeakButton(speaking == "answer:${q.id}", onClick = { vm.speak("answer:${q.id}", a.en) })
                     }
                 }
-                Text(it.get(lang), style = MaterialTheme.typography.bodyMedium)
+                Bilingual(it, lang)
             }
         }
     }
@@ -360,7 +355,7 @@ private fun KeyPoints(points: List<KeyPoint>, offset: Int, card: Card, lang: Con
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Checkbox(checked = i in card.coveredPoints, onCheckedChange = { vm.togglePoint(i) })
-            Text(point.text.get(lang), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Bilingual(point.text, lang, Modifier.weight(1f))
             if (i in card.autoPoints) {
                 Icon(
                     Icons.Filled.AutoAwesome,
@@ -472,7 +467,7 @@ private fun CodeReview(card: Card, lang: ContentLang, vm: SessionViewModel) {
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Text(issue.text.get(lang), style = MaterialTheme.typography.bodyMedium)
+                Bilingual(issue.text, lang)
             }
         }
     }
@@ -519,13 +514,15 @@ private fun SystemDesign(card: Card, lang: ContentLang, vm: SessionViewModel, sp
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(
-                    "${i + 1}. " + step.title.get(lang),
+                Bilingual(
+                    step.title,
+                    lang,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
+                    prefix = "${i + 1}. ",
                 )
                 if (!revealed) {
-                    Text(step.hint.get(lang), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Bilingual(step.hint, lang, style = MaterialTheme.typography.bodySmall)
                     AnswerField(card, i, stringResource(R.string.design_your_notes), vm, minLines = 2)
                 } else {
                     Text(
@@ -535,11 +532,7 @@ private fun SystemDesign(card: Card, lang: ContentLang, vm: SessionViewModel, sp
                     )
                     Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(8.dp)) {
                         Row(Modifier.padding(start = 10.dp), verticalAlignment = Alignment.Top) {
-                            Text(
-                                step.reference.get(lang),
-                                style = MaterialTheme.typography.bodyMedium,
-                                modifier = Modifier.weight(1f).padding(vertical = 10.dp),
-                            )
+                            Bilingual(step.reference, lang, Modifier.weight(1f).padding(vertical = 10.dp))
                             val id = "step:${q.id}:$i"
                             SpeakButton(speaking == id, onClick = { vm.speak(id, step.reference.en) })
                         }
@@ -591,11 +584,11 @@ private fun Choice(card: Card, lang: ContentLang, vm: SessionViewModel) {
             modifier = Modifier.fillMaxWidth().testTag("option"),
         ) {
             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    q.options[idx].get(lang),
-                    modifier = Modifier.weight(1f),
+                Bilingual(
+                    q.options[idx],
+                    lang,
+                    Modifier.weight(1f),
                     fontFamily = if (monospace) FontFamily.Monospace else null,
-                    style = MaterialTheme.typography.bodyMedium,
                 )
                 if (revealed && isCorrect) Icon(Icons.Filled.CheckCircle, null, tint = extra.correct)
                 if (revealed && selected && !isCorrect) Icon(Icons.Outlined.Cancel, null, tint = extra.wrong)
@@ -650,7 +643,7 @@ private fun ResultBanner(correct: Boolean) {
 }
 
 @Composable
-private fun Explanation(text: String) {
+private fun Explanation(text: LocalizedText, lang: ContentLang) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(12.dp),
@@ -662,7 +655,7 @@ private fun Explanation(text: String) {
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
             )
-            Text(text, style = MaterialTheme.typography.bodyMedium)
+            Bilingual(text, lang)
         }
     }
 }
