@@ -46,6 +46,20 @@
           "en": "ETags, versioning, OpenAPI",
           "ru": "ETag, версионирование, OpenAPI"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Use verbs in URLs like /getUsers",
+          "ru": "Использовать глаголы в URL, например /getUsers"
+        },
+        {
+          "en": "401 means authenticated but not allowed",
+          "ru": "401 значит «аутентифицирован, но нет прав»"
+        },
+        {
+          "en": "Return 200 for every response and put the status in the body",
+          "ru": "Возвращать 200 на всё, а статус класть в тело"
+        }
       ]
     },
     {
@@ -115,6 +129,20 @@
           "en": "Dependencies audit, auth rate limiting/MFA",
           "ru": "Аудит зависимостей, ограничение входа/MFA"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Hiding IDs in the UI prevents IDOR",
+          "ru": "Скрытие ID в интерфейсе защищает от IDOR"
+        },
+        {
+          "en": "APP_DEBUG=true in production helps support",
+          "ru": "APP_DEBUG=true на продакшене помогает поддержке"
+        },
+        {
+          "en": "React escaping makes dangerouslySetInnerHTML safe",
+          "ru": "Экранирование React делает dangerouslySetInnerHTML безопасным"
+        }
       ]
     },
     {
@@ -149,6 +177,20 @@
         {
           "en": "No state changes via GET; webhooks use signatures",
           "ru": "Не менять состояние через GET; вебхуки по подписи"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Bearer-token APIs are the most vulnerable to CSRF",
+          "ru": "API с Bearer-токенами наиболее уязвимы к CSRF"
+        },
+        {
+          "en": "CORS settings fully protect against CSRF",
+          "ru": "Настройки CORS полностью защищают от CSRF"
+        },
+        {
+          "en": "GET requests that change state are fine with SameSite",
+          "ru": "GET-запросы, меняющие состояние, допустимы при SameSite"
         }
       ]
     },
@@ -221,6 +263,20 @@
           "en": "Client Credentials for machine-to-machine",
           "ru": "Client Credentials для межсерверного обмена"
         }
+      ],
+      "distractors": [
+        {
+          "en": "OAuth2 is an authentication protocol with ID tokens",
+          "ru": "OAuth2 — протокол аутентификации с ID-токенами"
+        },
+        {
+          "en": "Implicit flow is recommended for SPAs",
+          "ru": "Для SPA рекомендован implicit flow"
+        },
+        {
+          "en": "Use the password grant for third-party apps",
+          "ru": "Для сторонних приложений использовать password grant"
+        }
       ]
     },
     {
@@ -292,6 +348,20 @@
           "en": "Edge rate limiting (CDN/WAF)",
           "ru": "Ограничение на периметре (CDN/WAF)"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Return 403 when the limit is hit",
+          "ru": "При превышении лимита возвращать 403"
+        },
+        {
+          "en": "Use the same limit for login as for reading pages",
+          "ru": "Для логина ставить тот же лимит, что и для чтения страниц"
+        },
+        {
+          "en": "Count requests in local process memory on each server",
+          "ru": "Считать запросы в памяти процесса на каждом сервере"
+        }
       ]
     },
     {
@@ -326,6 +396,20 @@
         {
           "en": "Secret scanning; no secrets in logs",
           "ru": "Сканирование секретов; без секретов в логах"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Commit .env with encrypted values only in comments",
+          "ru": "Коммитить .env, а секреты прятать в комментариях"
+        },
+        {
+          "en": "Call env() anywhere in the code at runtime",
+          "ru": "Вызывать env() в любом месте кода во время работы"
+        },
+        {
+          "en": "Log full request payloads for debugging",
+          "ru": "Логировать полные тела запросов для отладки"
         }
       ]
     },
@@ -396,6 +480,20 @@
           "en": "Sanctum stateful domains for SPA",
           "ru": "Stateful-домены Sanctum для SPA"
         }
+      ],
+      "distractors": [
+        {
+          "en": "CORS protects the server from unauthorized requests",
+          "ru": "CORS защищает сервер от неавторизованных запросов"
+        },
+        {
+          "en": "Allow * together with credentials for simplicity",
+          "ru": "Ради простоты разрешить * вместе с credentials"
+        },
+        {
+          "en": "CORS is enforced by the server, not the browser",
+          "ru": "CORS применяет сервер, а не браузер"
+        }
       ]
     },
     {
@@ -430,6 +528,20 @@
         {
           "en": "Logging with correlation IDs, Http::fake tests",
           "ru": "Логи с correlation ID, тесты через Http::fake"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Retry every failed request immediately without limit",
+          "ru": "Повторять каждый неудачный запрос сразу и без ограничений"
+        },
+        {
+          "en": "Call the provider synchronously in the checkout request without a timeout",
+          "ru": "Вызывать провайдера синхронно в запросе оформления без таймаута"
+        },
+        {
+          "en": "Trust webhooks; no reconciliation is needed",
+          "ru": "Доверять вебхукам, сверка не нужна"
         }
       ]
     },
@@ -499,6 +611,20 @@
         {
           "en": "EU data residency/DPAs, breach notification, no PII in logs",
           "ru": "Хранение в ЕС/DPA, уведомление об утечке, без ПДн в логах"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Collect as much personal data as possible for future use",
+          "ru": "Собирать как можно больше персональных данных на будущее"
+        },
+        {
+          "en": "Deleting from the main DB is enough; backups and indexes don't matter",
+          "ru": "Достаточно удалить из основной БД; бэкапы и индексы не важны"
+        },
+        {
+          "en": "Logging emails and IPs everywhere is fine for debugging",
+          "ru": "Логировать email и IP везде допустимо ради отладки"
         }
       ]
     },

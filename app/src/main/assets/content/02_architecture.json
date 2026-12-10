@@ -59,6 +59,20 @@
             "service provider"
           ]
         }
+      ],
+      "distractors": [
+        {
+          "en": "SRP: one class per database table",
+          "ru": "SRP: один класс на таблицу базы данных"
+        },
+        {
+          "en": "OCP: edit the existing class for every new case",
+          "ru": "OCP: для каждого нового случая правим существующий класс"
+        },
+        {
+          "en": "DIP: depend on concrete classes for clarity",
+          "ru": "DIP: зависеть от конкретных классов ради ясности"
+        }
       ]
     },
     {
@@ -93,6 +107,20 @@
         {
           "en": "Extract services later when justified",
           "ru": "Выделять сервисы позже, когда это оправдано"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Start with microservices so you never need to split later",
+          "ru": "Сразу начинать с микросервисов, чтобы потом не делить"
+        },
+        {
+          "en": "Modules may freely share tables as long as code is separate",
+          "ru": "Модули могут свободно делить таблицы, если код раздельный"
+        },
+        {
+          "en": "Microservices make distributed transactions simpler",
+          "ru": "Микросервисы упрощают распределённые транзакции"
         }
       ]
     },
@@ -129,6 +157,20 @@
           "en": "Laravel: custom casts for value objects",
           "ru": "Laravel: кастомные casts для value objects"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Value object: mutable and identified by ID",
+          "ru": "Value object: изменяемый и определяется по ID"
+        },
+        {
+          "en": "Aggregate: any entity may be modified directly from outside",
+          "ru": "Агрегат: любую сущность можно менять напрямую снаружи"
+        },
+        {
+          "en": "Update several aggregates in one big transaction by default",
+          "ru": "По умолчанию менять несколько агрегатов в одной большой транзакции"
+        }
       ]
     },
     {
@@ -160,6 +202,20 @@
           "en": "At-least-once → idempotent consumers",
           "ru": "At-least-once → идемпотентные потребители"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Publish to the broker first, then commit the DB transaction",
+          "ru": "Сначала публиковать в брокер, потом коммитить транзакцию БД"
+        },
+        {
+          "en": "Guarantees exactly-once delivery, so consumers need no dedupe",
+          "ru": "Гарантирует доставку ровно один раз, дедупликация не нужна"
+        },
+        {
+          "en": "Needs a distributed two-phase commit between DB and broker",
+          "ru": "Требует распределённого двухфазного коммита между БД и брокером"
+        }
       ]
     },
     {
@@ -190,6 +246,20 @@
         {
           "en": "Full CQRS adds eventual consistency and complexity",
           "ru": "Полный CQRS добавляет eventual consistency и сложность"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "CQRS requires event sourcing",
+          "ru": "CQRS обязательно требует event sourcing"
+        },
+        {
+          "en": "CQRS always needs two separate databases",
+          "ru": "CQRS всегда требует двух разных баз данных"
+        },
+        {
+          "en": "Use it in every CRUD app from day one",
+          "ru": "Применять в любом CRUD-приложении с первого дня"
         }
       ]
     },
@@ -225,6 +295,20 @@
         {
           "en": "Trade-off: more boilerplate",
           "ru": "Цена: больше шаблонного кода"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "The domain core depends on Eloquent models",
+          "ru": "Ядро домена зависит от моделей Eloquent"
+        },
+        {
+          "en": "Dependencies point outward to the infrastructure",
+          "ru": "Зависимости направлены наружу, к инфраструктуре"
+        },
+        {
+          "en": "Adapters define the business rules",
+          "ru": "Бизнес-правила определяют адаптеры"
         }
       ]
     },
@@ -361,6 +445,20 @@
           "en": "Prefer spikes and reversible steps",
           "ru": "Spike и обратимые шаги"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Kept only in a chat thread, no status",
+          "ru": "Хранится только в треде чата, без статуса"
+        },
+        {
+          "en": "Decided by the most senior developer without review",
+          "ru": "Решение принимает самый старший разработчик без обсуждения"
+        },
+        {
+          "en": "Introduce the change everywhere at once to save time",
+          "ru": "Внедрять изменение сразу везде ради экономии времени"
+        }
       ]
     },
     {
@@ -396,6 +494,20 @@
           "en": "No big-bang rewrite; tie to business value",
           "ru": "Без переписывания с нуля; связь с бизнес-ценностью"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Start with a full rewrite in a new framework",
+          "ru": "Начать с полного переписывания на новом фреймворке"
+        },
+        {
+          "en": "Fix all static analysis errors before any feature work",
+          "ru": "Исправить все ошибки статанализа до любой продуктовой работы"
+        },
+        {
+          "en": "Write unit tests only after refactoring is done",
+          "ru": "Писать юнит-тесты только после завершения рефакторинга"
+        }
       ]
     },
     {
@@ -426,6 +538,20 @@
         {
           "en": "Facades OK at the framework edges",
           "ru": "Фасады допустимы на краях фреймворка"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Service locator makes dependencies more explicit",
+          "ru": "Service locator делает зависимости более явными"
+        },
+        {
+          "en": "Calling app() inside domain classes is best practice",
+          "ru": "Вызывать app() внутри доменных классов — лучшая практика"
+        },
+        {
+          "en": "DI means every class creates its own dependencies with new",
+          "ru": "DI значит, что каждый класс сам создаёт зависимости через new"
         }
       ]
     },
@@ -478,6 +604,20 @@
           "en": "Costs: versioning, snapshots, eventual consistency, GDPR",
           "ru": "Минусы: версионирование, снапшоты, eventual consistency, GDPR"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Events are updated in place when data changes",
+          "ru": "События изменяются на месте при изменении данных"
+        },
+        {
+          "en": "Deleting personal data is trivial with event sourcing",
+          "ru": "Удалить персональные данные при event sourcing тривиально"
+        },
+        {
+          "en": "Read models are always strongly consistent",
+          "ru": "Read-модели всегда строго согласованы"
+        }
       ]
     },
     {
@@ -520,6 +660,20 @@
         {
           "en": "Make the right way the easy way",
           "ru": "Сделать правильный путь самым простым"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Rely on reviewers remembering the style rules",
+          "ru": "Полагаться на то, что ревьюеры помнят правила стиля"
+        },
+        {
+          "en": "Turn off static analysis for legacy code",
+          "ru": "Отключить статанализ для легаси-кода"
+        },
+        {
+          "en": "Large PRs reviewed once a week",
+          "ru": "Большие PR, которые ревьюят раз в неделю"
         }
       ]
     },
@@ -590,6 +744,20 @@
           "en": "Locks for concurrent duplicates",
           "ru": "Блокировки для одновременных дублей"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Use increments like balance = balance + 10 for retries",
+          "ru": "При повторах использовать инкременты вроде balance = balance + 10"
+        },
+        {
+          "en": "Idempotency means the request never fails",
+          "ru": "Идемпотентность значит, что запрос никогда не падает"
+        },
+        {
+          "en": "Retries are safe without any dedupe if you use POST",
+          "ru": "Повторы безопасны без дедупликации, если использовать POST"
+        }
       ]
     },
     {
@@ -659,6 +827,20 @@
           "en": "Owners, expiry, cleanup in DoD",
           "ru": "Владельцы, срок жизни, удаление в DoD"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Flags should stay in code forever as documentation",
+          "ru": "Флаги стоит оставлять в коде навсегда как документацию"
+        },
+        {
+          "en": "A flag means a separate deploy for each release",
+          "ru": "Флаг означает отдельный деплой для каждого релиза"
+        },
+        {
+          "en": "Flags remove the need to test combinations",
+          "ru": "Флаги избавляют от необходимости тестировать комбинации"
+        }
       ]
     },
     {
@@ -689,6 +871,20 @@
         {
           "en": "Report results with metrics",
           "ru": "Отчёт о результатах метриками"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Explain debt with class names and code metrics only",
+          "ru": "Объяснять долг только именами классов и метриками кода"
+        },
+        {
+          "en": "Ask for a full quarter to rewrite everything",
+          "ru": "Просить целый квартал на переписывание всего"
+        },
+        {
+          "en": "Keep the debt list private to the dev team",
+          "ru": "Держать список долга только внутри команды разработки"
         }
       ]
     }

@@ -49,6 +49,20 @@
           "en": "Return types in the same file are also checked strictly",
           "ru": "Возвращаемые типы в этом же файле тоже проверяются строго"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Applies to the whole project once enabled in any file",
+          "ru": "Действует на весь проект, если включён в любом файле"
+        },
+        {
+          "en": "Applies to the declaring side: the function's file decides",
+          "ru": "Действует на стороне объявления: решает файл функции"
+        },
+        {
+          "en": "Also makes internal functions throw on null arguments in every mode",
+          "ru": "Заодно заставляет встроенные функции бросать ошибку на null в любом режиме"
+        }
       ]
     },
     {
@@ -80,6 +94,20 @@
           "en": "Use case: protect invariants without getters",
           "ru": "Применение: защита инвариантов без геттеров"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Hooks replace magic __get/__set for the whole class",
+          "ru": "Хуки заменяют магические __get/__set для всего класса"
+        },
+        {
+          "en": "private(set) makes the property readonly after construction",
+          "ru": "private(set) делает свойство readonly после конструктора"
+        },
+        {
+          "en": "Hooks are only allowed on static properties",
+          "ru": "Хуки разрешены только на статических свойствах"
+        }
       ]
     },
     {
@@ -110,6 +138,20 @@
         {
           "en": "Works with first-class callables and arrow functions",
           "ru": "Работает с first-class callable и стрелочными функциями"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Passes the left value as the last argument of the right call",
+          "ru": "Передаёт левое значение последним аргументом правого вызова"
+        },
+        {
+          "en": "Runs the callables in parallel",
+          "ru": "Выполняет функции параллельно"
+        },
+        {
+          "en": "Works only with methods of the same object",
+          "ru": "Работает только с методами того же объекта"
         }
       ]
     },
@@ -146,6 +188,20 @@
           "en": "JIT helps CPU-bound code more than I/O-bound",
           "ru": "JIT помогает CPU-задачам больше, чем I/O"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Each FPM worker keeps objects in memory between requests",
+          "ru": "Каждый воркер FPM хранит объекты в памяти между запросами"
+        },
+        {
+          "en": "OPcache caches query results and HTML output",
+          "ru": "OPcache кэширует результаты запросов и HTML"
+        },
+        {
+          "en": "JIT mostly speeds up I/O-bound web requests",
+          "ru": "JIT в основном ускоряет I/O-нагруженные веб-запросы"
+        }
       ]
     },
     {
@@ -176,6 +232,20 @@
         {
           "en": "Prefer composition over inheritance",
           "ru": "Композиция предпочтительнее наследования"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Trait: can be used as a type hint",
+          "ru": "Трейт: можно использовать как тип в сигнатуре"
+        },
+        {
+          "en": "Abstract class: a class may extend several of them",
+          "ru": "Абстрактный класс: можно наследовать несколько сразу"
+        },
+        {
+          "en": "Interface: holds shared state in properties",
+          "ru": "Интерфейс: хранит общее состояние в свойствах"
         }
       ]
     },
@@ -208,6 +278,20 @@
           "en": "No state, no new",
           "ru": "Нет состояния, нельзя new"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Enum cases can hold mutable properties",
+          "ru": "Кейсы enum могут иметь изменяемые свойства"
+        },
+        {
+          "en": "Backed enums: tryFrom() throws, from() returns null",
+          "ru": "Backed enum: tryFrom() бросает исключение, from() возвращает null"
+        },
+        {
+          "en": "Enums can extend a base class to share behaviour",
+          "ru": "Enum может наследовать базовый класс для общего поведения"
+        }
       ]
     },
     {
@@ -238,6 +322,20 @@
         {
           "en": "yield from delegates; iterate once only",
           "ru": "yield from делегирует; проход только один раз"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "A generator can be rewound and iterated many times",
+          "ru": "Генератор можно перемотать и обойти несколько раз"
+        },
+        {
+          "en": "Generators load all values into memory up front",
+          "ru": "Генератор заранее загружает все значения в память"
+        },
+        {
+          "en": "yield from runs the inner generator in a separate thread",
+          "ru": "yield from запускает внутренний генератор в отдельном потоке"
         }
       ]
     },
@@ -270,6 +368,20 @@
           "en": "Mitigation: no static state, restart workers, WeakMap",
           "ru": "Решения: без статического состояния, перезапуск воркеров, WeakMap"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Memory is freed only by the cycle collector at request end",
+          "ru": "Память освобождает только сборщик циклов в конце запроса"
+        },
+        {
+          "en": "Memory leaks are a big problem in plain PHP-FPM",
+          "ru": "Утечки памяти — главная проблема в обычном PHP-FPM"
+        },
+        {
+          "en": "Static properties are the safe place for state in Octane",
+          "ru": "Статические свойства — безопасное место для состояния в Octane"
+        }
       ]
     },
     {
@@ -300,6 +412,20 @@
         {
           "en": "Mainly a tool for library authors",
           "ru": "В основном инструмент авторов библиотек"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Fibers run code in parallel on several CPU cores",
+          "ru": "Fibers выполняют код параллельно на нескольких ядрах"
+        },
+        {
+          "en": "Fibers make blocking PDO calls non-blocking automatically",
+          "ru": "Fibers автоматически делают блокирующие вызовы PDO неблокирующими"
+        },
+        {
+          "en": "Fibers replace the need for an event loop",
+          "ru": "Fibers избавляют от необходимости в event loop"
         }
       ]
     },
@@ -332,6 +458,20 @@
           "en": "PSR-3, PSR-11, PSR-14 interoperability",
           "ru": "Совместимость через PSR-3, PSR-11, PSR-14"
         }
+      ],
+      "distractors": [
+        {
+          "en": "PSR-4 defines the HTTP request/response interfaces",
+          "ru": "PSR-4 описывает интерфейсы HTTP-запроса и ответа"
+        },
+        {
+          "en": "PSR-7 defines the logger interface",
+          "ru": "PSR-7 описывает интерфейс логгера"
+        },
+        {
+          "en": "PSRs are built into the PHP engine",
+          "ru": "PSR встроены в движок PHP"
+        }
       ]
     },
     {
@@ -362,6 +502,20 @@
         {
           "en": "match uses strict comparison",
           "ru": "match сравнивает строго"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "PHP 8: 0 == 'foo' is still true",
+          "ru": "PHP 8: 0 == 'foo' по-прежнему true"
+        },
+        {
+          "en": "match uses loose comparison like switch",
+          "ru": "match использует нестрогое сравнение, как switch"
+        },
+        {
+          "en": "=== converts both sides to strings before comparing",
+          "ru": "=== приводит обе стороны к строкам перед сравнением"
         }
       ]
     },
@@ -772,6 +926,20 @@
         {
           "en": "--no-dev --optimize-autoloader and composer audit in CI",
           "ru": "--no-dev --optimize-autoloader и composer audit в CI"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "install ignores the lock file and takes the newest versions",
+          "ru": "install игнорирует lock-файл и берёт самые новые версии"
+        },
+        {
+          "en": "composer.lock should be gitignored in applications",
+          "ru": "composer.lock в приложениях нужно добавлять в .gitignore"
+        },
+        {
+          "en": "Run composer update on production during deploy",
+          "ru": "На продакшене при деплое запускать composer update"
         }
       ]
     }

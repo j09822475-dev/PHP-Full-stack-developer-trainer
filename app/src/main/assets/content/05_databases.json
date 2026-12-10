@@ -46,6 +46,20 @@
           "en": "Indexes slow down writes",
           "ru": "Индексы замедляют запись"
         }
+      ],
+      "distractors": [
+        {
+          "en": "A composite index (a, b) is used for a query filtering only on b",
+          "ru": "Составной индекс (a, b) используется для запроса с фильтром только по b"
+        },
+        {
+          "en": "Range columns go first, then equality columns",
+          "ru": "Сначала колонки с диапазоном, потом колонки с равенством"
+        },
+        {
+          "en": "More indexes always make the table faster",
+          "ru": "Чем больше индексов, тем быстрее таблица"
+        }
       ]
     },
     {
@@ -115,6 +129,20 @@
           "en": "Fix: indexes, query rewrite, sargable conditions",
           "ru": "Исправление: индексы, переписывание, sargable-условия"
         }
+      ],
+      "distractors": [
+        {
+          "en": "type ALL means all indexes are used",
+          "ru": "type ALL значит, что используются все индексы"
+        },
+        {
+          "en": "Using filesort means the result is read from a file cache",
+          "ru": "Using filesort значит, что результат читается из файлового кэша"
+        },
+        {
+          "en": "Wrapping the column in a function helps use the index",
+          "ru": "Обернуть колонку в функцию помогает использовать индекс"
+        }
       ]
     },
     {
@@ -174,6 +202,20 @@
           "en": "Lost updates need FOR UPDATE or versioning; retry serialization failures",
           "ru": "Потерянные обновления — FOR UPDATE или версии; повтор при ошибках сериализации"
         }
+      ],
+      "distractors": [
+        {
+          "en": "READ UNCOMMITTED prevents dirty reads",
+          "ru": "READ UNCOMMITTED защищает от грязного чтения"
+        },
+        {
+          "en": "PostgreSQL default is SERIALIZABLE",
+          "ru": "По умолчанию в PostgreSQL — SERIALIZABLE"
+        },
+        {
+          "en": "Higher isolation removes the need to handle any errors",
+          "ru": "Более высокая изоляция избавляет от обработки любых ошибок"
+        }
       ]
     },
     {
@@ -226,6 +268,20 @@
         {
           "en": "Retry: DB::transaction(..., attempts)",
           "ru": "Повтор: DB::transaction(..., attempts)"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Deadlocks are fixed by making transactions longer",
+          "ru": "Дедлоки лечатся удлинением транзакций"
+        },
+        {
+          "en": "The database waits forever until an admin kills one",
+          "ru": "База ждёт бесконечно, пока админ не убьёт одну транзакцию"
+        },
+        {
+          "en": "Lock rows in random order to spread the load",
+          "ru": "Блокировать строки в случайном порядке, чтобы распределить нагрузку"
         }
       ]
     },
@@ -296,6 +352,20 @@
           "en": "Laravel cursorPaginate()",
           "ru": "cursorPaginate() в Laravel"
         }
+      ],
+      "distractors": [
+        {
+          "en": "OFFSET jumps directly to the row via the index",
+          "ru": "OFFSET сразу прыгает на нужную строку через индекс"
+        },
+        {
+          "en": "Keyset pagination allows jumping to any page number",
+          "ru": "Keyset-пагинация позволяет перейти на любую страницу по номеру"
+        },
+        {
+          "en": "Keyset works with any non-unique sort column",
+          "ru": "Keyset работает с любой неуникальной колонкой сортировки"
+        }
       ]
     },
     {
@@ -327,6 +397,20 @@
           "en": "Migration pitfalls: collations, GROUP BY, types, upsert",
           "ru": "Подводные камни: collation, GROUP BY, типы, upsert"
         }
+      ],
+      "distractors": [
+        {
+          "en": "MySQL supports transactional DDL; PostgreSQL does not",
+          "ru": "MySQL поддерживает транзакционный DDL, а PostgreSQL — нет"
+        },
+        {
+          "en": "Switching databases needs no query changes in Laravel",
+          "ru": "Смена базы в Laravel не требует изменений запросов"
+        },
+        {
+          "en": "PostgreSQL has no JSON support",
+          "ru": "В PostgreSQL нет поддержки JSON"
+        }
       ]
     },
     {
@@ -357,6 +441,20 @@
         {
           "en": "Sharding by tenant: last resort, high complexity",
           "ru": "Шардирование по тенанту: крайняя мера, высокая сложность"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Shard by tenant as the first step",
+          "ru": "Шардировать по тенантам первым шагом"
+        },
+        {
+          "en": "Read replicas have no lag, so reads are always fresh",
+          "ru": "У реплик нет задержки, чтения всегда свежие"
+        },
+        {
+          "en": "Replicas also scale writes",
+          "ru": "Реплики масштабируют и запись тоже"
         }
       ]
     },
@@ -427,6 +525,20 @@
           "en": "Eviction policy: cache vs queue separation",
           "ru": "Политика вытеснения: разделять кеш и очереди"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Store queues and cache in one Redis with allkeys-lru",
+          "ru": "Хранить очереди и кэш в одном Redis с allkeys-lru"
+        },
+        {
+          "en": "Pub/sub keeps messages for offline subscribers",
+          "ru": "Pub/sub сохраняет сообщения для отключённых подписчиков"
+        },
+        {
+          "en": "Use GET then SET for a lock",
+          "ru": "Для блокировки использовать GET, затем SET"
+        }
       ]
     },
     {
@@ -461,6 +573,20 @@
         {
           "en": "Normalized source is the truth",
           "ru": "Нормализованный источник — истина"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Denormalize every table up front for speed",
+          "ru": "Денормализовать все таблицы заранее ради скорости"
+        },
+        {
+          "en": "Order lines should reference the current product price",
+          "ru": "Строки заказа должны ссылаться на текущую цену товара"
+        },
+        {
+          "en": "The denormalized copy becomes the source of truth",
+          "ru": "Денормализованная копия становится источником истины"
         }
       ]
     },
@@ -550,6 +676,20 @@
         {
           "en": "DB remains source of truth; reindexing",
           "ru": "БД — источник истины; переиндексация"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "LIKE '%term%' scales well for millions of products",
+          "ru": "LIKE '%term%' хорошо масштабируется на миллионы товаров"
+        },
+        {
+          "en": "The search index replaces the database as the source of truth",
+          "ru": "Поисковый индекс заменяет базу как источник истины"
+        },
+        {
+          "en": "Index synchronously inside every web request",
+          "ru": "Индексировать синхронно внутри каждого веб-запроса"
         }
       ]
     },

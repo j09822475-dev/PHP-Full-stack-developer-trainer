@@ -46,6 +46,20 @@
           "en": "Optimise only measured hot spots",
           "ru": "Оптимизировать только измеренные узкие места"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Changing a ref triggers a re-render",
+          "ru": "Изменение ref вызывает повторный рендер"
+        },
+        {
+          "en": "Render always updates the whole DOM",
+          "ru": "Рендер всегда обновляет весь DOM"
+        },
+        {
+          "en": "Use array index as key for reorderable lists",
+          "ru": "Использовать индекс массива как key для сортируемых списков"
+        }
       ]
     },
     {
@@ -80,6 +94,20 @@
         {
           "en": "Fetch races: AbortController or a data library",
           "ru": "Гонки при fetch: AbortController или библиотека данных"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Use an effect to compute derived state from props",
+          "ru": "Использовать эффект для вычисления производного состояния из props"
+        },
+        {
+          "en": "Put form submission logic in useEffect",
+          "ru": "Логику отправки формы помещать в useEffect"
+        },
+        {
+          "en": "Effects never need cleanup",
+          "ru": "Эффектам никогда не нужна очистка"
         }
       ]
     },
@@ -311,6 +339,20 @@
           "en": "React Compiler memoizes automatically",
           "ru": "React Compiler мемоизирует автоматически"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Wrap every function in useCallback by default",
+          "ru": "По умолчанию оборачивать каждую функцию в useCallback"
+        },
+        {
+          "en": "useMemo guarantees the value is never recomputed",
+          "ru": "useMemo гарантирует, что значение никогда не пересчитается"
+        },
+        {
+          "en": "React.memo makes context changes skip re-renders",
+          "ru": "React.memo заставляет пропускать рендер при изменении контекста"
+        }
       ]
     },
     {
@@ -345,6 +387,20 @@
         {
           "en": "Don't duplicate server data in global stores",
           "ru": "Не дублировать серверные данные в глобальных хранилищах"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Copy all API responses into a global Redux store",
+          "ru": "Копировать все ответы API в глобальный Redux store"
+        },
+        {
+          "en": "Put every piece of state in Context",
+          "ru": "Хранить всё состояние в Context"
+        },
+        {
+          "en": "Keep filters only in local state, not in the URL",
+          "ru": "Хранить фильтры только в локальном состоянии, не в URL"
         }
       ]
     },
@@ -415,6 +471,20 @@
           "en": "Shared/generated API types",
           "ru": "Общие/сгенерированные типы API"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Use any for API responses to move fast",
+          "ru": "Использовать any для ответов API, чтобы работать быстрее"
+        },
+        {
+          "en": "Type assertions (as) validate data at runtime",
+          "ru": "Приведение типов (as) проверяет данные во время выполнения"
+        },
+        {
+          "en": "Turn off strict mode in large codebases",
+          "ru": "Отключать strict mode в больших кодовых базах"
+        }
       ]
     },
     {
@@ -484,6 +554,20 @@
           "en": "Loading state, prevent double submit",
           "ru": "Состояние загрузки, защита от двойной отправки"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Client-side validation is enough; skip server checks",
+          "ru": "Достаточно клиентской валидации, серверную можно пропустить"
+        },
+        {
+          "en": "Show 422 errors only as a generic toast",
+          "ru": "Показывать ошибки 422 только общим всплывающим сообщением"
+        },
+        {
+          "en": "Allow repeated submits while the request is pending",
+          "ru": "Разрешать повторную отправку, пока запрос не завершён"
+        }
       ]
     },
     {
@@ -518,6 +602,20 @@
         {
           "en": "useTransition/useDeferredValue, images, bundle size",
           "ru": "useTransition/useDeferredValue, изображения, размер бандла"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Wrap every component in memo before profiling",
+          "ru": "Обернуть каждый компонент в memo до профилирования"
+        },
+        {
+          "en": "Render all 10,000 rows; the browser handles it",
+          "ru": "Рендерить все 10 000 строк — браузер справится"
+        },
+        {
+          "en": "Bundle everything into one file for fewer requests",
+          "ru": "Собрать всё в один файл, чтобы было меньше запросов"
         }
       ]
     },
@@ -554,6 +652,20 @@
           "en": "Avoid implementation details and big snapshots",
           "ru": "Избегать деталей реализации и больших snapshot"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Test internal state and private methods directly",
+          "ru": "Тестировать внутреннее состояние и приватные методы напрямую"
+        },
+        {
+          "en": "Large snapshots of the whole page are the main tests",
+          "ru": "Большие снапшоты всей страницы — основные тесты"
+        },
+        {
+          "en": "Select elements by CSS class names",
+          "ru": "Выбирать элементы по CSS-классам"
+        }
       ]
     },
     {
@@ -588,6 +700,20 @@
         {
           "en": "With Laravel: Inertia/API play the server role",
           "ru": "С Laravel серверную роль играет Inertia/API"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Server Components work in any Vite app without a framework",
+          "ru": "Server Components работают в любом Vite-приложении без фреймворка"
+        },
+        {
+          "en": "use() replaces all useState calls",
+          "ru": "use() заменяет все вызовы useState"
+        },
+        {
+          "en": "forwardRef is now required for every ref",
+          "ru": "forwardRef теперь обязателен для каждого ref"
         }
       ]
     },
@@ -641,6 +767,20 @@
         {
           "en": "Tooling: jsx-a11y, axe; EU Accessibility Act",
           "ru": "Инструменты: jsx-a11y, axe; European Accessibility Act"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Use clickable divs instead of buttons",
+          "ru": "Использовать кликабельные div вместо кнопок"
+        },
+        {
+          "en": "Add ARIA roles to every element",
+          "ru": "Добавлять ARIA-роли каждому элементу"
+        },
+        {
+          "en": "Placeholder text can replace labels",
+          "ru": "Placeholder может заменить label"
         }
       ]
     },
@@ -729,6 +869,20 @@
         {
           "en": "Design system, Storybook, colocated tests",
           "ru": "Дизайн-система, Storybook, тесты рядом"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Group files by type only: all components in one folder",
+          "ru": "Группировать только по типу: все компоненты в одной папке"
+        },
+        {
+          "en": "Call fetch directly from every component",
+          "ru": "Вызывать fetch напрямую из каждого компонента"
+        },
+        {
+          "en": "Features import each other's internals freely",
+          "ru": "Фичи свободно импортируют внутренности друг друга"
         }
       ]
     },

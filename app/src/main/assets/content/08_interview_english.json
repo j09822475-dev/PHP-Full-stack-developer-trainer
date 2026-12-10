@@ -62,6 +62,20 @@
           "manual": true
         }
       ],
+      "distractors": [
+        {
+          "en": "Start from school and go through every job in order",
+          "ru": "Начать со школы и перечислить все места работы по порядку"
+        },
+        {
+          "en": "Talk about hobbies and family for most of the time",
+          "ru": "Большую часть времени рассказывать о хобби и семье"
+        },
+        {
+          "en": "Speak for about 5 minutes to show depth",
+          "ru": "Говорить около 5 минут, чтобы показать глубину"
+        }
+      ],
       "tags": [
         "speaking"
       ]
@@ -130,6 +144,20 @@
           ]
         }
       ],
+      "distractors": [
+        {
+          "en": "Describe every class and table in detail",
+          "ru": "Подробно описать каждый класс и таблицу"
+        },
+        {
+          "en": "Say only 'we did' to sound like a team player",
+          "ru": "Говорить только «мы сделали», чтобы звучать командным игроком"
+        },
+        {
+          "en": "Claim the design was perfect, with nothing to change",
+          "ru": "Утверждать, что архитектура идеальна и менять нечего"
+        }
+      ],
       "tags": [
         "comp:tech_decision",
         "speaking"
@@ -168,6 +196,20 @@
             "haven't worked with",
             "do you mean"
           ]
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Guess what they meant and answer quickly",
+          "ru": "Догадаться, что имелось в виду, и быстро ответить"
+        },
+        {
+          "en": "Say 'What?' and wait",
+          "ru": "Сказать «What?» и ждать"
+        },
+        {
+          "en": "Pretend you understood to avoid looking weak",
+          "ru": "Сделать вид, что понял, чтобы не выглядеть слабо"
         }
       ],
       "tags": [
@@ -210,6 +252,20 @@
         {
           "en": "Never bluff",
           "ru": "Никогда не блефовать"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Invent a confident answer",
+          "ru": "Придумать уверенный ответ"
+        },
+        {
+          "en": "Say 'I don't know' and stop",
+          "ru": "Сказать «не знаю» и замолчать"
+        },
+        {
+          "en": "Change the subject to a topic you know",
+          "ru": "Перевести разговор на знакомую тему"
         }
       ],
       "tags": [
@@ -354,6 +410,20 @@
           "ru": "Упомянуть весь пакет / гибкость"
         }
       ],
+      "distractors": [
+        {
+          "en": "Explain what is wrong with your current manager",
+          "ru": "Рассказать, что не так с текущим руководителем"
+        },
+        {
+          "en": "Name one exact number below the market to be safe",
+          "ru": "Назвать одно точное число ниже рынка, для надёжности"
+        },
+        {
+          "en": "Refuse to discuss salary at all",
+          "ru": "Отказаться обсуждать зарплату вообще"
+        }
+      ],
       "tags": [
         "speaking"
       ]
@@ -397,6 +467,20 @@
             "i would like to ask",
             "what does success"
           ]
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Say 'No, everything is clear'",
+          "ru": "Ответить «Нет, всё понятно»"
+        },
+        {
+          "en": "Ask only about vacation days and bonuses",
+          "ru": "Спрашивать только про отпуск и бонусы"
+        },
+        {
+          "en": "Ask questions that the job ad already answers",
+          "ru": "Задавать вопросы, на которые уже отвечает вакансия"
         }
       ],
       "tags": [

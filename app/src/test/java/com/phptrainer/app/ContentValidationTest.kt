@@ -27,6 +27,23 @@ class ContentValidationTest {
     private fun LocalizedText.complete() = en.isNotBlank() && !ru.isNullOrBlank()
 
     @Test
+    fun openCardsHaveDistractors() {
+        val problems = topicFiles.flatMap { (_, tf) -> tf.questions }
+            .filter { it.type == QuestionType.CARD }
+            .flatMap { q ->
+                val keys = q.keyPoints.map { it.en }.toSet()
+                buildList {
+                    if (q.distractors.size < 2) add("${q.id}: fewer than 2 distractors")
+                    q.distractors.forEach { d ->
+                        if (!d.complete()) add("${q.id}: untranslated distractor '${d.en}'")
+                        if (d.en in keys) add("${q.id}: distractor equals a key point '${d.en}'")
+                    }
+                }
+            }
+        assertTrue(problems.joinToString("\n"), problems.isEmpty())
+    }
+
+    @Test
     fun tipsParse() {
         val tips = ContentParser.parseTips(File(dir, "tips.json").readText()).tips
         assertTrue(tips.isNotEmpty())

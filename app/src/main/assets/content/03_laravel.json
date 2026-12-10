@@ -46,6 +46,20 @@
           "en": "extend() to decorate",
           "ru": "extend() для декорирования"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Every class must be bound before it can be resolved",
+          "ru": "Каждый класс нужно забиндить, прежде чем его можно получить"
+        },
+        {
+          "en": "singleton = one instance per request under Octane",
+          "ru": "singleton = один экземпляр на запрос под Octane"
+        },
+        {
+          "en": "bind = one shared instance for the whole app",
+          "ru": "bind = один общий экземпляр на всё приложение"
+        }
       ]
     },
     {
@@ -80,6 +94,20 @@
         {
           "en": "Response back through middleware; terminate()",
           "ru": "Ответ обратно через middleware; terminate()"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Providers: boot() runs before register()",
+          "ru": "Провайдеры: boot() выполняется до register()"
+        },
+        {
+          "en": "Route middleware runs before global middleware",
+          "ru": "Route middleware выполняется раньше глобального"
+        },
+        {
+          "en": "terminate() runs before the response is sent",
+          "ru": "terminate() выполняется до отправки ответа"
         }
       ]
     },
@@ -119,6 +147,20 @@
         {
           "en": "whenLoaded() in API resources",
           "ru": "whenLoaded() в API Resources"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Fix it by adding a DB index on the foreign key",
+          "ru": "Решается индексом в БД на внешний ключ"
+        },
+        {
+          "en": "Use chunk() to remove the extra queries",
+          "ru": "Использовать chunk(), чтобы убрать лишние запросы"
+        },
+        {
+          "en": "Eloquent eager-loads all relations by default",
+          "ru": "Eloquent по умолчанию жадно загружает все связи"
         }
       ]
     },
@@ -169,6 +211,20 @@
           "en": "Bulk updates skip model events",
           "ru": "Массовые обновления не вызывают события моделей"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Bulk updates via the query builder fire model events",
+          "ru": "Массовые апдейты через query builder вызывают события модели"
+        },
+        {
+          "en": "Raw SQL: concatenate user input for speed",
+          "ru": "Raw SQL: склеивать пользовательский ввод ради скорости"
+        },
+        {
+          "en": "Query Builder hydrates full Eloquent models",
+          "ru": "Query Builder создаёт полноценные модели Eloquent"
+        }
       ]
     },
     {
@@ -204,6 +260,20 @@
           "en": "Queue batches for parallel processing",
           "ru": "Пакеты задач в очереди для параллельной обработки"
         }
+      ],
+      "distractors": [
+        {
+          "en": "chunk() is safe when you update the filtered column",
+          "ru": "chunk() безопасен, когда обновляешь колонку из фильтра"
+        },
+        {
+          "en": "cursor() supports eager loading of relations",
+          "ru": "cursor() поддерживает жадную загрузку связей"
+        },
+        {
+          "en": "get() with a big memory_limit is the standard approach",
+          "ru": "get() с большим memory_limit — стандартный подход"
+        }
       ]
     },
     {
@@ -238,6 +308,20 @@
         {
           "en": "Supervisor/Horizon, queue:restart on deploy",
           "ru": "Supervisor/Horizon, queue:restart при деплое"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "timeout should be greater than retry_after",
+          "ru": "timeout должен быть больше retry_after"
+        },
+        {
+          "en": "Workers pick up new code automatically after deploy",
+          "ru": "Воркеры сами подхватывают новый код после деплоя"
+        },
+        {
+          "en": "Jobs run exactly once, so idempotency is not needed",
+          "ru": "Задачи выполняются ровно один раз, идемпотентность не нужна"
         }
       ]
     },
@@ -287,6 +371,20 @@
         {
           "en": "Always pass validated() data",
           "ru": "Всегда передавать validated()"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "$guarded = [] is the safest default",
+          "ru": "$guarded = [] — самый безопасный вариант по умолчанию"
+        },
+        {
+          "en": "$request->all() is safe if $fillable is empty",
+          "ru": "$request->all() безопасен, если $fillable пуст"
+        },
+        {
+          "en": "Mass assignment protection also validates input types",
+          "ru": "Защита от mass assignment ещё и проверяет типы данных"
         }
       ]
     },
@@ -341,6 +439,20 @@
           "en": "Tests for cross-tenant access",
           "ru": "Тесты на доступ между тенантами"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Policies: model-less abilities; Gates: per model",
+          "ru": "Policies — для действий без модели; Gates — для моделей"
+        },
+        {
+          "en": "Check permissions only in Blade/React, not on the server",
+          "ru": "Проверять права только в Blade/React, не на сервере"
+        },
+        {
+          "en": "Tenant isolation is guaranteed by policies alone",
+          "ru": "Изоляцию тенантов полностью гарантируют одни policies"
+        }
       ]
     },
     {
@@ -371,6 +483,20 @@
         {
           "en": "Use scoped bindings, method injection, max_requests",
           "ru": "scoped-привязки, внедрение в метод, max_requests"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "The app boots fresh on every request, as with FPM",
+          "ru": "Приложение загружается заново на каждый запрос, как в FPM"
+        },
+        {
+          "en": "Injecting Request into singletons is the recommended way",
+          "ru": "Внедрять Request в синглтоны — рекомендуемый способ"
+        },
+        {
+          "en": "Static properties are reset automatically between requests",
+          "ru": "Статические свойства сбрасываются автоматически между запросами"
         }
       ]
     },
@@ -441,6 +567,20 @@
           "en": "Tags / event-driven invalidation",
           "ru": "Теги / инвалидация по событиям"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Stampede: the cache server runs out of memory",
+          "ru": "Stampede: у кэш-сервера заканчивается память"
+        },
+        {
+          "en": "Set the same TTL on all keys to avoid stampedes",
+          "ru": "Ставить одинаковый TTL всем ключам, чтобы избежать stampede"
+        },
+        {
+          "en": "Cache::flush() on every write is the best invalidation",
+          "ru": "Cache::flush() на каждую запись — лучшая инвалидация"
+        }
       ]
     },
     {
@@ -475,6 +615,20 @@
         {
           "en": "Keep core rules explicit",
           "ru": "Основные правила — явно"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Model events fire on mass update() via the query builder",
+          "ru": "События модели срабатывают при массовом update() через query builder"
+        },
+        {
+          "en": "Put core business rules in hidden listeners",
+          "ru": "Основные бизнес-правила прятать в слушатели"
+        },
+        {
+          "en": "Queued listeners always run after the transaction commits",
+          "ru": "Слушатели в очереди всегда выполняются после коммита транзакции"
         }
       ]
     },
@@ -518,6 +672,20 @@
           "en": "Versioning, rate limiting, OpenAPI docs",
           "ru": "Версионирование, rate limiting, документация OpenAPI"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Return Eloquent models directly to expose the full schema",
+          "ru": "Отдавать модели Eloquent напрямую, раскрывая всю схему"
+        },
+        {
+          "en": "Return 200 with an error flag for validation errors",
+          "ru": "На ошибку валидации отдавать 200 с флагом ошибки"
+        },
+        {
+          "en": "Offset paginate() is best for infinite feeds",
+          "ru": "Offset-пагинация paginate() лучше всего для бесконечных лент"
+        }
       ]
     },
     {
@@ -548,6 +716,20 @@
         {
           "en": "Avoid storing tokens in JS for SPAs",
           "ru": "Не хранить токены в JS для SPA"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "SPA: store a long-lived token in localStorage",
+          "ru": "SPA: хранить долгоживущий токен в localStorage"
+        },
+        {
+          "en": "Third-party OAuth2 apps: Sanctum is enough",
+          "ru": "Сторонние OAuth2-приложения: достаточно Sanctum"
+        },
+        {
+          "en": "Passport is required for any mobile app",
+          "ru": "Passport обязателен для любого мобильного приложения"
         }
       ]
     },
@@ -654,6 +836,20 @@
           "en": "Pest, parallel runs, arch tests",
           "ru": "Pest, параллельный запуск, архитектурные тесты"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Unit tests should hit the real database",
+          "ru": "Юнит-тесты должны ходить в настоящую БД"
+        },
+        {
+          "en": "Call real external APIs in feature tests",
+          "ru": "В feature-тестах вызывать настоящие внешние API"
+        },
+        {
+          "en": "Use sleep() to test time-based logic",
+          "ru": "Использовать sleep() для тестов логики со временем"
+        }
       ]
     },
     {
@@ -706,6 +902,20 @@
         {
           "en": "Test on production-sized data",
           "ru": "Проверка на данных размером с продакшен"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Rename the column in one release together with the code",
+          "ru": "Переименовать колонку в одном релизе вместе с кодом"
+        },
+        {
+          "en": "Backfill all rows in one UPDATE inside the migration",
+          "ru": "Заполнить все строки одним UPDATE внутри миграции"
+        },
+        {
+          "en": "Put the site in maintenance mode for each migration",
+          "ru": "Включать режим обслуживания на каждую миграцию"
         }
       ]
     },
@@ -776,6 +986,20 @@
           "en": "SSR, partial reloads, deferred props",
           "ru": "SSR, partial reloads, deferred props"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Inertia requires a separate REST API and token auth",
+          "ru": "Inertia требует отдельного REST API и токенной авторизации"
+        },
+        {
+          "en": "Inertia replaces Laravel's routing with a client router",
+          "ru": "Inertia заменяет роутинг Laravel клиентским роутером"
+        },
+        {
+          "en": "Inertia is best when many external clients use the API",
+          "ru": "Inertia лучше всего, когда API используют много внешних клиентов"
+        }
       ]
     },
     {
@@ -828,6 +1052,20 @@
         {
           "en": "Octane, CDN, load testing",
           "ru": "Octane, CDN, нагрузочное тестирование"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Start by rewriting hot code without measuring",
+          "ru": "Начать с переписывания «горячего» кода без замеров"
+        },
+        {
+          "en": "Disable OPcache in production for fresh code",
+          "ru": "Отключить OPcache на продакшене ради свежего кода"
+        },
+        {
+          "en": "Send emails synchronously inside the request",
+          "ru": "Отправлять письма синхронно внутри запроса"
         }
       ]
     },
@@ -903,6 +1141,20 @@
         {
           "en": "Ship each step separately",
           "ru": "Выкатывать каждый шаг отдельно"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Jump straight to the newest major version in one step",
+          "ru": "Перейти сразу на последнюю мажорную версию за один шаг"
+        },
+        {
+          "en": "Upgrade first, add tests afterwards",
+          "ru": "Сначала обновиться, тесты добавить потом"
+        },
+        {
+          "en": "Ignore deprecation warnings until they break",
+          "ru": "Игнорировать deprecation-предупреждения, пока не сломается"
         }
       ]
     }

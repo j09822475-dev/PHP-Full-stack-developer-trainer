@@ -46,6 +46,20 @@
           "en": "Migrations as a release step; image scanning",
           "ru": "Миграции — шаг релиза; сканирование образов"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Install dev dependencies and node in the runtime image",
+          "ru": "Ставить dev-зависимости и node в рантайм-образ"
+        },
+        {
+          "en": "Run as root and bake .env with secrets into the image",
+          "ru": "Запускать от root и запекать .env с секретами в образ"
+        },
+        {
+          "en": "Build a separate image for each environment",
+          "ru": "Собирать отдельный образ под каждое окружение"
+        }
       ]
     },
     {
@@ -100,6 +114,20 @@
           "en": "Zero-downtime deploy, migrations step, rollback",
           "ru": "Деплой без простоя, шаг миграций, откат"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Rebuild the artifact separately for each environment",
+          "ru": "Пересобирать артефакт отдельно для каждого окружения"
+        },
+        {
+          "en": "Deploy to production first, then to staging",
+          "ru": "Сначала деплой на продакшен, потом на стейджинг"
+        },
+        {
+          "en": "Run tests only after merge to main",
+          "ru": "Запускать тесты только после мержа в main"
+        }
       ]
     },
     {
@@ -134,6 +162,20 @@
         {
           "en": "Shared sessions/storage; keep old assets",
           "ru": "Общие сессии/хранилище; сохранять старые ассеты"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Drop old columns in the same release as the code change",
+          "ru": "Удалять старые колонки в том же релизе, что и изменение кода"
+        },
+        {
+          "en": "Queue workers pick up new code without a restart",
+          "ru": "Воркеры очередей подхватывают новый код без перезапуска"
+        },
+        {
+          "en": "Delete old assets right after the switch",
+          "ru": "Удалять старые ассеты сразу после переключения"
         }
       ]
     },
@@ -170,6 +212,20 @@
           "en": "Alert on SLO symptoms",
           "ru": "Оповещения по симптомам SLO"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Logs are enough; metrics and traces duplicate them",
+          "ru": "Логов достаточно, метрики и трейсы их дублируют"
+        },
+        {
+          "en": "Alert on every single error log line",
+          "ru": "Алертить на каждую строку ошибки в логе"
+        },
+        {
+          "en": "Average latency is the key metric",
+          "ru": "Средняя задержка — ключевая метрика"
+        }
       ]
     },
     {
@@ -204,6 +260,20 @@
         {
           "en": "Blameless post-mortem with action items",
           "ru": "Blameless post-mortem с действиями и ответственными"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Find the root cause first, then decide on a rollback",
+          "ru": "Сначала найти первопричину, потом решать про откат"
+        },
+        {
+          "en": "Fix it quietly and inform stakeholders afterwards",
+          "ru": "Исправить тихо, а заинтересованным сообщить потом"
+        },
+        {
+          "en": "The post-mortem should name who caused the incident",
+          "ru": "В разборе инцидента нужно назвать виновного"
         }
       ]
     },
@@ -280,6 +350,20 @@
         {
           "en": "Regression test before bug fix",
           "ru": "Регрессионный тест перед исправлением бага"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Mostly E2E tests, few unit tests",
+          "ru": "В основном E2E-тесты, мало юнит-тестов"
+        },
+        {
+          "en": "Fix the bug first, add a test later if time allows",
+          "ru": "Сначала исправить баг, тест добавить потом, если будет время"
+        },
+        {
+          "en": "Aim for 100% coverage of every line",
+          "ru": "Стремиться к 100% покрытию каждой строки"
         }
       ]
     },
@@ -368,6 +452,20 @@
           "en": "No secrets/customer data; follow company policy",
           "ru": "Без секретов и данных клиентов; политика компании"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Merge AI-generated code without review if tests pass",
+          "ru": "Мержить код от AI без ревью, если тесты прошли"
+        },
+        {
+          "en": "Paste production secrets so the assistant has full context",
+          "ru": "Вставлять продакшен-секреты, чтобы у ассистента был полный контекст"
+        },
+        {
+          "en": "Generate the whole feature in one big prompt",
+          "ru": "Генерировать всю фичу одним большим промптом"
+        }
       ]
     },
     {
@@ -408,6 +506,20 @@
         {
           "en": "Knowledge sharing, not gatekeeping",
           "ru": "Обмен знаниями, а не контроль"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Large PRs save reviewers time",
+          "ru": "Большие PR экономят время ревьюеров"
+        },
+        {
+          "en": "Reviewers should mainly comment on formatting",
+          "ru": "Ревьюеры должны в основном комментировать форматирование"
+        },
+        {
+          "en": "Every comment is blocking",
+          "ru": "Каждый комментарий блокирующий"
         }
       ]
     },
@@ -484,6 +596,20 @@
           "en": "Monitoring and trade-offs",
           "ru": "Мониторинг и компромиссы"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Check stock, then decrement it in a separate query",
+          "ru": "Сначала проверить остаток, потом отдельным запросом уменьшить"
+        },
+        {
+          "en": "Mark the order paid when the user returns from the payment page",
+          "ru": "Помечать заказ оплаченным, когда пользователь вернулся со страницы оплаты"
+        },
+        {
+          "en": "Serve product pages straight from the primary DB at peak",
+          "ru": "В пик отдавать страницы товаров прямо из основной БД"
+        }
       ]
     },
     {
@@ -519,6 +645,20 @@
           "en": "In-app via WebSockets (Reverb); idempotency, digests, unsubscribe",
           "ru": "In-app через WebSockets (Reverb); идемпотентность, дайджесты, отписка"
         }
+      ],
+      "distractors": [
+        {
+          "en": "Send every notification synchronously from the controller",
+          "ru": "Отправлять каждое уведомление синхронно из контроллера"
+        },
+        {
+          "en": "One provider per channel is enough; no failover",
+          "ru": "Одного провайдера на канал достаточно, резерв не нужен"
+        },
+        {
+          "en": "Ignore user preferences for important marketing",
+          "ru": "Игнорировать настройки пользователя для важного маркетинга"
+        }
       ]
     },
     {
@@ -553,6 +693,20 @@
         {
           "en": "Idempotent chunks, limited concurrency",
           "ru": "Идемпотентные чанки, ограниченный параллелизм"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Upload the file through the web server and parse it in the request",
+          "ru": "Загружать файл через веб-сервер и разбирать в том же запросе"
+        },
+        {
+          "en": "Read the whole file into an array first",
+          "ru": "Сначала прочитать весь файл в массив"
+        },
+        {
+          "en": "Insert rows one by one with Eloquent create()",
+          "ru": "Вставлять строки по одной через Eloquent create()"
         }
       ]
     }

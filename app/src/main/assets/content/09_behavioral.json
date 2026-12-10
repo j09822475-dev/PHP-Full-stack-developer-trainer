@@ -70,6 +70,20 @@
           ]
         }
       ],
+      "distractors": [
+        {
+          "en": "Escalate to their manager before talking to them",
+          "ru": "Эскалировать их руководителю, не поговорив с ними"
+        },
+        {
+          "en": "Argue in the team chat until they give up",
+          "ru": "Спорить в общем чате, пока они не сдадутся"
+        },
+        {
+          "en": "Silently implement your own approach anyway",
+          "ru": "Молча всё равно сделать по-своему"
+        }
+      ],
       "tags": [
         "comp:conflict",
         "comp:influence",
@@ -133,6 +147,20 @@
           ]
         }
       ],
+      "distractors": [
+        {
+          "en": "Say it was another team's fault",
+          "ru": "Сказать, что виновата другая команда"
+        },
+        {
+          "en": "Investigate the root cause before restoring service",
+          "ru": "Разбираться с первопричиной до восстановления сервиса"
+        },
+        {
+          "en": "Fix it without telling anyone",
+          "ru": "Исправить и никому не говорить"
+        }
+      ],
       "tags": [
         "comp:failure",
         "comp:ownership",
@@ -180,6 +208,20 @@
         {
           "en": "Scale knowledge: docs, examples",
           "ru": "Масштабировать знания: документация, примеры"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Fix their code yourself to save time",
+          "ru": "Самому исправлять их код ради экономии времени"
+        },
+        {
+          "en": "Give them only trivial tasks for the first year",
+          "ru": "Первый год давать им только тривиальные задачи"
+        },
+        {
+          "en": "Review by rewriting their PR without explanation",
+          "ru": "Ревьюить, переписывая их PR без объяснений"
         }
       ],
       "tags": [
@@ -235,6 +277,20 @@
           ]
         }
       ],
+      "distractors": [
+        {
+          "en": "Skip tests and code review to hit the date",
+          "ru": "Пропустить тесты и ревью, чтобы успеть к сроку"
+        },
+        {
+          "en": "Work every night and tell no one about the risk",
+          "ru": "Работать по ночам и никому не говорить о риске"
+        },
+        {
+          "en": "Commit to the full scope without discussion",
+          "ru": "Взяться за весь объём без обсуждения"
+        }
+      ],
       "tags": [
         "comp:deadline",
         "comp:stakeholders",
@@ -275,6 +331,20 @@
           "ru": "Проверить понимание"
         }
       ],
+      "distractors": [
+        {
+          "en": "Explain the full technical details so they trust you",
+          "ru": "Объяснить все технические детали, чтобы вам доверяли"
+        },
+        {
+          "en": "Present only one option to avoid confusion",
+          "ru": "Предлагать только один вариант, чтобы не запутать"
+        },
+        {
+          "en": "Leave the decision entirely to them without advice",
+          "ru": "Оставить решение полностью им, без рекомендации"
+        }
+      ],
       "tags": [
         "comp:stakeholders",
         "star"
@@ -312,6 +382,20 @@
         {
           "en": "Proactive visibility of work",
           "ru": "Проактивно показывать работу"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Prefer calls for every question",
+          "ru": "По любому вопросу предпочитать созвон"
+        },
+        {
+          "en": "Send 'hi' and wait for a reply before asking",
+          "ru": "Написать «привет» и ждать ответа, прежде чем спросить"
+        },
+        {
+          "en": "Keep decisions in private messages",
+          "ru": "Держать решения в личных сообщениях"
         }
       ],
       "tags": [
@@ -365,6 +449,20 @@
         {
           "en": "No clichés",
           "ru": "Без клише"
+        }
+      ],
+      "distractors": [
+        {
+          "en": "'I'm a perfectionist and work too hard'",
+          "ru": "«Я перфекционист и слишком много работаю»"
+        },
+        {
+          "en": "Name a weakness critical for the role",
+          "ru": "Назвать слабость, критичную для этой роли"
+        },
+        {
+          "en": "Say you have no weaknesses",
+          "ru": "Сказать, что слабостей нет"
         }
       ],
       "tags": [
@@ -450,6 +548,20 @@
           "ru": "Измерил результат"
         }
       ],
+      "distractors": [
+        {
+          "en": "Force the new process on the team without discussion",
+          "ru": "Навязать новый процесс команде без обсуждения"
+        },
+        {
+          "en": "Propose it, then leave the work to others",
+          "ru": "Предложить, а работу оставить другим"
+        },
+        {
+          "en": "Judge success by how people felt, not by data",
+          "ru": "Оценивать успех по ощущениям, а не по данным"
+        }
+      ],
       "tags": [
         "comp:influence",
         "comp:process",
@@ -529,6 +641,20 @@
           ]
         }
       ],
+      "distractors": [
+        {
+          "en": "Win the argument by citing your years of experience",
+          "ru": "Выиграть спор, ссылаясь на свой стаж"
+        },
+        {
+          "en": "Go over everyone's head to the CTO",
+          "ru": "Пойти через голову всех к CTO"
+        },
+        {
+          "en": "Ignore objections and repeat your point louder",
+          "ru": "Игнорировать возражения и повторять своё громче"
+        }
+      ],
       "tags": [
         "star",
         "comp:influence",
@@ -572,6 +698,20 @@
             "wrote",
             "agreed"
           ]
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Say yes to everything to keep them happy",
+          "ru": "Соглашаться на всё, чтобы их не расстраивать"
+        },
+        {
+          "en": "Just say no without offering alternatives",
+          "ru": "Просто отказать без альтернатив"
+        },
+        {
+          "en": "Agree verbally and keep nothing in writing",
+          "ru": "Договориться устно и ничего не фиксировать"
         }
       ],
       "tags": [
@@ -619,6 +759,20 @@
           ]
         }
       ],
+      "distractors": [
+        {
+          "en": "Propose a full rewrite from scratch",
+          "ru": "Предложить полное переписывание с нуля"
+        },
+        {
+          "en": "Refactor large parts without tests",
+          "ru": "Рефакторить большие части без тестов"
+        },
+        {
+          "en": "Hide refactoring inside unrelated feature work",
+          "ru": "Прятать рефакторинг внутри несвязанных задач"
+        }
+      ],
       "tags": [
         "star",
         "comp:legacy",
@@ -664,6 +818,20 @@
           ]
         }
       ],
+      "distractors": [
+        {
+          "en": "Pick a tiny mistake so you look good",
+          "ru": "Выбрать мелкую ошибку, чтобы выглядеть хорошо"
+        },
+        {
+          "en": "Explain why it was someone else's fault",
+          "ru": "Объяснить, почему виноват кто-то другой"
+        },
+        {
+          "en": "Say you never make mistakes",
+          "ru": "Сказать, что никогда не ошибаетесь"
+        }
+      ],
       "tags": [
         "star",
         "comp:failure",
@@ -706,6 +874,20 @@
             "percent",
             "improved"
           ]
+        }
+      ],
+      "distractors": [
+        {
+          "en": "Pick the newest technology because it is popular",
+          "ru": "Выбрать самую новую технологию, потому что она популярна"
+        },
+        {
+          "en": "Decide alone and tell the team afterwards",
+          "ru": "Решить единолично и сообщить команде потом"
+        },
+        {
+          "en": "Skip measuring the outcome",
+          "ru": "Не измерять результат"
         }
       ],
       "tags": [
