@@ -1,5 +1,6 @@
 package com.phptrainer.app.ui.session
 
+import java.util.Locale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phptrainer.app.AppContainer
@@ -242,7 +243,7 @@ class SessionViewModel(
         card.copy(coveredPoints = if (index in s) s - index else s + index)
     }
 
-    fun speak(id: String, text: String) = container.tts.toggle(id, text)
+    fun speak(id: String, text: String, locale: Locale = Locale.US) = container.tts.toggle(id, text, locale)
 
     /** Starts dictation into [target] (main answer or a design step), or stops it. */
     fun toggleDictation(target: Int = Card.MAIN_ANSWER) {

@@ -63,6 +63,7 @@ import com.phptrainer.app.data.star.StarAnalyzer
 import com.phptrainer.app.data.star.StarStory
 import com.phptrainer.app.data.star.competencies
 import com.phptrainer.app.ui.stories.labelRes
+import com.phptrainer.app.ui.components.SpeakBoth
 import com.phptrainer.app.ui.components.Bilingual
 import com.phptrainer.app.ui.components.CodeBlock
 import com.phptrainer.app.ui.components.DictationErrorText
@@ -241,7 +242,7 @@ private fun CardContent(state: SessionUiState, vm: SessionViewModel) {
             Row(verticalAlignment = Alignment.Top) {
                 Bilingual(q.prompt, lang, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
                 // Interviews are in English, so the prompt is always read in English.
-                SpeakButton(speaking == "prompt:${q.id}", onClick = { vm.speak("prompt:${q.id}", q.prompt.en) })
+                SpeakBoth("prompt:${q.id}", q.prompt, speaking, vm::speak)
             }
             when (q.type) {
                 QuestionType.CARD -> {
@@ -284,9 +285,7 @@ private fun OpenQuestion(card: Card, lang: ContentLang, vm: SessionViewModel, sp
                         fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.weight(1f),
                     )
-                    q.answer.let { a ->
-                        SpeakButton(speaking == "answer:${q.id}", onClick = { vm.speak("answer:${q.id}", a.en) })
-                    }
+                    SpeakBoth("answer:${q.id}", q.answer, speaking, vm::speak)
                 }
                 Bilingual(it, lang)
             }
@@ -534,7 +533,7 @@ private fun SystemDesign(card: Card, lang: ContentLang, vm: SessionViewModel, sp
                         Row(Modifier.padding(start = 10.dp), verticalAlignment = Alignment.Top) {
                             Bilingual(step.reference, lang, Modifier.weight(1f).padding(vertical = 10.dp))
                             val id = "step:${q.id}:$i"
-                            SpeakButton(speaking == id, onClick = { vm.speak(id, step.reference.en) })
+                            SpeakBoth(id, step.reference, speaking, vm::speak)
                         }
                     }
                     KeyPoints(step.keyPoints, stepOffset, card, lang, vm)

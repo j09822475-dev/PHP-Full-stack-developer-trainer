@@ -1,5 +1,6 @@
 package com.phptrainer.app.ui.english
 
+import java.util.Locale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.phptrainer.app.AppContainer
@@ -46,9 +47,9 @@ class StudioViewModel(private val container: AppContainer, private val questionI
         }
     }
 
-    fun speak(id: String, text: String) {
+    fun speak(id: String, text: String, locale: Locale = Locale.US) {
         container.recorder.stopPlayback()
-        container.tts.toggle(id, text)
+        container.tts.toggle(id, text, locale)
     }
 
     fun toggleModel() = _state.update { it.copy(showModel = !it.showModel) }

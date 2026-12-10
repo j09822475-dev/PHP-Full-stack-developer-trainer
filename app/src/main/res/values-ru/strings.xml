@@ -226,4 +226,7 @@
     <string name="vacancy_gaps">В приложении мало материала или его нет по: %1$s. Подготовьте эти темы по другим источникам.</string>
     <string name="vacancy_plan">Темы для упора (сначала самые важные и наименее изученные)</string>
     <string name="vacancy_mastery">Освоено %1$d%% (%2$d из %3$d)</string>
+    <string name="tts_no_voice">Голос для языка «%1$s» не установлен. Добавьте его в системных настройках синтеза речи.</string>
+    <string name="listen_en">Прослушать на английском</string>
+    <string name="listen_ru">Прослушать на русском</string>
 </resources>

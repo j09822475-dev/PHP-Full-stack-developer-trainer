@@ -5,6 +5,14 @@ import android.content.pm.PackageManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
+import java.util.Locale
+import com.phptrainer.app.speech.Tts
+import com.phptrainer.app.data.content.LocalizedText
+import com.phptrainer.app.data.content.ContentLang
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -38,6 +46,46 @@ fun SpeakButton(speaking: Boolean, onClick: () -> Unit, modifier: Modifier = Mod
             stringResource(R.string.session_listen),
             tint = if (speaking) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/**
+ * Listen buttons for bilingual content: English always, Russian too when a translation exists.
+ * Ids are "$id:en" / "$id:ru"; [onSpeak] gets the id, the text and its locale.
+ */
+@Composable
+fun SpeakBoth(
+    id: String,
+    text: LocalizedText,
+    speaking: String?,
+    onSpeak: (String, String, Locale) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+        LangSpeakButton("EN", stringResource(R.string.listen_en), speaking == "$id:en") {
+            onSpeak("$id:en", text.en, Locale.US)
+        }
+        if (text.hasTranslation) {
+            LangSpeakButton("RU", stringResource(R.string.listen_ru), speaking == "$id:ru") {
+                onSpeak("$id:ru", text.get(ContentLang.RU), Tts.RUSSIAN)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LangSpeakButton(label: String, description: String, speaking: Boolean, onClick: () -> Unit) {
+    val tint = if (speaking) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+    IconButton(onClick = onClick, modifier = Modifier.testTag("speak_" + label.lowercase())) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(
+                if (speaking) Icons.Filled.Stop else Icons.AutoMirrored.Filled.VolumeUp,
+                description,
+                tint = tint,
+                modifier = Modifier.size(20.dp),
+            )
+            Text(label, style = MaterialTheme.typography.labelSmall, color = tint, fontWeight = FontWeight.SemiBold)
+        }
     }
 }
 

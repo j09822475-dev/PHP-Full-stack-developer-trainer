@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.phptrainer.app.R
 import com.phptrainer.app.data.content.ContentLang
+import com.phptrainer.app.ui.components.SpeakBoth
 import com.phptrainer.app.ui.components.Bilingual
 import com.phptrainer.app.ui.components.SpeakButton
 import com.phptrainer.app.ui.components.rememberMicPermission
@@ -78,7 +79,7 @@ fun StudioScreen(vm: StudioViewModel, lang: ContentLang, onClose: () -> Unit) {
         ) {
             Row(verticalAlignment = Alignment.Top) {
                 Text(q.prompt.en, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                SpeakButton(speaking == "prompt:${q.id}", onClick = { vm.speak("prompt:${q.id}", q.prompt.en) })
+                SpeakBoth("prompt:${q.id}", q.prompt, speaking, vm::speak)
             }
             if (lang == ContentLang.RU && q.prompt.hasTranslation) {
                 Text(q.prompt.get(lang), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -148,7 +149,7 @@ fun StudioScreen(vm: StudioViewModel, lang: ContentLang, onClose: () -> Unit) {
                                     fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.weight(1f),
                                 )
-                                SpeakButton(speaking == "answer:${q.id}", onClick = { vm.speak("answer:${q.id}", answer.en) })
+                                SpeakBoth("answer:${q.id}", answer, speaking, vm::speak)
                             }
                             Text(answer.en, style = MaterialTheme.typography.bodyMedium)
                             if (lang == ContentLang.RU && answer.hasTranslation) {

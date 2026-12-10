@@ -234,4 +234,7 @@
     <string name="vacancy_gaps">Little or no content in the app for: %1$s. Prepare these from other sources.</string>
     <string name="vacancy_plan">Focus topics (most important and least known first)</string>
     <string name="vacancy_mastery">Mastered %1$d%% (%2$d of %3$d)</string>
+    <string name="tts_no_voice">No %1$s voice installed. Add it in the system text-to-speech settings.</string>
+    <string name="listen_en">Listen in English</string>
+    <string name="listen_ru">Listen in Russian</string>
 </resources>
