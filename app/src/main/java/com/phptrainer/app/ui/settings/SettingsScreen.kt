@@ -106,6 +106,18 @@ fun SettingsScreen(
             )
         }
 
+        SectionCard(stringResource(R.string.settings_answer_mode)) {
+            Segmented(
+                listOf(stringResource(R.string.settings_answer_choice), stringResource(R.string.settings_answer_open)),
+                if (settings.choiceMode) 0 else 1,
+            ) { i -> scope.launch { repository.setChoiceMode(i == 0) } }
+            Text(
+                stringResource(R.string.settings_answer_mode_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
         SectionCard(stringResource(R.string.settings_new_per_day)) {
             val values = listOf(5, 10, 15, 20, 30)
             Segmented(values.map(Int::toString), values.indexOf(settings.newPerDay)) { i ->

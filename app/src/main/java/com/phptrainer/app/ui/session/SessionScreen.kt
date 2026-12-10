@@ -266,9 +266,23 @@ private fun CardContent(state: SessionUiState, vm: SessionViewModel) {
 private fun OpenQuestion(card: Card, lang: ContentLang, vm: SessionViewModel, speaking: String?) {
     val q = card.question
     q.code?.let { CodeBlock(it, q.lang) }
-    AnswerField(card, Card.MAIN_ANSWER, stringResource(R.string.session_your_answer), vm, minLines = 3)
-    card.dictationError?.let { DictationErrorText(it) }
+    val choice = card.choice
+    if (choice != null) {
+        Options(
+            card = card,
+            options = choice.options.mapIndexed { i, t -> i to t },
+            correct = choice.correct,
+            multi = true,
+            monospace = false,
+            lang = lang,
+            vm = vm,
+        )
+    } else {
+        AnswerField(card, Card.MAIN_ANSWER, stringResource(R.string.session_your_answer), vm, minLines = 3)
+        card.dictationError?.let { DictationErrorText(it) }
+    }
     if (card.phase != Phase.REVEALED) return
+    if (choice != null) ResultBanner(card.correct == true)
 
     card.fluency?.let { FluencyPanel(it) }
 
@@ -554,20 +568,41 @@ private fun SystemDesign(card: Card, lang: ContentLang, vm: SessionViewModel, sp
 @Composable
 private fun Choice(card: Card, lang: ContentLang, vm: SessionViewModel) {
     val q = card.question
-    val extra = LocalExtraColors.current
     q.code?.let { CodeBlock(it, q.lang) }
-    if (q.correct.size > 1) {
+    Options(
+        card = card,
+        options = card.optionOrder.map { it to q.options[it] },
+        correct = q.correct.toSet(),
+        multi = q.correct.size > 1,
+        monospace = q.type == QuestionType.CODE_OUTPUT,
+        lang = lang,
+        vm = vm,
+    )
+    if (card.phase == Phase.REVEALED) ResultBanner(card.correct == true)
+}
+
+@Composable
+private fun Options(
+    card: Card,
+    options: List<Pair<Int, LocalizedText>>,
+    correct: Set<Int>,
+    multi: Boolean,
+    monospace: Boolean,
+    lang: ContentLang,
+    vm: SessionViewModel,
+) {
+    val extra = LocalExtraColors.current
+    if (multi) {
         Text(
             stringResource(R.string.session_select_multiple),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-    val monospace = q.type == QuestionType.CODE_OUTPUT
-    card.optionOrder.forEach { idx ->
+    options.forEach { (idx, text) ->
         val selected = idx in card.selectedOptions
         val revealed = card.phase == Phase.REVEALED
-        val isCorrect = idx in q.correct
+        val isCorrect = idx in correct
         val (container, border) = when {
             revealed && isCorrect -> extra.correctContainer to extra.correct
             revealed && selected -> extra.wrongContainer to extra.wrong
@@ -584,7 +619,7 @@ private fun Choice(card: Card, lang: ContentLang, vm: SessionViewModel) {
         ) {
             Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Bilingual(
-                    q.options[idx],
+                    text,
                     lang,
                     Modifier.weight(1f),
                     fontFamily = if (monospace) FontFamily.Monospace else null,
@@ -594,7 +629,6 @@ private fun Choice(card: Card, lang: ContentLang, vm: SessionViewModel) {
             }
         }
     }
-    if (card.phase == Phase.REVEALED) ResultBanner(card.correct == true)
 }
 
 @Composable
@@ -666,7 +700,8 @@ private fun BottomBar(card: Card, vm: SessionViewModel) {
             if (card.phase == Phase.ANSWERING) {
                 val q = card.question
                 val canCheck = when (q.type) {
-                    QuestionType.CARD, QuestionType.SYSTEM_DESIGN -> true
+                    QuestionType.CARD -> card.choice == null || card.selectedOptions.isNotEmpty()
+                    QuestionType.SYSTEM_DESIGN -> true
                     QuestionType.CODE_REVIEW -> card.selectedLines.isNotEmpty()
                     QuestionType.QUIZ, QuestionType.CODE_OUTPUT -> card.selectedOptions.isNotEmpty()
                     QuestionType.FIND_BUG -> card.selectedLines.isNotEmpty()
@@ -674,7 +709,7 @@ private fun BottomBar(card: Card, vm: SessionViewModel) {
                 Button(onClick = vm::reveal, enabled = canCheck, modifier = Modifier.fillMaxWidth()) {
                     Text(
                         stringResource(
-                            if (q.type == QuestionType.CARD || q.type == QuestionType.SYSTEM_DESIGN) {
+                            if ((q.type == QuestionType.CARD && card.choice == null) || q.type == QuestionType.SYSTEM_DESIGN) {
                                 R.string.session_show_answer
                             } else {
                                 R.string.session_check
@@ -684,7 +719,9 @@ private fun BottomBar(card: Card, vm: SessionViewModel) {
                 }
                 return@Column
             }
-            val ratings = when (card.correct) {
+            // Choice cards give partial credit, so the user still picks a rating (one is suggested).
+            val auto = if (card.choice != null) null else card.correct
+            val ratings = when (auto) {
                 null -> Rating.entries.toList()
                 true -> listOf(Rating.HARD, Rating.GOOD, Rating.EASY)
                 false -> emptyList()
@@ -695,7 +732,7 @@ private fun BottomBar(card: Card, vm: SessionViewModel) {
                 }
                 return@Column
             }
-            if (card.correct == null) {
+            if (auto == null) {
                 Text(
                     card.suggested?.let { stringResource(R.string.session_suggested, stringResource(it.labelRes())) }
                         ?: stringResource(R.string.session_rate),

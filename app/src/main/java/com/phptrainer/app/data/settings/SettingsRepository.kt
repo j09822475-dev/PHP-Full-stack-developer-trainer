@@ -3,6 +3,7 @@ package com.phptrainer.app.data.settings
 import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -19,6 +20,8 @@ data class Settings(
     val speechRate: Float = 1.0f,
     /** Hour of the daily reminder, or null when off. */
     val reminderHour: Int? = null,
+    /** Open questions as "select the true statements" instead of a free answer. */
+    val choiceMode: Boolean = true,
 )
 
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -31,6 +34,7 @@ class SettingsRepository(private val context: Context) {
         val speechRate = floatPreferencesKey("speech_rate")
         val reminderHour = intPreferencesKey("reminder_hour")
         val vacancyText = stringPreferencesKey("vacancy_text")
+        val choiceMode = booleanPreferencesKey("choice_mode")
     }
 
     val settings: Flow<Settings> = context.dataStore.data.map { it.toSettings() }
@@ -42,6 +46,7 @@ class SettingsRepository(private val context: Context) {
         sessionSize = this[Keys.sessionSize] ?: 20,
         speechRate = this[Keys.speechRate] ?: 1.0f,
         reminderHour = this[Keys.reminderHour]?.takeIf { it >= 0 },
+        choiceMode = this[Keys.choiceMode] ?: true,
     )
 
     suspend fun setContentLang(lang: ContentLang) {
@@ -65,6 +70,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setReminderHour(hour: Int?) {
         context.dataStore.edit { it[Keys.reminderHour] = hour ?: -1 }
+    }
+
+    suspend fun setChoiceMode(value: Boolean) {
+        context.dataStore.edit { it[Keys.choiceMode] = value }
     }
 
     suspend fun setSpeechRate(value: Float) {

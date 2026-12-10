@@ -1,5 +1,8 @@
 package com.phptrainer.app.ui.session
 
+import com.phptrainer.app.data.content.ChoiceBuilder
+import com.phptrainer.app.data.content.ChoiceCard
+import com.phptrainer.app.data.content.ContentBank
 import java.util.Locale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -64,6 +67,8 @@ data class Card(
     val review: ReviewScorer.Result? = null,
     /** Result of the automatic check; null for self-assessed cards. */
     val correct: Boolean? = null,
+    /** Set when an open card is shown as "select the true statements". */
+    val choice: ChoiceCard? = null,
     val intervals: Map<Rating, Long> = emptyMap(),
 ) {
     fun answerFor(target: Int): String = if (target == MAIN_ANSWER) typedAnswer else stepAnswers.getOrElse(target) { "" }
@@ -138,6 +143,8 @@ class SessionViewModel(
     private val results = mutableListOf<RoundResult>()
     private val roundAnswers = mutableListOf<MockAnswer>()
     private var mockStartedAt = 0L
+    private var bank: ContentBank? = null
+    private var choiceMode = false
     private var timerJob: Job? = null
 
     val speakingId = container.tts.speakingId
@@ -145,7 +152,9 @@ class SessionViewModel(
     init {
         viewModelScope.launch {
             val bank = container.content.bank()
+            this@SessionViewModel.bank = bank
             val settings = container.settings.settings.first()
+            choiceMode = settings.choiceMode && !mock
             topics = bank.topics.associateBy { it.id }
             reviews = container.progress.reviewsNow()
             val now = System.currentTimeMillis()
@@ -202,6 +211,11 @@ class SessionViewModel(
                     topic = topics[next.topicId],
                     optionOrder = order,
                     stepAnswers = List(next.steps.size) { "" },
+                    choice = if (choiceMode && next.type == QuestionType.CARD) {
+                        ChoiceBuilder.build(next, bank?.questionsOf(next.topicId).orEmpty())
+                    } else {
+                        null
+                    },
                 ),
             )
         }
@@ -223,7 +237,7 @@ class SessionViewModel(
 
     fun toggleOption(index: Int) = updateCard { card ->
         if (card.phase != Phase.ANSWERING) return@updateCard card
-        val multi = card.question.correct.size > 1
+        val multi = card.choice != null || card.question.correct.size > 1
         val selected = when {
             multi && index in card.selectedOptions -> card.selectedOptions - index
             multi -> card.selectedOptions + index
@@ -310,6 +324,7 @@ class SessionViewModel(
 
     private fun doReveal() = updateCard { card ->
         val q = card.question
+        card.choice?.let { return@updateCard revealChoice(card, it) }
         val correct = when (q.type) {
             QuestionType.CARD, QuestionType.CODE_REVIEW, QuestionType.SYSTEM_DESIGN -> null
             QuestionType.QUIZ, QuestionType.CODE_OUTPUT -> card.selectedOptions == q.correct.toSet()
@@ -337,6 +352,21 @@ class SessionViewModel(
                 null
             },
             intervals = container.progress.fsrs.preview(reviews[q.id], System.currentTimeMillis()),
+        )
+    }
+
+    /** Scores a choice card: each true statement found counts, each false one picked costs one. */
+    private fun revealChoice(card: Card, choice: ChoiceCard): Card {
+        val selected = card.selectedOptions
+        val hits = selected intersect choice.correct
+        val wrong = selected - choice.correct
+        val ratio = ((hits.size - wrong.size).toDouble() / choice.correct.size).coerceAtLeast(0.0)
+        return card.copy(
+            phase = Phase.REVEALED,
+            correct = selected == choice.correct,
+            coveredPoints = hits.mapNotNull { choice.keyPointOf[it] }.toSet(),
+            suggested = suggest(ratio),
+            intervals = container.progress.fsrs.preview(reviews[card.question.id], System.currentTimeMillis()),
         )
     }
 
@@ -401,7 +431,11 @@ class SessionViewModel(
         viewModelScope.launch {
             val details = when (q.type) {
                 QuestionType.CARD, QuestionType.SYSTEM_DESIGN -> AnswerDetails(
-                    inputMode = if (card.usedVoice) "voice" else "text",
+                    inputMode = when {
+                        card.choice != null -> "choice"
+                        card.usedVoice -> "voice"
+                        else -> "text"
+                    },
                     wordsPerMinute = card.fluency?.wordsPerMinute?.takeIf { it > 0 },
                     fillerCount = card.fluency?.fillerCount,
                     keyPointsHit = card.coveredPoints.size,

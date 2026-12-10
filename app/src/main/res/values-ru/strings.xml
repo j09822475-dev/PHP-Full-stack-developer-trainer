@@ -229,4 +229,8 @@
     <string name="tts_no_voice">Голос для языка «%1$s» не установлен. Добавьте его в системных настройках синтеза речи.</string>
     <string name="listen_en">Прослушать на английском</string>
     <string name="listen_ru">Прослушать на русском</string>
+    <string name="settings_answer_mode">Открытые вопросы</string>
+    <string name="settings_answer_choice">Выбор ответов</string>
+    <string name="settings_answer_open">Свой ответ</string>
+    <string name="settings_answer_mode_hint">Выбор ответов: отметьте верные утверждения, писать ничего не нужно. Свой ответ: напишите или надиктуйте ответ сами (лучше тренирует речь). Пробное собеседование всегда со своим ответом.</string>
 </resources>

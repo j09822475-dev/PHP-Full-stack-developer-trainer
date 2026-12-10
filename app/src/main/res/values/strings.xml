@@ -237,4 +237,8 @@
     <string name="tts_no_voice">No %1$s voice installed. Add it in the system text-to-speech settings.</string>
     <string name="listen_en">Listen in English</string>
     <string name="listen_ru">Listen in Russian</string>
+    <string name="settings_answer_mode">Open questions</string>
+    <string name="settings_answer_choice">Choose answers</string>
+    <string name="settings_answer_open">Free answer</string>
+    <string name="settings_answer_mode_hint">Choose answers: tick the true statements, no typing needed. Free answer: write or dictate your own answer (better speaking practice). Mock interviews always use free answers.</string>
 </resources>

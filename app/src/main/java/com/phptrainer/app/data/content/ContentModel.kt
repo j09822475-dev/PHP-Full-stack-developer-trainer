@@ -117,6 +117,8 @@ data class Question(
     val issues: List<ReviewIssue> = emptyList(),
     /** Steps for [QuestionType.SYSTEM_DESIGN]. */
     val steps: List<DesignStep> = emptyList(),
+    /** Plausible but wrong statements, used when an open card is shown as a choice question. */
+    val distractors: List<LocalizedText> = emptyList(),
     val tags: List<String> = emptyList(),
 ) {
     /** Key points of the whole answer; for system design, all steps' points in order. */
