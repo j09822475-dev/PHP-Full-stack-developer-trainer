@@ -249,7 +249,7 @@ private fun CardContent(state: SessionUiState, vm: SessionViewModel) {
                     OpenQuestion(card, lang, vm, speaking)
                     if (card.phase == Phase.REVEALED && q.competencies.isNotEmpty()) StoriesForQuestion(card, state.stories)
                 }
-                QuestionType.QUIZ, QuestionType.CODE_OUTPUT -> Choice(card, lang, vm)
+                QuestionType.QUIZ, QuestionType.CODE_OUTPUT -> Choice(card, lang, vm, speaking)
                 QuestionType.FIND_BUG -> FindBug(card, vm)
                 QuestionType.CODE_REVIEW -> CodeReview(card, lang, vm)
                 QuestionType.SYSTEM_DESIGN -> SystemDesign(card, lang, vm, speaking)
@@ -276,6 +276,7 @@ private fun OpenQuestion(card: Card, lang: ContentLang, vm: SessionViewModel, sp
             monospace = false,
             lang = lang,
             vm = vm,
+            speaking = speaking,
         )
     } else {
         AnswerField(card, Card.MAIN_ANSWER, stringResource(R.string.session_your_answer), vm, minLines = 3)
@@ -566,7 +567,7 @@ private fun SystemDesign(card: Card, lang: ContentLang, vm: SessionViewModel, sp
 }
 
 @Composable
-private fun Choice(card: Card, lang: ContentLang, vm: SessionViewModel) {
+private fun Choice(card: Card, lang: ContentLang, vm: SessionViewModel, speaking: String?) {
     val q = card.question
     q.code?.let { CodeBlock(it, q.lang) }
     Options(
@@ -577,6 +578,7 @@ private fun Choice(card: Card, lang: ContentLang, vm: SessionViewModel) {
         monospace = q.type == QuestionType.CODE_OUTPUT,
         lang = lang,
         vm = vm,
+        speaking = speaking,
     )
     if (card.phase == Phase.REVEALED) ResultBanner(card.correct == true)
 }
@@ -590,6 +592,7 @@ private fun Options(
     monospace: Boolean,
     lang: ContentLang,
     vm: SessionViewModel,
+    speaking: String?,
 ) {
     val extra = LocalExtraColors.current
     if (multi) {
@@ -624,6 +627,8 @@ private fun Options(
                     Modifier.weight(1f),
                     fontFamily = if (monospace) FontFamily.Monospace else null,
                 )
+                // Code output values ("0 2", "undefined") are not worth reading aloud.
+                if (!monospace) SpeakBoth("opt:${card.question.id}:${text.en.hashCode()}", text, speaking, vm::speak)
                 if (revealed && isCorrect) Icon(Icons.Filled.CheckCircle, null, tint = extra.correct)
                 if (revealed && selected && !isCorrect) Icon(Icons.Outlined.Cancel, null, tint = extra.wrong)
             }
